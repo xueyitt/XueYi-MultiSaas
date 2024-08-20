@@ -46,6 +46,7 @@
         <lombok-mapstruct-binding.version>0.2.0</lombok-mapstruct-binding.version>
         <transmittable-thread-local.version>2.14.5</transmittable-thread-local.version>
         <sms4j.version>3.2.0</sms4j.version>
+        <docker-maven-plugin.version>0.45.0</docker-maven-plugin.version>
     </properties>
 
     <profiles>
@@ -54,11 +55,28 @@
             <properties>
                 <!-- 环境标识，需要与配置文件的名称相对应 -->
                 <profiles.active>dev</profiles.active>
+                <!-- Nacos地址  -->
                 <nacos.host>localhost</nacos.host>
+                <!-- Nacos端口  -->
                 <nacos.port>8848</nacos.port>
-                <nacos.namespace/>
-                <nacos.username/>
-                <nacos.password/>
+                <!-- Nacos命名空间  -->
+                <nacos.namespace>public</nacos.namespace>
+                <!-- Nacos账号  -->
+                <nacos.username>nacos</nacos.username>
+                <!-- Nacos密码  -->
+                <nacos.password>nacos</nacos.password>
+                <!-- 打包docker地址  -->
+                <docker.host>http://127.0.0.1:2375</docker.host>
+                <!-- 远程仓库地址  -->
+                <docker.registry>yourself registry</docker.registry>
+                <!-- 远程仓库空间  -->
+                <docker.namespace>yourself namespace</docker.namespace>
+                <!-- 远程仓库账号  -->
+                <docker.username>yourself username</docker.username>
+                <!-- 远程仓库密码  -->
+                <docker.password>yourself password</docker.password>
+                <!-- docker镜像的版本号  -->
+                <docker.image.version>3.3.4</docker.image.version>
             </properties>
             <activation>
                 <!-- 默认环境 -->
@@ -329,6 +347,57 @@
                 <filtering>true</filtering>
             </resource>
         </resources>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-maven-plugin</artifactId>
+                    <version>${spring-boot.version}</version>
+                    <configuration>
+                        <finalName>${project.build.finalName}</finalName>
+                        <layers>
+                            <enabled>true</enabled>
+                        </layers>
+                    </configuration>
+                    <executions>
+                        <execution>
+                            <goals>
+                                <goal>repackage</goal>
+                            </goals>
+                        </execution>
+                    </executions>
+                </plugin>
+                <plugin>
+                    <groupId>io.fabric8</groupId>
+                    <artifactId>docker-maven-plugin</artifactId>
+                    <version>${docker-maven-plugin.version}</version>
+                    <configuration>
+                        <!-- Docker Remote Api-->
+                        <dockerHost>${docker.host}</dockerHost>
+                        <!-- Docker 镜像私服-->
+                        <registry>${docker.registry}</registry>
+                        <!-- 认证信息-->
+                        <authConfig>
+                            <push>
+                                <username>${docker.username}</username>
+                                <password>${docker.password}</password>
+                            </push>
+                        </authConfig>
+                        <images>
+                            <image>
+                                <!-- 镜像名称： 127.0.0.1/xueyitt/xueyi-gateway:3.0.0.0 -->
+                                <name>
+                                    ${docker.registry}/${docker.namespace}/${project.build.finalName}:${docker.image.version}
+                                </name>
+                                <build>
+                                    <dockerFile>${project.basedir}/Dockerfile</dockerFile>
+                                </build>
+                            </image>
+                        </images>
+                    </configuration>
+                </plugin>
+            </plugins>
+        </pluginManagement>
         <plugins>
             <!-- 统一vision版本 -->
             <plugin>
@@ -385,23 +454,21 @@
                     <encoding>${project.build.sourceEncoding}</encoding>
                 </configuration>
             </plugin>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <skip>true</skip>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>io.fabric8</groupId>
+                <artifactId>docker-maven-plugin</artifactId>
+                <configuration>
+                    <skip>true</skip>
+                </configuration>
+            </plugin>
         </plugins>
-        <pluginManagement>
-            <plugins>
-                <plugin>
-                    <groupId>org.springframework.boot</groupId>
-                    <artifactId>spring-boot-maven-plugin</artifactId>
-                    <version>${spring-boot.version}</version>
-                    <executions>
-                        <execution>
-                            <goals>
-                                <goal>repackage</goal>
-                            </goals>
-                        </execution>
-                    </executions>
-                </plugin>
-            </plugins>
-        </pluginManagement>
     </build>
 
     <repositories>
