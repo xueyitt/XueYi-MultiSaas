@@ -46,7 +46,7 @@
         <lombok-mapstruct-binding.version>0.2.0</lombok-mapstruct-binding.version>
         <transmittable-thread-local.version>2.14.5</transmittable-thread-local.version>
         <sms4j.version>3.2.0</sms4j.version>
-        <docker-maven-plugin.version>0.45.0</docker-maven-plugin.version>
+        <docker-maven-plugin.version>0.45.1</docker-maven-plugin.version>
     </properties>
 
     <profiles>
