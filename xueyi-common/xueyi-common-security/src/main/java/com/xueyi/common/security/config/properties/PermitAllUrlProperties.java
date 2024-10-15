@@ -1,7 +1,6 @@
 package com.xueyi.common.security.config.properties;
 
 import com.xueyi.common.core.utils.core.CollUtil;
-import com.xueyi.common.core.utils.core.ObjectUtil;
 import com.xueyi.common.core.utils.core.ReUtil;
 import com.xueyi.common.core.utils.core.SpringUtil;
 import com.xueyi.common.core.utils.core.StrUtil;
@@ -9,7 +8,10 @@ import com.xueyi.common.security.annotation.AdminAuth;
 import com.xueyi.common.security.annotation.ApiAuth;
 import com.xueyi.common.security.annotation.ExternalAuth;
 import com.xueyi.common.security.annotation.InnerAuth;
-import lombok.Data;
+import com.xueyi.common.security.annotation.MemberAuth;
+import com.xueyi.common.security.annotation.PlatformAuth;
+import lombok.Getter;
+import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -18,7 +20,6 @@ import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.method.HandlerMethod;
-import org.springframework.web.servlet.mvc.condition.PatternsRequestCondition;
 import org.springframework.web.servlet.mvc.condition.RequestMethodsRequestCondition;
 import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
@@ -27,7 +28,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
@@ -37,7 +37,8 @@ import java.util.regex.Pattern;
  *
  * @author xueyi
  */
-@Data
+@Setter
+@Getter
 @Slf4j
 @ConfigurationProperties(prefix = "security.oauth2.ignore.whites")
 public class PermitAllUrlProperties implements InitializingBean {
@@ -61,46 +62,69 @@ public class PermitAllUrlProperties implements InitializingBean {
 
         map.keySet().forEach(info -> {
             HandlerMethod handlerMethod = map.get(info);
+
             // 内部认证
             Optional.ofNullable(AnnotationUtils.findAnnotation(handlerMethod.getBeanType(), InnerAuth.class))
-                    .filter(ObjectUtil::isNotNull).filter(InnerAuth::isAnonymous)
+                    .filter(InnerAuth::isAnonymous)
                     .ifPresent(inner -> anonymousFilter(info));
             Optional.ofNullable(AnnotationUtils.findAnnotation(handlerMethod.getMethod(), InnerAuth.class))
-                    .filter(ObjectUtil::isNotNull).filter(InnerAuth::isAnonymous)
+                    .filter(InnerAuth::isAnonymous)
                     .ifPresent(inner -> anonymousFilter(info));
 
             // 外系统端认证
             Optional.ofNullable(AnnotationUtils.findAnnotation(handlerMethod.getBeanType(), ExternalAuth.class))
-                    .filter(ObjectUtil::isNotNull).filter(ExternalAuth::isAnonymous)
+                    .filter(ExternalAuth::isAnonymous)
                     .ifPresent(inner -> anonymousFilter(info));
             Optional.ofNullable(AnnotationUtils.findAnnotation(handlerMethod.getMethod(), ExternalAuth.class))
-                    .filter(ObjectUtil::isNotNull).filter(ExternalAuth::isAnonymous)
+                    .filter(ExternalAuth::isAnonymous)
                     .ifPresent(inner -> anonymousFilter(info));
 
             // 对外Api认证
             Optional.ofNullable(AnnotationUtils.findAnnotation(handlerMethod.getBeanType(), ApiAuth.class))
-                    .filter(ObjectUtil::isNotNull).filter(ApiAuth::isAnonymous)
+                    .filter(ApiAuth::isAnonymous)
                     .ifPresent(inner -> anonymousFilter(info));
             Optional.ofNullable(AnnotationUtils.findAnnotation(handlerMethod.getMethod(), ApiAuth.class))
-                    .filter(ObjectUtil::isNotNull).filter(ApiAuth::isAnonymous)
+                    .filter(ApiAuth::isAnonymous)
                     .ifPresent(inner -> anonymousFilter(info));
 
             // 管理端认证
             Optional.ofNullable(AnnotationUtils.findAnnotation(handlerMethod.getBeanType(), AdminAuth.class))
-                    .filter(ObjectUtil::isNotNull).filter(AdminAuth::isAnonymous)
+                    .filter(AdminAuth::isAnonymous)
                     .ifPresent(inner -> anonymousFilter(info));
             Optional.ofNullable(AnnotationUtils.findAnnotation(handlerMethod.getMethod(), AdminAuth.class))
-                    .filter(ObjectUtil::isNotNull).filter(AdminAuth::isAnonymous)
+                    .filter(AdminAuth::isAnonymous)
+                    .ifPresent(inner -> anonymousFilter(info));
+
+            // 平台端认证
+            Optional.ofNullable(AnnotationUtils.findAnnotation(handlerMethod.getBeanType(), PlatformAuth.class))
+                    .filter(PlatformAuth::isAnonymous)
+                    .ifPresent(inner -> anonymousFilter(info));
+            Optional.ofNullable(AnnotationUtils.findAnnotation(handlerMethod.getMethod(), PlatformAuth.class))
+                    .filter(PlatformAuth::isAnonymous)
+                    .ifPresent(inner -> anonymousFilter(info));
+
+            // 会员端认证
+            Optional.ofNullable(AnnotationUtils.findAnnotation(handlerMethod.getBeanType(), MemberAuth.class))
+                    .filter(MemberAuth::isAnonymous)
+                    .ifPresent(inner -> anonymousFilter(info));
+            Optional.ofNullable(AnnotationUtils.findAnnotation(handlerMethod.getMethod(), MemberAuth.class))
+                    .filter(MemberAuth::isAnonymous)
                     .ifPresent(inner -> anonymousFilter(info));
         });
     }
 
     private void anonymousFilter(RequestMappingInfo info) {
-        List<String> urls = Optional.ofNullable(info.getPatternsCondition()).map(PatternsRequestCondition::getPatterns)
-                .map(list -> list.stream().map(url -> ReUtil.replaceAll(url, PATTERN, StrUtil.ASTERISK)).toList()).orElse(null);
-        if (CollUtil.isEmpty(urls))
-            return;
-        Optional.ofNullable(info.getMethodsCondition()).map(RequestMethodsRequestCondition::getMethods).filter(CollUtil::isNotEmpty)
-                .ifPresentOrElse(methods -> methods.forEach(method -> custom.addAll(method, urls)), () -> routine.addAll(urls));
+        Set<String> pathUrls = Optional.of(info).map(RequestMappingInfo::getDirectPaths).filter(CollUtil::isNotEmpty).orElseGet(info::getPatternValues);
+        Optional.of(pathUrls).filter(CollUtil::isNotEmpty)
+                .map(list -> list.stream().map(url -> ReUtil.replaceAll(url, PATTERN, StrUtil.ASTERISK)).toList())
+                .filter(CollUtil::isNotEmpty)
+                .ifPresent(urls ->
+                        Optional.of(info).map(RequestMappingInfo::getMethodsCondition)
+                                .map(RequestMethodsRequestCondition::getMethods)
+                                .filter(CollUtil::isNotEmpty)
+                                .ifPresentOrElse(methods ->
+                                                methods.forEach(method -> custom.addAll(method, urls)),
+                                        () ->
+                                                routine.addAll(urls)));
     }
 }

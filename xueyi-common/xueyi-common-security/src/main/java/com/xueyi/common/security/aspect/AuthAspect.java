@@ -9,6 +9,8 @@ import com.xueyi.common.security.annotation.AdminAuth;
 import com.xueyi.common.security.annotation.ApiAuth;
 import com.xueyi.common.security.annotation.ExternalAuth;
 import com.xueyi.common.security.annotation.InnerAuth;
+import com.xueyi.common.security.annotation.MemberAuth;
+import com.xueyi.common.security.annotation.PlatformAuth;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
@@ -60,9 +62,8 @@ public class AuthAspect implements Ordered {
             if (ObjectUtil.isNotNull(innerAuth) && innerAuth.isUser()) {
                 String enterpriseId = request.getHeader(SecurityConstants.BaseSecurity.ENTERPRISE_ID.getBaseCode());
                 String userId = request.getHeader(SecurityConstants.BaseSecurity.USER_ID.getBaseCode());
-                String sourceName = request.getHeader(SecurityConstants.BaseSecurity.SOURCE_NAME.getBaseCode());
                 String accountType = request.getHeader(SecurityConstants.BaseSecurity.ACCOUNT_TYPE.getBaseCode());
-                if ((StrUtil.hasBlank(enterpriseId, userId, sourceName, accountType))) {
+                if ((StrUtil.hasBlank(enterpriseId, userId, accountType))) {
                     log.warn("请求地址'{}'，没有设置用户信息", request.getRequestURI());
                     throw new InnerAuthException("没有设置用户信息，不允许访问");
                 }
@@ -94,8 +95,73 @@ public class AuthAspect implements Ordered {
             if (ObjectUtil.isNotNull(adminAuth) && adminAuth.isUser()) {
                 String enterpriseId = request.getHeader(SecurityConstants.BaseSecurity.ENTERPRISE_ID.getBaseCode());
                 String userId = request.getHeader(SecurityConstants.BaseSecurity.USER_ID.getBaseCode());
-                String sourceName = request.getHeader(SecurityConstants.BaseSecurity.SOURCE_NAME.getBaseCode());
-                if ((StrUtil.hasBlank(enterpriseId, userId, sourceName, accountType))) {
+                if ((StrUtil.hasBlank(enterpriseId, userId, accountType))) {
+                    log.warn("请求地址'{}'，没有设置用户信息", request.getRequestURI());
+                    throw new InnerAuthException("没有设置用户信息，不允许访问");
+                }
+            }
+        }
+        return point.proceed();
+    }
+
+
+    @Pointcut(value = "@within(com.xueyi.common.security.annotation.MemberAuth) || @annotation(com.xueyi.common.security.annotation.MemberAuth)")
+    public void memberAuthCut() {
+    }
+
+    /**
+     * 会员端认证校验
+     */
+    @SneakyThrows
+    @Around("memberAuthCut()")
+    public Object memberAuthAround(ProceedingJoinPoint point) {
+        MemberAuth memberAuth = getAnnotation(point, MemberAuth.class);
+        HttpServletRequest request = ServletUtil.getRequest();
+        Assert.notNull(request, "request cannot be null");
+        if (!memberAuth.isAnonymous()) {
+            String accountType = request.getHeader(SecurityConstants.BaseSecurity.ACCOUNT_TYPE.getBaseCode());
+            if (StrUtil.notEquals(SecurityConstants.AccountType.MEMBER.getCode(), accountType)) {
+                log.warn("请求地址'{}'，没有会员端访问权限", request.getRequestURI());
+                throw new InnerAuthException("没有会员端访问权限，不允许访问");
+            }
+
+            // 用户信息验证
+            if (ObjectUtil.isNotNull(memberAuth) && memberAuth.isUser()) {
+                String enterpriseId = request.getHeader(SecurityConstants.BaseSecurity.ENTERPRISE_ID.getBaseCode());
+                String memberId = request.getHeader(SecurityConstants.BaseSecurity.USER_ID.getBaseCode());
+                if ((StrUtil.hasBlank(enterpriseId, memberId, accountType))) {
+                    log.warn("请求地址'{}'，没有设置用户信息", request.getRequestURI());
+                    throw new InnerAuthException("没有设置用户信息，不允许访问");
+                }
+            }
+        }
+        return point.proceed();
+    }
+
+    @Pointcut(value = "@within(com.xueyi.common.security.annotation.PlatformAuth) || @annotation(com.xueyi.common.security.annotation.PlatformAuth)")
+    public void platformAuthCut() {
+    }
+
+    /**
+     * 平台端认证校验
+     */
+    @SneakyThrows
+    @Around("platformAuthCut()")
+    public Object platformAuthAround(ProceedingJoinPoint point) {
+        PlatformAuth platformAuth = getAnnotation(point, PlatformAuth.class);
+        HttpServletRequest request = ServletUtil.getRequest();
+        Assert.notNull(request, "request cannot be null");
+        if (!platformAuth.isAnonymous()) {
+            String accountType = request.getHeader(SecurityConstants.BaseSecurity.ACCOUNT_TYPE.getBaseCode());
+            if (StrUtil.notEquals(SecurityConstants.AccountType.PLATFORM.getCode(), accountType)) {
+                log.warn("请求地址'{}'，没有平台端访问权限", request.getRequestURI());
+                throw new InnerAuthException("没有平台端访问权限，不允许访问");
+            }
+            // 用户信息验证
+            if (ObjectUtil.isNotNull(platformAuth) && platformAuth.isUser()) {
+                String enterpriseId = request.getHeader(SecurityConstants.BaseSecurity.ENTERPRISE_ID.getBaseCode());
+                String applicationId = request.getHeader(SecurityConstants.BaseSecurity.USER_ID.getBaseCode());
+                if ((StrUtil.hasBlank(enterpriseId, applicationId, accountType))) {
                     log.warn("请求地址'{}'，没有设置用户信息", request.getRequestURI());
                     throw new InnerAuthException("没有设置用户信息，不允许访问");
                 }
