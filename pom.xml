@@ -29,7 +29,7 @@
         <pagehelper.version>6.1.0</pagehelper.version>
         <knife-springdoc.version>4.5.0</knife-springdoc.version>
         <knife-swagger.version>2.2.23</knife-swagger.version>
-        <rocket-mq.version>2.3.0</rocket-mq.version>
+        <rocket-mq.version>2.3.1</rocket-mq.version>
         <redisson.version>3.27.2</redisson.version>
         <tobato.version>1.27.2</tobato.version>
         <kaptcha.version>2.3.3</kaptcha.version>
