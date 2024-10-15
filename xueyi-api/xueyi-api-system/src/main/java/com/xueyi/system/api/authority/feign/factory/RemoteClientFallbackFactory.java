@@ -18,7 +18,7 @@ public class RemoteClientFallbackFactory implements FallbackFactory<RemoteClient
 
     @Override
     public RemoteClientService create(Throwable throwable) {
-        log.error("客户端认证服务调用失败:{}", throwable.getMessage());
+        log.error("客户端认证服务调用失败:", throwable);
         return new RemoteClientService() {
             @Override
             public R<SysClientDto> getInfoByClientIdInner(String clientId) {
