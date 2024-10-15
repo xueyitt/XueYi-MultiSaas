@@ -34,7 +34,7 @@
         <tobato.version>1.27.2</tobato.version>
         <kaptcha.version>2.3.3</kaptcha.version>
         <dynamic-ds.version>4.3.1</dynamic-ds.version>
-        <commons.io.version>2.16.1</commons.io.version>
+        <commons-io.version>2.17.0</commons-io.version>
         <velocity.version>2.3</velocity.version>
         <fastjson2.version>2.0.51</fastjson2.version>
         <minio.version>8.5.1</minio.version>
@@ -231,7 +231,7 @@
             <dependency>
                 <groupId>commons-io</groupId>
                 <artifactId>commons-io</artifactId>
-                <version>${commons.io.version}</version>
+                <version>${commons-io.version}</version>
             </dependency>
 
             <!-- excel工具 -->
