@@ -17,7 +17,7 @@ import java.lang.annotation.Target;
 public @interface InnerAuth {
 
     /** 是否匿名认证 */
-    boolean isAnonymous() default false;
+    boolean isAnonymous() default true;
 
     /** 是否校验用户信息 */
     boolean isUser() default false;

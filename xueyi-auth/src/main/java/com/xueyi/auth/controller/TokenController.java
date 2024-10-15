@@ -27,8 +27,8 @@ public class TokenController {
     @Autowired
     private ISysLoginService loginService;
 
+    @ApiAuth
     @PostMapping("/refresh")
-    @ApiAuth(isAnonymous = true)
     public AjaxResult refresh(HttpServletRequest request) {
         Optional.ofNullable(SecurityUtils.getToken(request)).map(JwtUtil::getAccountType)
                 .map(SecurityUtils::getTokenService).ifPresent(service -> service.refreshToken(request));

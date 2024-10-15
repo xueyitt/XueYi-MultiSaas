@@ -29,7 +29,6 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/inner/config")
 public class ISysConfigController extends BSysConfigController {
 
-    @InnerAuth(isAnonymous = true)
     @GetMapping(value = "/sync")
     @Operation(summary = "同步参数缓存 | 租户数据")
     public R<Boolean> syncCacheInner() {
@@ -37,7 +36,6 @@ public class ISysConfigController extends BSysConfigController {
     }
 
     @Override
-    @InnerAuth(isAnonymous = true)
     @GetMapping("/refresh")
     @Operation(summary = "刷新参数缓存 | 租户数据")
     @Log(title = "参数管理", businessType = BusinessType.REFRESH)
@@ -45,7 +43,6 @@ public class ISysConfigController extends BSysConfigController {
         return super.refreshCacheInner();
     }
 
-    @InnerAuth(isAnonymous = true)
     @GetMapping("/common/refresh")
     @Operation(summary = "刷新参数缓存 | 默认数据")
     @Log(title = "参数管理", businessType = BusinessType.REFRESH)

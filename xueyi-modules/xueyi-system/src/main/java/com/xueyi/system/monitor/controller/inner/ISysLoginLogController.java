@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
  *
  * @author xueyi
  */
+@InnerAuth
 @RestController
 @RequestMapping("/inner/loginLog")
 public class ISysLoginLogController extends BSysLoginLogController {
@@ -22,7 +23,6 @@ public class ISysLoginLogController extends BSysLoginLogController {
      * 新增访问日志 | 内部调用
      */
     @PostMapping
-    @InnerAuth(isAnonymous = true)
     public R<Boolean> addInner(@RequestBody SysLoginLogDto loginInfo) {
         return R.success(baseService.insert(loginInfo));
     }

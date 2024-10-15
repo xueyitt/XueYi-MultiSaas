@@ -54,7 +54,6 @@ public class ISysAdminLoginController extends BasisController {
      * 获取登录信息
      */
     @GetMapping
-    @InnerAuth(isAnonymous = true)
     public R<LoginUser> getLoginInfoInner(@RequestParam String enterpriseName, @RequestParam String userName, @RequestParam String password) {
         SysEnterpriseDto enterprise = loginService.loginByEnterpriseName(enterpriseName);
         // 不存在直接返回空数据 | 与网络调用错误区分

@@ -4,6 +4,7 @@ import com.xueyi.common.core.web.result.R;
 import com.xueyi.common.security.annotation.InnerAuth;
 import com.xueyi.job.api.domain.dto.SysJobLogDto;
 import com.xueyi.job.controller.base.BSysJobLogController;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -19,11 +20,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/inner/job/log")
 public class ISysJobLogController extends BSysJobLogController {
 
-    /**
-     * 新增调度日志
-     */
     @PostMapping
-    @InnerAuth(isAnonymous = true)
+    @Operation(summary = "新增调度日志")
     public R<Boolean> addInner(@RequestBody SysJobLogDto jobLog) {
         baseService.insert(jobLog);
         return R.ok();

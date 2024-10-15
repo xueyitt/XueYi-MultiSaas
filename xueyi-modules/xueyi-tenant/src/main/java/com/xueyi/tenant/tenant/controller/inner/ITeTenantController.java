@@ -8,6 +8,7 @@ import com.xueyi.common.log.enums.BusinessType;
 import com.xueyi.common.security.annotation.InnerAuth;
 import com.xueyi.tenant.tenant.controller.base.BTeTenantController;
 import com.xueyi.tenant.tenant.domain.dto.TeTenantRegister;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,26 +22,22 @@ import org.springframework.web.bind.annotation.RestController;
  *
  * @author xueyi
  */
+@InnerAuth
 @RestController
 @RequestMapping("/inner/tenant")
 public class ITeTenantController extends BTeTenantController {
 
-    /**
-     * 刷新源策略缓存
-     */
     @Override
     @GetMapping("/refresh")
-    @InnerAuth(isAnonymous = true)
+    @Operation(summary = "刷新租户缓存")
     @Log(title = "租户管理", businessType = BusinessType.REFRESH)
     public R<Boolean> refreshCacheInner() {
         return super.refreshCacheInner();
     }
 
-    /**
-     * 租户新增
-     */
     @InnerAuth
     @PostMapping("/register")
+    @Operation(summary = "租户新增")
     @PreAuthorize("@ss.hasAuthority(@Auth.TE_TENANT_ADD)")
     @Log(title = "租户管理", businessType = BusinessType.INSERT)
     public R<Boolean> addInner(@Validated({V_A.class}) @RequestBody TeTenantRegister tenantRegister) {

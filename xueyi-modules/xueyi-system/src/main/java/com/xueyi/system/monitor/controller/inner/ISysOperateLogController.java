@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
  *
  * @author xueyi
  */
+@InnerAuth
 @RestController
 @RequestMapping("/inner/operateLog")
 public class ISysOperateLogController extends BSysOperateLogController {
@@ -22,7 +23,6 @@ public class ISysOperateLogController extends BSysOperateLogController {
      * 新增操作日志 | 内部调用
      */
     @PostMapping
-    @InnerAuth(isAnonymous = true)
     public R<Boolean> addInner(@RequestBody SysOperateLogDto operateLog) {
         baseService.insert(operateLog);
         return R.ok();
