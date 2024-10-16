@@ -2,7 +2,7 @@ package com.xueyi.auth.controller;
 
 import com.xueyi.auth.form.RegisterBody;
 import com.xueyi.auth.service.ISysLoginService;
-import com.xueyi.common.core.utils.JwtUtil;
+import com.xueyi.common.core.utils.jwt.JwtUtil;
 import com.xueyi.common.core.web.result.AjaxResult;
 import com.xueyi.common.security.annotation.ApiAuth;
 import com.xueyi.common.security.utils.SecurityUtils;

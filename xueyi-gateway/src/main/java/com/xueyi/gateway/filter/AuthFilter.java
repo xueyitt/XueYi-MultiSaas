@@ -2,11 +2,11 @@ package com.xueyi.gateway.filter;
 
 import com.xueyi.common.core.constant.basic.SecurityConstants;
 import com.xueyi.common.core.constant.basic.TokenConstants;
-import com.xueyi.common.core.utils.JwtUtil;
 import com.xueyi.common.core.utils.core.ObjectUtil;
 import com.xueyi.common.core.utils.core.StrUtil;
 import com.xueyi.common.core.utils.jwt.JwtMemberUtil;
 import com.xueyi.common.core.utils.jwt.JwtPlatformUtil;
+import com.xueyi.common.core.utils.jwt.JwtUtil;
 import com.xueyi.common.core.utils.servlet.ServletUtil;
 import com.xueyi.common.redis.service.RedisService;
 import com.xueyi.gateway.config.properties.IgnoreWhiteProperties;
