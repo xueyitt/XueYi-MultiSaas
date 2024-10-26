@@ -1,8 +1,10 @@
 package com.xueyi.common.datascope.interceptor;
 
 import com.baomidou.mybatisplus.extension.plugins.handler.DataPermissionHandler;
+import com.xueyi.common.core.constant.basic.BaseConstants;
 import com.xueyi.common.core.constant.basic.SecurityConstants;
 import com.xueyi.common.core.utils.core.ArrayUtil;
+import com.xueyi.common.core.utils.core.CollUtil;
 import com.xueyi.common.core.utils.core.NumberUtil;
 import com.xueyi.common.core.utils.core.ObjectUtil;
 import com.xueyi.common.core.utils.core.StrUtil;
@@ -21,7 +23,9 @@ import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Before;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -84,18 +88,34 @@ public class XueYiDataScopeHandler implements DataPermissionHandler {
             case CUSTOM, DEPT, DEPT_AND_CHILD, POST -> {
                 if (StrUtil.isNotEmpty(dataScope.userAlias())) {
                     Set<Long> userScope = scope.getUserScope();
-                    if (ArrayUtil.isEmpty(userScope)) break;
-                    InExpression userInExpression = new InExpression(new Column(dataScope.userAlias()), new ParenthesedExpressionList<>(userScope.stream().map(LongValue::new).collect(Collectors.toList())));
+                    InExpression userInExpression = new InExpression(new Column(dataScope.userAlias()), new ParenthesedExpressionList<>(
+                            Optional.ofNullable(userScope)
+                                    .filter(CollUtil::isNotEmpty)
+                                    .map(list -> list.stream().map(LongValue::new).collect(Collectors.toList()))
+                                    .orElseGet(() -> new ArrayList<>() {{
+                                        add(new LongValue(BaseConstants.NONE_ID));
+                                    }}))
+                    );
                     return new AndExpression(where, userInExpression);
                 } else if (StrUtil.isNotEmpty(dataScope.postAlias())) {
                     Set<Long> postScope = scope.getPostScope();
-                    if (ArrayUtil.isEmpty(postScope)) break;
-                    InExpression postInExpression = new InExpression(new Column(dataScope.postAlias()), new ParenthesedExpressionList<>(postScope.stream().map(LongValue::new).collect(Collectors.toList())));
+                    InExpression postInExpression = new InExpression(new Column(dataScope.postAlias()), new ParenthesedExpressionList<>(
+                            Optional.ofNullable(postScope)
+                                    .filter(CollUtil::isNotEmpty)
+                                    .map(list -> list.stream().map(LongValue::new).collect(Collectors.toList()))
+                                    .orElseGet(() -> new ArrayList<>() {{
+                                        add(new LongValue(BaseConstants.NONE_ID));
+                                    }})));
                     return new AndExpression(where, postInExpression);
                 } else if (StrUtil.isNotEmpty(dataScope.deptAlias())) {
                     Set<Long> deptScope = scope.getDeptScope();
-                    if (ArrayUtil.isEmpty(deptScope)) break;
-                    InExpression deptInExpression = new InExpression(new Column(dataScope.deptAlias()), new ParenthesedExpressionList<>(deptScope.stream().map(LongValue::new).collect(Collectors.toList())));
+                    InExpression deptInExpression = new InExpression(new Column(dataScope.deptAlias()), new ParenthesedExpressionList<>(
+                            Optional.ofNullable(deptScope)
+                                    .filter(CollUtil::isNotEmpty)
+                                    .map(list -> list.stream().map(LongValue::new).collect(Collectors.toList()))
+                                    .orElseGet(() -> new ArrayList<>() {{
+                                        add(new LongValue(BaseConstants.NONE_ID));
+                                    }})));
                     return new AndExpression(where, deptInExpression);
                 }
             }
