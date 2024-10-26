@@ -1,16 +1,16 @@
-# DROP DATABASE IF EXISTS `xy-cloud1`;
+# # DROP DATABASE IF EXISTS `xy-cloud1`;
+# #
+# # CREATE DATABASE  `xy-cloud1` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
 #
-# CREATE DATABASE  `xy-cloud1` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
-
-# SET NAMES utf8mb4;
-# SET FOREIGN_KEY_CHECKS = 0;
-#
-# USE `xy-cloud1`;
+# # SET NAMES utf8mb4;
+# # SET FOREIGN_KEY_CHECKS = 0;
+# #
+# # USE `xy-cloud1`;
 #
 # SET NAMES utf8mb4;
 #
 # -- ----------------------------
-# -- 1、部门表
+# -- 1、部门信息表
 # -- ----------------------------
 # drop table if exists sys_dept;
 # create table sys_dept (
@@ -23,7 +23,7 @@
 #   leader                    varchar(20)         default ''                              comment '负责人',
 #   phone                     varchar(11)         default ''                              comment '联系电话',
 #   email                     varchar(50)         default ''                              comment '邮箱',
-#   sort                      int unsigned        not null default 0                      comment '显示顺序',
+#   sort                      int unsigned        default 0                               comment '显示顺序',
 #   status                    char(1)             not null default '0'                    comment '状态（0正常 1停用）',
 #   remark                    varchar(200)        default null                            comment '备注',
 #   create_by                 bigint              default null                            comment '创建者',
@@ -36,6 +36,22 @@
 # ) engine = innodb comment = '部门信息表';
 #
 # -- ----------------------------
+# -- 初始化-部门表数据
+# -- ----------------------------
+# insert into sys_dept (id, code, parent_id, level, ancestors, name, tenant_id)
+# values (99, '99', 0, 1, '0', '雪忆科技', 1),
+#        (100, '100', 0, 1, '0', '雪忆科技', 2),
+#        (101, '101', 100, 2, '0,100', '深圳总公司', 2),
+#        (102, '102',  100, 2, '0,100', '长沙分公司', 2),
+#        (103, '103',  101, 3, '0,100,101', '研发部门', 2),
+#        (104, '104',  101, 3, '0,100,101', '市场部门', 2),
+#        (105, '105',  101, 3, '0,100,101', '测试部门', 2),
+#        (106, '106',  101, 3, '0,100,101', '财务部门', 2),
+#        (107, '107',  101, 3, '0,100,101', '运维部门', 2),
+#        (108, '108',  102, 3, '0,100,102', '市场部门', 2),
+#        (109, '109',  102, 3, '0,100,102', '财务部门', 2);
+#
+# -- ----------------------------
 # -- 2、岗位信息表
 # -- ----------------------------
 # drop table if exists sys_post;
@@ -44,7 +60,7 @@
 #   dept_id		            bigint	            not null                                comment '部门Id',
 #   code                      varchar(64)         default null                            comment '岗位编码',
 #   name                      varchar(50)         not null                                comment '岗位名称',
-#   sort                      int unsigned        not null default 0                      comment '显示顺序',
+#   sort                      int unsigned        default 0                               comment '显示顺序',
 #   status                    char(1)             not null default '0'                    comment '状态（0正常 1停用）',
 #   remark                    varchar(200)        default null                            comment '备注',
 #   create_by                 bigint              default null                            comment '创建者',
@@ -55,6 +71,16 @@
 #   tenant_id		            bigint	            not null                                comment '租户Id',
 #   primary key (id)
 # ) engine = innodb comment = '岗位信息表';
+#
+# -- ----------------------------
+# -- 初始化-岗位信息表数据
+# -- ----------------------------
+# insert into sys_post (id, dept_id, code, name, tenant_id)
+# values (1, 99, 'ceo', '超级管理员', 1),
+#        (2, 100, 'ceo', '董事长', 2),
+#        (3, 100, 'se', '项目经理', 2),
+#        (4, 100, 'hr', '人力资源', 2),
+#        (5, 100, 'user', '普通员工', 2);
 #
 # -- ----------------------------
 # -- 3、用户信息表
@@ -74,7 +100,7 @@
 #   password                  varchar(100)        default ''                              comment '密码',
 #   login_ip                  varchar(128)        default ''                              comment '最后登录IP',
 #   login_date                datetime                                                    comment '最后登录时间',
-#   sort                      int unsigned        not null default 0                      comment '显示顺序',
+#   sort                      int unsigned        default 0                               comment '显示顺序',
 #   status                    char(1)             not null default '0'                    comment '状态（0正常 1停用）',
 #   remark                    varchar(200)        default null                            comment '备注',
 #   create_by                 bigint              default null                            comment '创建者',
@@ -85,6 +111,14 @@
 #   tenant_id		            bigint	            not null                                comment '租户Id',
 #   primary key (id)
 # ) engine = innodb comment = '用户信息表';
+#
+# -- ----------------------------
+# -- 初始化-用户信息表数据
+# -- ----------------------------
+# insert into sys_user (id, code, user_name, nick_name,user_type, avatar, password, remark, tenant_id)
+# values (1, '001', 'admin', 'admin', '00', 'https://images.gitee.com/uploads/images/2021/1101/141155_f3dfce1d_7382127.jpeg', '$2a$10$7JB720yubVSZvUI0rEqK/.VqGOZTH.ulu33dHOiBE8ByOhJIrdAu2', '超级管理员', 1),
+#        (2, '001', 'admin', 'admin', '00', 'https://images.gitee.com/uploads/images/2021/1101/141155_f3dfce1d_7382127.jpeg', '$2a$10$7JB720yubVSZvUI0rEqK/.VqGOZTH.ulu33dHOiBE8ByOhJIrdAu2', '系统管理员', 2),
+#        (3, '002', 'xy', 'xy', '01', 'https://images.gitee.com/uploads/images/2021/1101/141155_f3dfce1d_7382127.jpeg', '$2a$10$7JB720yubVSZvUI0rEqK/.VqGOZTH.ulu33dHOiBE8ByOhJIrdAu2', '管理员', 2);
 #
 # -- ----------------------------
 # -- 4、用户-岗位关联表
@@ -100,6 +134,14 @@
 # ) engine = innodb comment = '用户-岗位关联表';
 #
 # -- ----------------------------
+# -- 初始化-用户-岗位关联表数据
+# -- ----------------------------
+# insert into sys_user_post_merge (id, user_id, post_id, tenant_id)
+# values (1, 1, 1, 1),
+#        (2, 2, 2, 2),
+#        (3, 3, 3, 2);
+#
+# -- ----------------------------
 # -- 5、角色信息表
 # -- ----------------------------
 # drop table if exists sys_role;
@@ -109,7 +151,7 @@
 #   name                      varchar(30)         not null                                comment '角色名称',
 #   role_key                  varchar(100)        default null                            comment '角色权限字符串',
 #   data_scope                char(1)             default '1'                             comment '数据范围（1全部数据权限 2自定数据权限 3本部门数据权限 4本部门及以下数据权限 5本岗位数据权限  6仅本人数据权限）',
-#   sort                      int unsigned        not null default 0                      comment '显示顺序',
+#   sort                      int unsigned        default 0                               comment '显示顺序',
 #   status                    char(1)             not null default '0'                    comment '状态（0正常 1停用）',
 #   remark                    varchar(200)        default null                            comment '备注',
 #   create_by                 bigint              default null                            comment '创建者',
@@ -122,31 +164,14 @@
 # ) engine = innodb comment = '角色信息表';
 #
 # -- ----------------------------
-# -- 6、租户和模块关联表
+# -- 初始化-角色信息表数据
 # -- ----------------------------
-# drop table if exists sys_tenant_module_merge;
-# create table sys_tenant_module_merge (
-#   id                        bigint              not null                                comment 'id',
-#   module_id                 bigint              not null                                comment '模块Id',
-#   tenant_id		            bigint	            not null                                comment '租户Id',
-#   primary key (id),
-#   unique (module_id, tenant_id)
-# ) engine = innodb comment = '租户和模块关联表';
+# insert into sys_role (id, tenant_id, code, name, role_key, remark)
+# values (1, 1, '001', '超级管理员', 'admin', '超级管理员'),
+#        (2, 1, '002', '管理员', 'common', '普通角色');
 #
 # -- ----------------------------
-# -- 7、租户和菜单关联表
-# -- ----------------------------
-# drop table if exists sys_tenant_menu_merge;
-# create table sys_tenant_menu_merge (
-#   id                        bigint              not null                                comment 'id',
-#   menu_id                   bigint              not null                                comment '菜单Id',
-#   tenant_id		            bigint	            not null                                comment '租户Id',
-#   primary key (id),
-#   unique (menu_id, tenant_id)
-# ) engine = innodb comment = '租户和菜单关联表';
-#
-# -- ----------------------------
-# -- 8、角色和模块关联表
+# -- 6、角色和模块关联表
 # -- ----------------------------
 # drop table if exists sys_role_module_merge;
 # create table sys_role_module_merge (
@@ -159,7 +184,7 @@
 # ) engine = innodb comment = '角色和模块关联表';
 #
 # -- ----------------------------
-# -- 9、角色和菜单关联表
+# -- 7、角色和菜单关联表
 # -- ----------------------------
 # drop table if exists sys_role_menu_merge;
 # create table sys_role_menu_merge (
@@ -172,7 +197,7 @@
 # ) engine = innodb comment = '角色和菜单关联表';
 #
 # -- ----------------------------
-# -- 10、角色和部门关联表（权限范围）
+# -- 8、角色和部门关联表（权限范围）
 # -- ----------------------------
 # drop table if exists sys_role_dept_merge;
 # create table sys_role_dept_merge (
@@ -185,7 +210,7 @@
 # ) engine = innodb comment = '角色和部门-岗位关联表';
 #
 # -- ----------------------------
-# -- 11、角色和岗位关联表（权限范围）
+# -- 9、角色和岗位关联表（权限范围）
 # -- ----------------------------
 # drop table if exists sys_role_post_merge;
 # create table sys_role_post_merge (
@@ -198,7 +223,7 @@
 # ) engine = innodb comment = '角色和部门-岗位关联表';
 #
 # -- ----------------------------
-# -- 12、组织和角色关联表（角色绑定）
+# -- 10、组织和角色关联表（角色绑定）
 # -- ----------------------------
 # drop table if exists sys_organize_role_merge;
 # create table sys_organize_role_merge (
@@ -213,54 +238,7 @@
 # ) engine = innodb auto_increment=1 comment = '组织和角色关联表';
 #
 # -- ----------------------------
-# -- 13、素材信息表|管理素材信息
-# -- ----------------------------
-# drop table if exists xy_material;
-# create table xy_material (
-#   id		                bigint	            not null                                comment '素材Id',
-#   folder_id		            bigint	            not null default 0	                    comment '分类Id',
-#   nick		                varchar(100)	    not null	                            comment '素材昵称',
-#   name		                varchar(100)	    not null	                            comment '素材名称',
-#   original_name	            varchar(100)	    not null	                            comment '原图名称',
-#   url		                varchar(200)	    not null 	                            comment '素材地址',
-#   original_url		        varchar(200)	    not null 	                            comment '原图地址',
-#   size		                decimal(8,4)	    not null 	                            comment '素材大小',
-#   type		                char(1)	            not null default '0'	                comment '素材类型（0默认素材 1系统素材）',
-#   sort                      int unsigned        not null default 0                      comment '显示顺序',
-#   status                    char(1)             not null default '0'                    comment '状态（0正常 1停用）',
-#   create_by                 bigint              default null                            comment '创建者',
-#   create_time               datetime            default current_timestamp               comment '创建时间',
-#   update_by                 bigint              default null                            comment '更新者',
-#   update_time               datetime            on update current_timestamp             comment '更新时间',
-#   del_flag		            tinyint             not null default 0                      comment '删除标志（0正常 1删除）',
-#   tenant_id		            bigint	            not null                                comment '租户Id',
-#   primary key (id)
-# ) engine = innodb comment = '素材信息表';
-#
-# -- ----------------------------
-# -- 14、素材分类信息表
-# -- ----------------------------
-# drop table if exists xy_material_folder;
-# create table xy_material_folder (
-#   id		                bigint	            not null                                comment '分类Id',
-#   parent_id		            bigint	            not null default 0                      comment '父类Id',
-#   name		                varchar(100)	    not null	                            comment '分类名称',
-#   level                     int                 not null                                comment '树层级',
-#   ancestors                 varchar(500)        default ''                              comment '祖级列表',
-#   type		                char(1)	            not null default '0'	                comment '分类类型（0默认文件夹 1系统文件夹）',
-#   sort                      int unsigned        not null default 0                      comment '显示顺序',
-#   status                    char(1)             not null default '0'                    comment '状态（0正常 1停用）',
-#   create_by                 bigint              default null                            comment '创建者',
-#   create_time               datetime            default current_timestamp               comment '创建时间',
-#   update_by                 bigint              default null                            comment '更新者',
-#   update_time               datetime            on update current_timestamp             comment '更新时间',
-#   del_flag		            tinyint             not null default 0                      comment '删除标志（0正常 1删除）',
-#   tenant_id		            bigint	            not null                                comment '租户Id',
-#   primary key (id)
-# ) engine = innodb comment = '素材分类信息表';
-#
-# -- ----------------------------
-# -- 15、操作日志记录
+# -- 11、操作日志记录
 # -- ----------------------------
 # drop table if exists sys_operate_log;
 # create table sys_operate_log (
@@ -292,7 +270,7 @@
 # ) engine = innodb auto_increment=100 comment = '操作日志记录';
 #
 # -- ----------------------------
-# -- 16、系统访问记录
+# -- 12、系统访问记录
 # -- ----------------------------
 # drop table if exists sys_login_log;
 # create table sys_login_log (
@@ -314,7 +292,7 @@
 # ) engine = innodb auto_increment=100 comment = '系统访问记录';
 #
 # -- ----------------------------
-# -- 17、通知公告表
+# -- 13、通知公告表
 # -- ----------------------------
 # drop table if exists sys_notice;
 # create table sys_notice (
@@ -334,7 +312,7 @@
 # ) engine = innodb comment = '通知公告表';
 #
 # -- ----------------------------
-# -- 18、通知公告记录表
+# -- 14、通知公告记录表
 # -- ----------------------------
 # drop table if exists sys_notice_log;
 # create table sys_notice_log (
@@ -351,7 +329,7 @@
 # ) engine = innodb comment = '通知公告记录表';
 #
 # -- ----------------------------
-# -- 19、定时任务调度日志表
+# -- 15、定时任务调度日志表
 # -- ----------------------------
 # drop table if exists sys_job_log;
 # create table sys_job_log (
@@ -359,7 +337,10 @@
 #   job_id                    bigint              not null                                comment '任务Id',
 #   name                      varchar(64)         not null                                comment '任务名称',
 #   job_group                 varchar(64)         not null                                comment '任务组名',
-#   invoke_target             varchar(500)        not null                                comment '调用目标字符串',
+#   server_type               varchar(12)                                                 comment '归属服务',
+#   http_type                 varchar(12)                                                 comment '请求类型',
+#   api_url                   varchar(500)                                                comment '请求地址',
+#   invoke_target             varchar(500)                                                comment '调用目标字符串',
 #   invoke_tenant             varchar(500)        not null                                comment '调用租户字符串',
 #   job_message               varchar(500)                                                comment '日志信息',
 #   status                    char(1)             not null default '0'                    comment '执行状态（0正常 1失败）',
@@ -372,7 +353,7 @@
 # ) engine = innodb comment = '定时任务调度日志表';
 #
 # -- ----------------------------
-# -- 20、文件信息表
+# -- 16、文件信息表
 # -- ----------------------------
 # drop table if exists sys_file;
 # create table sys_file (
@@ -380,10 +361,11 @@
 #   folder_id		            bigint	            not null default 0	                    comment '分类Id',
 #   name		                varchar(100)	    not null	                            comment '文件名称',
 #   nick	                    varchar(100)	    default null	                        comment '文件别名',
-#   url		                varchar(500)	    not null 	                            comment '文件地址',
+#   url		                varchar(500)	    not null 	                            comment '文件网址',
+#   path		                varchar(500)	    not null 	                            comment '存储路径',
 #   size		                bigint	            not null default 0	                    comment '文件大小',
 #   type		                char(1)	            not null default '0'	                comment '文件类型（0默认 1系统）',
-#   sort                      int unsigned        not null default 0                      comment '显示顺序',
+#   sort                      int unsigned        default 0                               comment '显示顺序',
 #   status                    char(1)             not null default '0'                    comment '状态（0正常 1停用）',
 #   create_by                 bigint              default null                            comment '创建者',
 #   create_time               datetime            default current_timestamp               comment '创建时间',
@@ -395,7 +377,7 @@
 # ) engine = innodb comment = '文件信息表';
 #
 # -- ----------------------------
-# -- 21、文件分类信息表
+# -- 17、文件分类信息表
 # -- ----------------------------
 # drop table if exists sys_file_folder;
 # create table sys_file_folder (
@@ -405,7 +387,7 @@
 #   level                     int                 not null                                comment '树层级',
 #   ancestors                 varchar(500)        default ''                              comment '祖级列表',
 #   type		                char(1)	            not null default '0'	                comment '分类类型（0默认文件夹 1系统文件夹）',
-#   sort                      int unsigned        not null default 0                      comment '显示顺序',
+#   sort                      int unsigned        default 0                               comment '显示顺序',
 #   status                    char(1)             not null default '0'                    comment '状态（0正常 1停用）',
 #   create_by                 bigint              default null                            comment '创建者',
 #   create_time               datetime            default current_timestamp               comment '创建时间',
