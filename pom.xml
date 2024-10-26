@@ -14,7 +14,7 @@
 
     <properties>
         <revision>${xueyi.version}</revision>
-        <xueyi.version>3.3.4</xueyi.version>
+        <xueyi.version>3.3.5</xueyi.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven-compiler-plugin.version>3.13.0</maven-compiler-plugin.version>
         <flatten-maven-plugin.version>1.6.0</flatten-maven-plugin.version>
@@ -76,7 +76,7 @@
                 <!-- 远程仓库密码  -->
                 <docker.password>yourself password</docker.password>
                 <!-- docker镜像的版本号  -->
-                <docker.image.version>3.3.4</docker.image.version>
+                <docker.image.version>3.3.5</docker.image.version>
             </properties>
             <activation>
                 <!-- 默认环境 -->
