@@ -13,8 +13,8 @@ import net.sf.jsqlparser.expression.HexValue;
 import net.sf.jsqlparser.expression.LongValue;
 import net.sf.jsqlparser.expression.operators.conditional.AndExpression;
 import net.sf.jsqlparser.expression.operators.relational.EqualsTo;
-import net.sf.jsqlparser.expression.operators.relational.ExpressionList;
 import net.sf.jsqlparser.expression.operators.relational.InExpression;
+import net.sf.jsqlparser.expression.operators.relational.ParenthesedExpressionList;
 import net.sf.jsqlparser.schema.Column;
 import org.aspectj.lang.annotation.After;
 import org.aspectj.lang.annotation.Aspect;
@@ -85,17 +85,17 @@ public class XueYiDataScopeHandler implements DataPermissionHandler {
                 if (StrUtil.isNotEmpty(dataScope.userAlias())) {
                     Set<Long> userScope = scope.getUserScope();
                     if (ArrayUtil.isEmpty(userScope)) break;
-                    InExpression userInExpression = new InExpression(new Column(dataScope.userAlias()), new ExpressionList<>(userScope.stream().map(LongValue::new).collect(Collectors.toList())));
+                    InExpression userInExpression = new InExpression(new Column(dataScope.userAlias()), new ParenthesedExpressionList<>(userScope.stream().map(LongValue::new).collect(Collectors.toList())));
                     return new AndExpression(where, userInExpression);
                 } else if (StrUtil.isNotEmpty(dataScope.postAlias())) {
                     Set<Long> postScope = scope.getPostScope();
                     if (ArrayUtil.isEmpty(postScope)) break;
-                    InExpression postInExpression = new InExpression(new Column(dataScope.postAlias()), new ExpressionList<>(postScope.stream().map(LongValue::new).collect(Collectors.toList())));
+                    InExpression postInExpression = new InExpression(new Column(dataScope.postAlias()), new ParenthesedExpressionList<>(postScope.stream().map(LongValue::new).collect(Collectors.toList())));
                     return new AndExpression(where, postInExpression);
                 } else if (StrUtil.isNotEmpty(dataScope.deptAlias())) {
                     Set<Long> deptScope = scope.getDeptScope();
                     if (ArrayUtil.isEmpty(deptScope)) break;
-                    InExpression deptInExpression = new InExpression(new Column(dataScope.deptAlias()), new ExpressionList<>(deptScope.stream().map(LongValue::new).collect(Collectors.toList())));
+                    InExpression deptInExpression = new InExpression(new Column(dataScope.deptAlias()), new ParenthesedExpressionList<>(deptScope.stream().map(LongValue::new).collect(Collectors.toList())));
                     return new AndExpression(where, deptInExpression);
                 }
             }
