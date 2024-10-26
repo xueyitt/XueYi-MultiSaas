@@ -21,7 +21,6 @@ import org.springframework.web.bind.annotation.RestController;
 public class ISysClientController extends BSysClientController {
 
     @GetMapping("/clientId")
-    @InnerAuth(isAnonymous = true)
     @Operation(summary = "获取登录信息")
     public R<SysClientDto> getInfoByClientIdInner(@RequestParam String clientId) {
         return R.ok(baseService.selectByClientId(clientId));

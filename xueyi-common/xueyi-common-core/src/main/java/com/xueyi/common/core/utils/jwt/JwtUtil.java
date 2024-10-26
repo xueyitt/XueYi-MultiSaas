@@ -210,6 +210,27 @@ public class JwtUtil {
     }
 
     /**
+     * 根据令牌获取源策略组Id
+     *
+     * @param token 令牌
+     * @return 源策略组Id
+     */
+    public static String getStrategyId(String token) {
+        Claims claims = parseToken(token);
+        return getStrategyId(claims);
+    }
+
+    /**
+     * 根据令牌获取源策略组Id
+     *
+     * @param claims 身份信息
+     * @return 源策略组Id
+     */
+    public static String getStrategyId(Claims claims) {
+        return getValue(claims, SecurityConstants.BaseSecurity.STRATEGY_ID.getCode());
+    }
+
+    /**
      * 根据令牌获取租户策略源
      *
      * @param token 令牌
@@ -249,9 +270,31 @@ public class JwtUtil {
      */
     public static String getUserKey(Claims claims) {
         String accessToken = getValue(claims, SecurityConstants.BaseSecurity.REFRESH_TOKEN.getCode());
-        if (StrUtil.isNotEmpty(accessToken) && StrUtil.startWith(accessToken, TokenConstants.PREFIX))
+        if (StrUtil.isNotEmpty(accessToken) && StrUtil.startWith(accessToken, TokenConstants.PREFIX)) {
             return StrUtil.replaceFirst(accessToken, TokenConstants.PREFIX, StrUtil.EMPTY);
+        }
         return null;
+    }
+
+    /**
+     * 根据令牌获取平台应用Id
+     *
+     * @param token 令牌
+     * @return 平台应用Id
+     */
+    public static String getAppId(String token) {
+        Claims claims = parseToken(token);
+        return getAppId(claims);
+    }
+
+    /**
+     * 根据令牌获取平台应用Id
+     *
+     * @param claims 身份信息
+     * @return 平台应用Id
+     */
+    public static String getAppId(Claims claims) {
+        return getValue(claims, SecurityConstants.PlatformSecurity.APP_ID.getCode());
     }
 
     /**

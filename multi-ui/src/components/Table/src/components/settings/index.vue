@@ -40,7 +40,7 @@
       redo: true,
       size: true,
       setting: true,
-      settingCache: false,
+      settingCache: !import.meta.env.DEV,
       fullScreen: false,
       ...props.setting,
     };
@@ -57,6 +57,8 @@
 
 <style lang="less">
   .table-settings {
+    display: flex;
+
     & > * {
       margin-right: 12px;
     }

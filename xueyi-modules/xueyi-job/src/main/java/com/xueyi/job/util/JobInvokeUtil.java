@@ -1,9 +1,7 @@
 package com.xueyi.job.util;
 
 import com.xueyi.common.core.context.SecurityContextHolder;
-import com.xueyi.common.core.exception.UtilException;
 import com.xueyi.common.core.utils.core.CollUtil;
-import com.xueyi.common.core.utils.core.ConvertUtil;
 import com.xueyi.common.core.utils.core.NumberUtil;
 import com.xueyi.common.core.utils.core.SpringUtil;
 import com.xueyi.common.core.utils.core.StrUtil;
@@ -15,7 +13,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
- * 任务执行工具
+ * 任务执行工具类
  *
  * @author xueyi
  */
@@ -28,17 +26,16 @@ public class JobInvokeUtil {
      */
     public static void invokeMethod(SysJobDto sysJob) throws Exception {
         String invokeTarget = sysJob.getInvokeTarget();
-        String invokeTenant = sysJob.getInvokeTenant();
+        String enterpriseId = sysJob.getInvokeTenant();
         String beanName = getBeanName(invokeTarget);
         String methodName = getMethodName(invokeTarget);
         List<Object[]> methodParams = getMethodParams(invokeTarget);
-        List<String> methodTenant = StrUtil.split(invokeTenant, StrUtil.COMMA);
         if (!isValidClassName(beanName)) {
             Object bean = SpringUtil.getBean(beanName);
-            invokeMethod(bean, methodName, methodParams, methodTenant);
+            invokeMethod(bean, methodName, methodParams, enterpriseId);
         } else {
             Object bean = Class.forName(beanName).getDeclaredConstructor().newInstance();
-            invokeMethod(bean, methodName, methodParams, methodTenant);
+            invokeMethod(bean, methodName, methodParams, enterpriseId);
         }
     }
 
@@ -48,17 +45,13 @@ public class JobInvokeUtil {
      * @param bean         目标对象
      * @param methodName   方法名称
      * @param methodParams 方法参数
-     * @param methodTenant 租户参数 | enterpriseId | isLessor | sourceName
+     * @param enterpriseId 租户Id
      */
-    private static void invokeMethod(Object bean, String methodName, List<Object[]> methodParams, List<String> methodTenant)
+    private static void invokeMethod(Object bean, String methodName, List<Object[]> methodParams, String enterpriseId)
             throws NoSuchMethodException, SecurityException, IllegalAccessException, IllegalArgumentException,
             InvocationTargetException {
-        if (CollUtil.isNotEmpty(methodTenant)) {
-            SecurityContextHolder.setEnterpriseId(ConvertUtil.toStr(methodTenant.get(NumberUtil.Zero)));
-            SecurityContextHolder.setIsLessor(ConvertUtil.toStr(methodTenant.get(NumberUtil.One)));
-            SecurityContextHolder.setSourceName(ConvertUtil.toStr(methodTenant.get(NumberUtil.Two)));
-        } else {
-            throw new UtilException("定时任务的租户配置不存在！");
+        if (StrUtil.isBlank(enterpriseId)) {
+            SecurityContextHolder.setEnterpriseId(enterpriseId);
         }
         if (CollUtil.isNotEmpty(methodParams)) {
             Method method = bean.getClass().getMethod(methodName, getMethodParamsType(methodParams));

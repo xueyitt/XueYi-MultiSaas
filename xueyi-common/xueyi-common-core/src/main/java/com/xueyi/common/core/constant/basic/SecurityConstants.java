@@ -72,6 +72,9 @@ public class SecurityConstants {
     /** {noop} 加密的特征码 */
     public static final String NOOP = "{noop}";
 
+    /** JWT信息解析默认前缀 */
+    public static final String TOKEN_SECURITY_PREFIX = "base_";
+
     /** 用户类型 */
     @Getter
     @AllArgsConstructor
@@ -182,23 +185,23 @@ public class SecurityConstants {
         }
 
         /** 管理端用户 */
-        public boolean isAdmin() {
-            return isAdmin(code);
-        }
-
-        /** 管理端用户 */
         public static boolean isAdmin(String code) {
             return StrUtil.equals(code, ADMIN.code);
         }
 
         /** 会员端用户 */
-        public boolean isMember() {
-            return isMember(code);
+        public static boolean isMember(String code) {
+            return StrUtil.equals(code, MEMBER.code);
+        }
+
+        /** 管理端用户 */
+        public boolean isAdmin() {
+            return isAdmin(code);
         }
 
         /** 会员端用户 */
-        public static boolean isMember(String code) {
-            return StrUtil.equals(code, MEMBER.code);
+        public boolean isMember() {
+            return isMember(code);
         }
     }
 
@@ -254,9 +257,6 @@ public class SecurityConstants {
 
     }
 
-    /** JWT信息解析默认前缀 */
-    public static final String TOKEN_SECURITY_PREFIX = "base_";
-
     /** 通用安全常量 */
     @Getter
     @AllArgsConstructor
@@ -272,6 +272,7 @@ public class SecurityConstants {
         REFRESH_TOKEN("refresh_token", "用户唯一标识 - 刷新令牌"),
         ENTERPRISE("enterprise", "企业信息"),
         ENTERPRISE_ID(SecurityConstants.ENTERPRISE_ID, "企业Id"),
+        LAST_ENTERPRISE_ID("last_enterprise_id", "上一次企业Id"),
         ENTERPRISE_NAME("enterprise_name", "企业账号"),
         PASSWORD("password", "用户密码"),
         USER("user", "用户信息"),
@@ -283,7 +284,9 @@ public class SecurityConstants {
         USER_KEY("user_key", "用户标识"),
         SOURCE("source", "租户策略源"),
         STRATEGY_ID(SecurityConstants.STRATEGY_ID, "租户源策略组Id"),
+        LAST_STRATEGY_ID("last_strategy_id", "上一次租户源策略组Id"),
         SOURCE_NAME(SecurityConstants.SOURCE_NAME, "租户主数据源名称"),
+        LAST_SOURCE_NAME("last_source_name", "上一次租户主数据源名称"),
         USER_INFO("user_info", "登录用户"),
         ACCOUNT_TYPE("account_type", "账户类型"),
         TENANT_IGNORE("tenant_ignore", "租户控制忽略"),

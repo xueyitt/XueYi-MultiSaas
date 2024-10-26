@@ -1,10 +1,18 @@
 import type { ColEx } from '../types';
 import type { AdvanceState } from '../types/hooks';
-import { computed, ComputedRef, getCurrentInstance, Ref, shallowReactive, unref, watch } from 'vue';
+import {
+  computed,
+  ComputedRef,
+  getCurrentInstance,
+  nextTick,
+  Ref,
+  shallowReactive,
+  unref,
+  watch,
+} from 'vue';
 import type { FormProps, FormSchemaInner as FormSchema } from '../types/form';
 import { isBoolean, isFunction, isNumber, isObject } from '@/utils/core/ObjectUtil';
 import { useBreakpoint } from '@/hooks/event/useBreakpoint';
-import { useDebounceFn } from '@vueuse/core';
 
 const BASIC_COL_LEN = 24;
 
@@ -49,14 +57,17 @@ export default function ({
     return 0;
   });
 
-  const debounceUpdateAdvanced = useDebounceFn(updateAdvanced, 30);
+  // const debounceUpdateAdvanced = useDebounceFn(updateAdvanced, 30);
 
   watch(
     [() => unref(getSchema), () => advanceState.isAdvanced, () => unref(realWidthRef)],
     () => {
       const { showAdvancedButton } = unref(getProps);
       if (showAdvancedButton) {
-        debounceUpdateAdvanced();
+        // debounceUpdateAdvanced();
+        nextTick(() => {
+          updateAdvanced();
+        });
       }
     },
     { immediate: true },

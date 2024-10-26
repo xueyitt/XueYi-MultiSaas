@@ -8,8 +8,6 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import net.sf.jsqlparser.expression.Expression;
-import net.sf.jsqlparser.expression.Parenthesis;
-import net.sf.jsqlparser.expression.RowConstructor;
 import net.sf.jsqlparser.expression.operators.relational.ExpressionList;
 import net.sf.jsqlparser.expression.operators.relational.ParenthesedExpressionList;
 import net.sf.jsqlparser.schema.Column;
@@ -77,10 +75,7 @@ public class TenantLineInnerInterceptor<T extends TenantLineHandler> extends com
 
                 for (int i = 0; i < len; ++i) {
                     Expression expression = expressions.get(i);
-                    if (expression instanceof Parenthesis) {
-                        ExpressionList rowConstructor = (new RowConstructor()).withExpressions(new ExpressionList(((Parenthesis) expression).getExpression(), tenantId));
-                        expressions.set(i, rowConstructor);
-                    } else if (expression instanceof ParenthesedExpressionList) {
+                    if (expression instanceof ParenthesedExpressionList) {
                         ((ParenthesedExpressionList) expression).addExpression(tenantId);
                     } else {
                         expressions.add(tenantId);

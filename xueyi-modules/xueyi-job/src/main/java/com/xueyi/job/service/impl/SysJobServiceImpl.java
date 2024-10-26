@@ -125,7 +125,6 @@ public class SysJobServiceImpl extends BaseServiceImpl<SysJobQuery, SysJobDto, S
         return false;
     }
 
-
     /**
      * 更新任务
      *
@@ -146,7 +145,7 @@ public class SysJobServiceImpl extends BaseServiceImpl<SysJobQuery, SysJobDto, S
      * @param job 任务对象
      */
     private void initInvokeTenant(SysJobDto job) {
-        job.setInvokeTenant(SecurityUtils.getEnterpriseId() + "L, '" + SecurityUtils.getIsLessor() + "', '" + SecurityUtils.getSourceName() + "'");
+        job.setInvokeTenant(SecurityUtils.getEnterpriseId().toString());
     }
 
     /**

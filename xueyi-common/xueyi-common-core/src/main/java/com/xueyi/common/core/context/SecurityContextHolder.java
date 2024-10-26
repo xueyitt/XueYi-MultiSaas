@@ -33,14 +33,25 @@ public class SecurityContextHolder {
      * 设置企业Id
      */
     public static void setEnterpriseId(String enterpriseId) {
+        Long lastEnterpriseId = getEnterpriseId();
         set(SecurityConstants.BaseSecurity.ENTERPRISE_ID.getCode(), enterpriseId);
+        setLastEnterpriseId(lastEnterpriseId);
     }
 
     /**
-     * 清除自定义企业Id
+     * 记录上一次企业Id
+     */
+    private static void setLastEnterpriseId(Long enterpriseId) {
+        Optional.ofNullable(enterpriseId).filter(id -> ObjectUtil.notEqual(SecurityConstants.EMPTY_TENANT_ID, id)).map(Object::toString)
+                .ifPresent(id -> set(SecurityConstants.BaseSecurity.LAST_ENTERPRISE_ID.getCode(), id));
+    }
+
+    /**
+     * 回滚上一次企业Id | 如若无上一次则不变更
      */
     public static void rollLastEnterpriseId() {
-        set(SecurityConstants.BaseSecurity.ENTERPRISE_ID.getCode(), StrUtil.EMPTY);
+        Optional.ofNullable(get(SecurityConstants.BaseSecurity.LAST_ENTERPRISE_ID.getCode())).filter(StrUtil::isNotBlank)
+                .ifPresent(SecurityContextHolder::setEnterpriseId);
     }
 
     /**
@@ -239,13 +250,22 @@ public class SecurityContextHolder {
     public static void setStrategyId(String strategyId) {
         Long lastStrategyId = getStrategyId();
         set(SecurityConstants.BaseSecurity.STRATEGY_ID.getCode(), strategyId);
+        setLastStrategyId(lastStrategyId);
     }
 
     /**
-     * 清除自定义租户源策略组Id
+     * 记录上一次租户源策略组Id
+     */
+    private static void setLastStrategyId(Long strategyId) {
+        Optional.ofNullable(strategyId).map(Object::toString).ifPresent(id -> set(SecurityConstants.BaseSecurity.LAST_STRATEGY_ID.getCode(), id));
+    }
+
+    /**
+     * 回滚上一次租户源策略组Id | 如若无上一次则不变更
      */
     public static void rollLastStrategyId() {
-        set(SecurityConstants.BaseSecurity.STRATEGY_ID.getCode(), StrUtil.EMPTY);
+        Optional.ofNullable(get(SecurityConstants.BaseSecurity.LAST_STRATEGY_ID.getCode())).filter(StrUtil::isNotBlank)
+                .ifPresent(SecurityContextHolder::setStrategyId);
     }
 
     /**
@@ -358,14 +378,24 @@ public class SecurityContextHolder {
      * 设置租户策略源
      */
     public static void setSourceName(String sourceName) {
+        String lastSourceName = getSourceName();
         set(SecurityConstants.BaseSecurity.SOURCE_NAME.getCode(), sourceName);
+        setLastSourceName(lastSourceName);
     }
 
     /**
-     * 清除自定义租户策略源
+     * 记录上一次租户策略源
+     */
+    private static void setLastSourceName(String sourceName) {
+        Optional.ofNullable(sourceName).filter(StrUtil::isNotBlank).ifPresent(source -> set(SecurityConstants.BaseSecurity.LAST_SOURCE_NAME.getCode(), source));
+    }
+
+    /**
+     * 回滚上一次租户策略源 | 如若无上一次则不变更
      */
     public static void rollLastSourceName() {
-        set(SecurityConstants.BaseSecurity.SOURCE_NAME.getCode(), StrUtil.EMPTY);
+        Optional.ofNullable(get(SecurityConstants.BaseSecurity.LAST_SOURCE_NAME.getCode())).filter(StrUtil::isNotBlank)
+                .ifPresent(SecurityContextHolder::setSourceName);
     }
 
     /**

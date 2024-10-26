@@ -1,7 +1,6 @@
 package com.xueyi.common.security.config.properties;
 
 import com.xueyi.common.core.utils.core.CollUtil;
-import com.xueyi.common.core.utils.core.ObjectUtil;
 import com.xueyi.common.core.utils.core.ReUtil;
 import com.xueyi.common.core.utils.core.SpringUtil;
 import com.xueyi.common.core.utils.core.StrUtil;
@@ -9,6 +8,8 @@ import com.xueyi.common.security.annotation.AdminAuth;
 import com.xueyi.common.security.annotation.ApiAuth;
 import com.xueyi.common.security.annotation.ExternalAuth;
 import com.xueyi.common.security.annotation.InnerAuth;
+import com.xueyi.common.security.annotation.MemberAuth;
+import com.xueyi.common.security.annotation.PlatformAuth;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
@@ -28,6 +29,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
@@ -63,44 +65,66 @@ public class PermitAllUrlProperties implements InitializingBean {
 
             // 内部认证
             Optional.ofNullable(AnnotationUtils.findAnnotation(handlerMethod.getBeanType(), InnerAuth.class))
-                    .filter(ObjectUtil::isNotNull).filter(InnerAuth::isAnonymous)
+                    .filter(InnerAuth::isAnonymous)
                     .ifPresent(inner -> anonymousFilter(info));
             Optional.ofNullable(AnnotationUtils.findAnnotation(handlerMethod.getMethod(), InnerAuth.class))
-                    .filter(ObjectUtil::isNotNull).filter(InnerAuth::isAnonymous)
+                    .filter(InnerAuth::isAnonymous)
                     .ifPresent(inner -> anonymousFilter(info));
 
             // 外系统端认证
             Optional.ofNullable(AnnotationUtils.findAnnotation(handlerMethod.getBeanType(), ExternalAuth.class))
-                    .filter(ObjectUtil::isNotNull).filter(ExternalAuth::isAnonymous)
+                    .filter(ExternalAuth::isAnonymous)
                     .ifPresent(inner -> anonymousFilter(info));
             Optional.ofNullable(AnnotationUtils.findAnnotation(handlerMethod.getMethod(), ExternalAuth.class))
-                    .filter(ObjectUtil::isNotNull).filter(ExternalAuth::isAnonymous)
+                    .filter(ExternalAuth::isAnonymous)
                     .ifPresent(inner -> anonymousFilter(info));
 
             // 对外Api认证
             Optional.ofNullable(AnnotationUtils.findAnnotation(handlerMethod.getBeanType(), ApiAuth.class))
-                    .filter(ObjectUtil::isNotNull).filter(ApiAuth::isAnonymous)
+                    .filter(ApiAuth::isAnonymous)
                     .ifPresent(inner -> anonymousFilter(info));
             Optional.ofNullable(AnnotationUtils.findAnnotation(handlerMethod.getMethod(), ApiAuth.class))
-                    .filter(ObjectUtil::isNotNull).filter(ApiAuth::isAnonymous)
+                    .filter(ApiAuth::isAnonymous)
                     .ifPresent(inner -> anonymousFilter(info));
 
             // 管理端认证
             Optional.ofNullable(AnnotationUtils.findAnnotation(handlerMethod.getBeanType(), AdminAuth.class))
-                    .filter(ObjectUtil::isNotNull).filter(AdminAuth::isAnonymous)
+                    .filter(AdminAuth::isAnonymous)
                     .ifPresent(inner -> anonymousFilter(info));
             Optional.ofNullable(AnnotationUtils.findAnnotation(handlerMethod.getMethod(), AdminAuth.class))
-                    .filter(ObjectUtil::isNotNull).filter(AdminAuth::isAnonymous)
+                    .filter(AdminAuth::isAnonymous)
+                    .ifPresent(inner -> anonymousFilter(info));
+
+            // 平台端认证
+            Optional.ofNullable(AnnotationUtils.findAnnotation(handlerMethod.getBeanType(), PlatformAuth.class))
+                    .filter(PlatformAuth::isAnonymous)
+                    .ifPresent(inner -> anonymousFilter(info));
+            Optional.ofNullable(AnnotationUtils.findAnnotation(handlerMethod.getMethod(), PlatformAuth.class))
+                    .filter(PlatformAuth::isAnonymous)
+                    .ifPresent(inner -> anonymousFilter(info));
+
+            // 会员端认证
+            Optional.ofNullable(AnnotationUtils.findAnnotation(handlerMethod.getBeanType(), MemberAuth.class))
+                    .filter(MemberAuth::isAnonymous)
+                    .ifPresent(inner -> anonymousFilter(info));
+            Optional.ofNullable(AnnotationUtils.findAnnotation(handlerMethod.getMethod(), MemberAuth.class))
+                    .filter(MemberAuth::isAnonymous)
                     .ifPresent(inner -> anonymousFilter(info));
         });
     }
 
     private void anonymousFilter(RequestMappingInfo info) {
-        Optional.of(info).map(RequestMappingInfo::getDirectPaths).filter(CollUtil::isNotEmpty)
-                .map(list -> list.stream().map(url -> ReUtil.replaceAll(url, PATTERN, StrUtil.ASTERISK)).toList()).filter(CollUtil::isNotEmpty).ifPresent(urls ->
+        Set<String> pathUrls = Optional.of(info).map(RequestMappingInfo::getDirectPaths).filter(CollUtil::isNotEmpty).orElseGet(info::getPatternValues);
+        Optional.of(pathUrls).filter(CollUtil::isNotEmpty)
+                .map(list -> list.stream().map(url -> ReUtil.replaceAll(url, PATTERN, StrUtil.ASTERISK)).toList())
+                .filter(CollUtil::isNotEmpty)
+                .ifPresent(urls ->
                         Optional.of(info).map(RequestMappingInfo::getMethodsCondition)
-                                .map(RequestMethodsRequestCondition::getMethods).filter(CollUtil::isNotEmpty)
-                                .ifPresentOrElse(methods -> methods.forEach(method -> custom.addAll(method, urls)),
-                                        () -> routine.addAll(urls)));
+                                .map(RequestMethodsRequestCondition::getMethods)
+                                .filter(CollUtil::isNotEmpty)
+                                .ifPresentOrElse(methods ->
+                                                methods.forEach(method -> custom.addAll(method, urls)),
+                                        () ->
+                                                routine.addAll(urls)));
     }
 }

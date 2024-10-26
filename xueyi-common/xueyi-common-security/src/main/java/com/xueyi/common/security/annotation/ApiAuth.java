@@ -17,5 +17,5 @@ import java.lang.annotation.Target;
 public @interface ApiAuth {
 
     /** 是否匿名认证 */
-    boolean isAnonymous() default false;
+    boolean isAnonymous() default true;
 }
