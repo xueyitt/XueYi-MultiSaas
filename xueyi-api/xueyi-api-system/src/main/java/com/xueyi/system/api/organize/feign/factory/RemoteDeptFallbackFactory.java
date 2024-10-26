@@ -23,7 +23,7 @@ public class RemoteDeptFallbackFactory implements FallbackFactory<RemoteDeptServ
 
     @Override
     public RemoteDeptService create(Throwable throwable) {
-        log.error("部门服务调用失败:{}", throwable.getMessage());
+        log.error("部门服务调用失败:{},失败原因：", throwable.getMessage(), throwable);
         return new RemoteDeptService() {
             @Override
             public R<SysDeptDto> addInner(SysDeptDto dept, Long enterpriseId, String sourceName) {

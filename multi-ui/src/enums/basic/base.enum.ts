@@ -6,7 +6,7 @@ export enum ConfigCodeEnum {
   SYS_CODE_MUST = 'sys.code.must',
 }
 
-/** 字典编码：基础 */
+/** 字典编码：通用字典 */
 export enum DicCodeEnum {
   // 系统开关
   SYS_NORMAL_DISABLE = 'sys_normal_disable',
@@ -18,6 +18,10 @@ export enum DicCodeEnum {
   SYS_FUNCTION_STATUS = 'sys_function_status',
   // 公共私有
   SYS_COMMON_PRIVATE = 'sys_common_private',
+  // 请求类型
+  SYS_HTTP_TYPE = 'sys_http_type',
+  // 消息状态
+  SYS_MESSAGE_STATUS = 'sys_message_status',
 }
 
 /** 字典：状态（0正常 1停用） */

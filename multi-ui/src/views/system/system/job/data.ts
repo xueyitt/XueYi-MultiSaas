@@ -3,23 +3,34 @@ import { BasicColumn } from '@/components/Table';
 import { DescItem } from '@/components/Description';
 import { dicDictList } from '@/api/sys/dict.api';
 import { dictConversion } from '@/utils/xueyi';
-import { JobIM } from '@/model/system/system';
-import { JobConcurrentEnum, JobMisfireEnum, JobStatusEnum } from '@/enums/system/system';
+import { SysJobIM } from '@/model/system/system';
+import {
+  DicCodeJobEnum,
+  JobConcurrentEnum,
+  JobGroupEnum,
+  JobMisfireEnum,
+  JobStatusEnum,
+} from '@/enums/system/system';
+import { DicCodeEnum } from '@/enums';
 
 /** 字典查询 */
 export const dictMap = await dicDictList([
-  'sys_job_concurrent',
-  'sys_job_group',
-  'sys_job_policy',
-  'sys_job_status',
+  DicCodeEnum.SYS_HTTP_TYPE,
+  DicCodeJobEnum.SYS_JOB_CONCURRENT,
+  DicCodeJobEnum.SYS_JOB_GROUP,
+  DicCodeJobEnum.SYS_JOB_STATUS,
+  DicCodeJobEnum.SYS_JOB_INNER_TYPE,
+  DicCodeJobEnum.SYS_JOB_POLICY,
 ]);
 
 /** 字典表 */
 export const dict: any = {
-  DicJobConcurrentOptions: dictMap['sys_job_concurrent'],
-  DicJobGroupOptions: dictMap['sys_job_group'],
-  DicJobPolicyOptions: dictMap['sys_job_policy'],
-  DicJobStatusOptions: dictMap['sys_job_status'],
+  DicHttpTypeOptions: dictMap[DicCodeEnum.SYS_HTTP_TYPE],
+  DicJobConcurrentOptions: dictMap[DicCodeJobEnum.SYS_JOB_CONCURRENT],
+  DicJobGroupOptions: dictMap[DicCodeJobEnum.SYS_JOB_GROUP],
+  DicJobPolicyOptions: dictMap[DicCodeJobEnum.SYS_JOB_POLICY],
+  DicJobStatusOptions: dictMap[DicCodeJobEnum.SYS_JOB_STATUS],
+  DicJobInnerTypeOptions: dictMap[DicCodeJobEnum.SYS_JOB_INNER_TYPE],
 };
 
 /** 表格数据 */
@@ -30,13 +41,36 @@ export const columns: BasicColumn[] = [
     width: 220,
   },
   {
-    title: '任务组名',
+    title: '任务类型',
     dataIndex: 'jobGroup',
-    width: 220,
+    width: 120,
     customRender: ({ record }) => {
-      const data = record as JobIM;
+      const data = record as SysJobIM;
       return dictConversion(dict.DicJobGroupOptions, data.jobGroup);
     },
+  },
+  {
+    title: '归属服务',
+    dataIndex: 'serverType',
+    width: 120,
+    customRender: ({ record }) => {
+      const data = record as SysJobIM;
+      return dictConversion(dict.DicJobInnerTypeOptions, data.serverType);
+    },
+  },
+  {
+    title: '请求类型',
+    dataIndex: 'httpType',
+    width: 120,
+    customRender: ({ record }) => {
+      const data = record as SysJobIM;
+      return dictConversion(dict.DicHttpTypeOptions, data.httpType);
+    },
+  },
+  {
+    title: '请求地址',
+    dataIndex: 'apiUrl',
+    width: 220,
   },
   {
     title: '调用目标字符串',
@@ -53,7 +87,7 @@ export const columns: BasicColumn[] = [
     dataIndex: 'status',
     width: 220,
     customRender: ({ record }) => {
-      const data = record as JobIM;
+      const data = record as SysJobIM;
       return dictConversion(dict.DicJobStatusOptions, data.status);
     },
   },
@@ -62,7 +96,7 @@ export const columns: BasicColumn[] = [
     dataIndex: 'misfirePolicy',
     width: 220,
     customRender: ({ record }) => {
-      const data = record as JobIM;
+      const data = record as SysJobIM;
       return dictConversion(dict.DicJobPolicyOptions, data.misfirePolicy);
     },
   },
@@ -71,7 +105,7 @@ export const columns: BasicColumn[] = [
     dataIndex: 'concurrent',
     width: 220,
     customRender: ({ record }) => {
-      const data = record as JobIM;
+      const data = record as SysJobIM;
       return dictConversion(dict.DicJobConcurrentOptions, data.concurrent);
     },
   },
@@ -86,7 +120,7 @@ export const searchFormSchema: FormSchema[] = [
     colProps: { span: 6 },
   },
   {
-    label: '任务组名',
+    label: '任务类型',
     field: 'jobGroup',
     component: 'Select',
     componentProps: {
@@ -126,7 +160,7 @@ export const formSchema: FormSchema[] = [
     colProps: { span: 12 },
   },
   {
-    label: '任务组名',
+    label: '任务类型',
     field: 'jobGroup',
     component: 'Select',
     componentProps: {
@@ -141,7 +175,50 @@ export const formSchema: FormSchema[] = [
     label: '调用目标字符串',
     field: 'invokeTarget',
     component: 'Input',
-    required: true,
+    ifShow: ({ values }) => values?.jobGroup === JobGroupEnum.DEFAULT,
+    required: ({ values }) => values?.jobGroup === JobGroupEnum.DEFAULT,
+    colProps: { span: 12 },
+  },
+  {
+    label: '归属服务',
+    field: 'serverType',
+    component: 'Select',
+    componentProps: {
+      options: dict.DicJobInnerTypeOptions,
+      showSearch: true,
+      optionFilterProp: 'label',
+    },
+    ifShow: ({ values }) => values?.jobGroup === JobGroupEnum.INNER_SYSTEM,
+    required: ({ values }) => values?.jobGroup === JobGroupEnum.INNER_SYSTEM,
+    colProps: { span: 12 },
+  },
+  {
+    label: '请求类型',
+    field: 'httpType',
+    component: 'Select',
+    componentProps: {
+      options: dict.DicHttpTypeOptions,
+      showSearch: true,
+      optionFilterProp: 'label',
+    },
+    ifShow: ({ values }) =>
+      values?.jobGroup === JobGroupEnum.INNER_SYSTEM ||
+      values?.jobGroup === JobGroupEnum.EXTERNAL_SYSTEM,
+    required: ({ values }) =>
+      values?.jobGroup === JobGroupEnum.INNER_SYSTEM ||
+      values?.jobGroup === JobGroupEnum.EXTERNAL_SYSTEM,
+    colProps: { span: 12 },
+  },
+  {
+    label: '请求地址',
+    field: 'apiUrl',
+    component: 'Input',
+    ifShow: ({ values }) =>
+      values?.jobGroup === JobGroupEnum.INNER_SYSTEM ||
+      values?.jobGroup === JobGroupEnum.EXTERNAL_SYSTEM,
+    required: ({ values }) =>
+      values?.jobGroup === JobGroupEnum.INNER_SYSTEM ||
+      values?.jobGroup === JobGroupEnum.EXTERNAL_SYSTEM,
     colProps: { span: 12 },
   },
   {
@@ -202,11 +279,32 @@ export const detailSchema: DescItem[] = [
     span: 8,
   },
   {
-    label: '任务组名',
+    label: '任务类型',
     field: 'jobGroup',
     render: (val) => {
       return dictConversion(dict.DicJobGroupOptions, val);
     },
+    span: 8,
+  },
+  {
+    label: '归属服务',
+    field: 'serverType',
+    render: (val) => {
+      return dictConversion(dict.DicJobInnerTypeOptions, val);
+    },
+    span: 8,
+  },
+  {
+    label: '请求类型',
+    field: 'httpType',
+    render: (val) => {
+      return dictConversion(dict.DicHttpTypeOptions, val);
+    },
+    span: 8,
+  },
+  {
+    label: '请求地址',
+    field: 'apiUrl',
     span: 8,
   },
   {

@@ -18,7 +18,7 @@ public class RemotePostFallbackFactory implements FallbackFactory<RemotePostServ
 
     @Override
     public RemotePostService create(Throwable throwable) {
-        log.error("岗位服务调用失败:{}", throwable.getMessage());
+        log.error("岗位服务调用失败:{},失败原因：", throwable.getMessage(), throwable);
         return new RemotePostService() {
             @Override
             public R<SysPostDto> addInner(SysPostDto post, Long enterpriseId, String sourceName) {

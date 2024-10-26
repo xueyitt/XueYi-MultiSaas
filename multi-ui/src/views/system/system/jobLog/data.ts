@@ -3,16 +3,25 @@ import { BasicColumn } from '@/components/Table';
 import { DescItem } from '@/components/Description';
 import { dicDictList } from '@/api/sys/dict.api';
 import { dictConversion } from '@/utils/xueyi';
-import { JobLogIM } from '@/model/system/system';
+import { SysJobIM, SysJobLogIM } from '@/model/system/system';
 import { listJobApi } from '@/api/system/system/job.api';
+import { DicCodeEnum } from '@/enums';
+import { DicCodeJobEnum } from '@/enums/system/system';
 
 /** 字典查询 */
-export const dictMap = await dicDictList(['sys_job_group', 'sys_message_status']);
+export const dictMap = await dicDictList([
+  DicCodeEnum.SYS_HTTP_TYPE,
+  DicCodeEnum.SYS_MESSAGE_STATUS,
+  DicCodeJobEnum.SYS_JOB_GROUP,
+  DicCodeJobEnum.SYS_JOB_INNER_TYPE,
+]);
 
 /** 字典表 */
 export const dict: any = {
-  DicJobGroupOptions: dictMap['sys_job_group'],
-  DicMessageStatusOptions: dictMap['sys_message_status'],
+  DicHttpTypeOptions: dictMap[DicCodeEnum.SYS_HTTP_TYPE],
+  DicJobGroupOptions: dictMap[DicCodeJobEnum.SYS_JOB_GROUP],
+  DicMessageStatusOptions: dictMap[DicCodeEnum.SYS_MESSAGE_STATUS],
+  DicJobInnerTypeOptions: dictMap[DicCodeJobEnum.SYS_JOB_INNER_TYPE],
 };
 
 /** 表格数据 */
@@ -23,11 +32,11 @@ export const columns: BasicColumn[] = [
     width: 220,
   },
   {
-    title: '任务组名',
+    title: '任务类型',
     dataIndex: 'jobGroup',
     width: 220,
     customRender: ({ record }) => {
-      const data = record as JobLogIM;
+      const data = record as SysJobIM;
       return dictConversion(dict.DicJobGroupOptions, data.jobGroup);
     },
   },
@@ -36,7 +45,7 @@ export const columns: BasicColumn[] = [
     dataIndex: 'status',
     width: 220,
     customRender: ({ record }) => {
-      const data = record as JobLogIM;
+      const data = record as SysJobLogIM;
       return dictConversion(dict.DicMessageStatusOptions, data.status);
     },
   },
@@ -105,11 +114,32 @@ export const detailSchema: DescItem[] = [
     span: 8,
   },
   {
-    label: '任务组名',
+    label: '任务类型',
     field: 'jobGroup',
     render: (val) => {
       return dictConversion(dict.DicJobGroupOptions, val);
     },
+    span: 8,
+  },
+  {
+    label: '归属服务',
+    field: 'serverType',
+    render: (val) => {
+      return dictConversion(dict.DicJobInnerTypeOptions, val);
+    },
+    span: 8,
+  },
+  {
+    label: '请求类型',
+    field: 'httpType',
+    render: (val) => {
+      return dictConversion(dict.DicHttpTypeOptions, val);
+    },
+    span: 8,
+  },
+  {
+    label: '请求地址',
+    field: 'apiUrl',
     span: 8,
   },
   {
@@ -131,13 +161,13 @@ export const detailSchema: DescItem[] = [
     span: 8,
   },
   {
-    label: '异常信息',
-    field: 'exceptionInfo',
+    label: '执行时间',
+    field: 'createTime',
     span: 8,
   },
   {
-    label: '执行时间',
-    field: 'createTime',
+    label: '异常信息',
+    field: 'exceptionInfo',
     span: 8,
   },
 ];

@@ -18,7 +18,7 @@ public class RemoteFileManageFallbackFactory implements FallbackFactory<RemoteFi
 
     @Override
     public RemoteFileManageService create(Throwable throwable) {
-        log.error("文件管理服务调用失败:{}", throwable.getMessage());
+        log.error("文件管理服务调用失败:{},失败原因：", throwable.getMessage(), throwable);
         return new RemoteFileManageService() {
             @Override
             public R<Boolean> saveFile(SysFile file) {

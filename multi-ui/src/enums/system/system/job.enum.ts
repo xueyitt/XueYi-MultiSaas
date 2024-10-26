@@ -1,9 +1,6 @@
 /** 调度任务主页路由名称 */
 export const JobIndexGo = '60a02b15ddcf45eab582a0c57af6ae62';
 
-/** 调度任务详情页路由名称 */
-export const JobDetailGo = '101aeea275ce4c61b0652491f75125c0';
-
 /** 调度日志主页路由名称 */
 export const JobLogIndexGo = 'c48c23456ed144719fe6d0e35d9e8ddf';
 
@@ -13,6 +10,16 @@ export enum JobStatusEnum {
   NORMAL = '0',
   // 暂停
   PAUSE = '1',
+}
+
+/** 任务分组 */
+export enum JobGroupEnum {
+  // 默认
+  DEFAULT = 'DEFAULT',
+  // 内部系统
+  INNER_SYSTEM = 'INNER_SYSTEM',
+  // 外部系统
+  EXTERNAL_SYSTEM = 'EXTERNAL_SYSTEM',
 }
 
 /** 任务并发执行 */

@@ -19,7 +19,7 @@ public class RemoteFileFallbackFactory implements FallbackFactory<RemoteFileServ
 
     @Override
     public RemoteFileService create(Throwable throwable) {
-        log.error("文件服务调用失败:{}", throwable.getMessage());
+        log.error("文件服务调用失败:{},失败原因：", throwable.getMessage(), throwable);
         return new RemoteFileService() {
             @Override
             public R<SysFile> upload(MultipartFile file) {

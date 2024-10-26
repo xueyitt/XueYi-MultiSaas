@@ -4,7 +4,6 @@ import com.baomidou.mybatisplus.annotation.FieldStrategy;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.xueyi.common.core.annotation.Excel;
 import com.xueyi.common.core.utils.core.StrUtil;
 import com.xueyi.common.core.web.tenant.base.TBaseEntity;
 import com.xueyi.job.api.utils.CronUtils;
@@ -38,12 +37,21 @@ public class SysJobPo extends TBaseEntity {
     protected String name;
 
     /** 任务组名 */
-    @Excel(name = "任务组名")
+    @NotBlank(message = "任务类型不能为空")
+    @TableField(updateStrategy = FieldStrategy.NEVER)
     protected String jobGroup;
 
+    /** 归属服务 */
+    protected String serverType;
+
+    /** 请求类型 */
+    protected String httpType;
+
+    /** 请求地址 */
+    @Size(max = 500, message = "请求地址长度不能超过500个字符")
+    protected String apiUrl;
+
     /** 调用目标字符串 */
-    @Excel(name = "调用目标字符串")
-    @NotBlank(message = "调用目标字符串不能为空")
     @Size(max = 500, message = "调用目标字符串长度不能超过500个字符")
     protected String invokeTarget;
 
@@ -52,26 +60,21 @@ public class SysJobPo extends TBaseEntity {
     protected String invokeTenant;
 
     /** cron执行表达式 */
-    @Excel(name = "cron执行表达式")
     @NotBlank(message = "Cron执行表达式不能为空")
     @Size(max = 255, message = "Cron执行表达式不能超过255个字符")
     protected String cronExpression;
 
     /** 计划执行错误策略（0默认 1立即执行 2执行一次 3放弃执行） */
-    @Excel(name = "计划执行错误策略", readConverterExp = "0=默认,1=立即执行,2=执行一次,3=放弃执行")
     protected String misfirePolicy;
 
     /** 是否并发执行（0允许 1禁止） */
-    @Excel(name = "是否并发执行", readConverterExp = "0=允许,1=禁止")
     protected String concurrent;
 
     /** 状态（0正常 1暂停） */
-    @Excel(name = "状态", readConverterExp = "0=正常,1=暂停")
     protected String status;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     public Date getNextValidTime() {
         return StrUtil.isNotEmpty(cronExpression) ? CronUtils.getNextExecution(cronExpression) : null;
     }
-
 }

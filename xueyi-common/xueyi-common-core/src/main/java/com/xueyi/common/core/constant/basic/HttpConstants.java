@@ -1,5 +1,6 @@
 package com.xueyi.common.core.constant.basic;
 
+import com.xueyi.common.core.utils.core.EnumUtil;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
@@ -15,6 +16,28 @@ public class HttpConstants {
 
     /** ws请求端口偏移 */
     public static final int WS_PORT = 10;
+
+    /** 请求类型 */
+    @Getter
+    @AllArgsConstructor
+    public enum HttpType {
+
+        GET("GET", "GET"),
+        POST("POST", "POST"),
+        PUT("PUT", "PUT"),
+        DELETE("DELETE", "DELETE");
+
+        private final String code;
+        private final String info;
+
+        public static HttpType getByCode(String code) {
+            return EnumUtil.getByCode(HttpType.class, code);
+        }
+
+        public static HttpType getByCodeElseNull(String code) {
+            return EnumUtil.getByCodeElseNull(HttpType.class, code);
+        }
+    }
 
     /** 字符集 */
     @Getter

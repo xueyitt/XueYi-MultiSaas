@@ -18,7 +18,7 @@ public class RemoteConfigFallbackFactory implements FallbackFactory<RemoteConfig
 
     @Override
     public RemoteConfigService create(Throwable throwable) {
-        log.error("参数服务调用失败:{}", throwable.getMessage());
+        log.error("参数服务调用失败:{},失败原因：", throwable.getMessage(), throwable);
         return new RemoteConfigService() {
 
             @Override

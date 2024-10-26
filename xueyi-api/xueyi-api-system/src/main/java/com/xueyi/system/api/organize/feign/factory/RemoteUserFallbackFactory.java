@@ -23,7 +23,7 @@ public class RemoteUserFallbackFactory implements FallbackFactory<RemoteUserServ
 
     @Override
     public RemoteUserService create(Throwable throwable) {
-        log.error("用户服务调用失败:{}", throwable.getMessage());
+        log.error("用户服务调用失败:{},失败原因：", throwable.getMessage(), throwable);
         return new RemoteUserService() {
 
             @Override

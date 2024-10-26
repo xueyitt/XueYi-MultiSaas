@@ -1,43 +1,48 @@
 <template>
-  <BasicModal
+  <BasicDrawer
     v-bind="$attrs"
-    @register="registerModal"
-    :width="700"
     :title="getTitle"
+    @register="registerDrawer"
+    width="50%"
+    showFooter
     @ok="handleSubmit"
   >
     <BasicForm @register="registerForm" />
-  </BasicModal>
+  </BasicDrawer>
 </template>
 
 <script setup lang="ts">
   import { computed, ref, unref } from 'vue';
-  import { formSchema } from './job.data';
+  import { formSchema } from './data';
   import { useMessage } from '@/hooks/web/useMessage';
-  import { addJobApi, editJobApi, getJobApi } from '@/api/system/system/job.api';
   import { BasicForm, useForm } from '@/components/Form';
-  import { BasicModal, useModalInner } from '@/components/Modal';
-  import { JobIM } from '@/model/system/system';
+  import { BasicDrawer, useDrawerInner } from '@/components/Drawer';
+  import { addJobApi, editJobApi, getJobApi } from '@/api/system/system/job.api';
+  import { SysJobIM } from '@/model/system/system';
 
   const emit = defineEmits(['success', 'register']);
+
   const { createMessage } = useMessage();
   const isUpdate = ref(true);
 
   const [registerForm, { resetFields, setFieldsValue, validate }] = useForm({
-    labelWidth: 140,
+    labelWidth: 120,
     schemas: formSchema,
     showActionButtonGroup: false,
   });
 
-  const [registerModal, { setModalProps, closeModal }] = useModalInner(async (data) => {
+  const [registerDrawer, { setDrawerProps, closeDrawer }] = useDrawerInner(async (data) => {
     resetFields();
-    setModalProps({ confirmLoading: false });
+    setDrawerProps({ loading: true, confirmLoading: false });
     isUpdate.value = !!data?.isUpdate;
 
     if (unref(isUpdate)) {
-      const job = await getJobApi(data.record.id);
-      setFieldsValue({ ...job });
+      const info = await getJobApi(data.record.id);
+      setFieldsValue({
+        ...info,
+      });
     }
+    setDrawerProps({ loading: false });
   });
 
   /** 标题初始化 */
@@ -46,20 +51,20 @@
   /** 提交按钮 */
   async function handleSubmit() {
     try {
-      const values: JobIM = await validate();
-      setModalProps({ confirmLoading: true });
+      const values: SysJobIM = await validate();
+      setDrawerProps({ confirmLoading: true });
       unref(isUpdate)
         ? await editJobApi(values).then(() => {
-            closeModal();
+            closeDrawer();
             createMessage.success('编辑调度任务成功！');
           })
         : await addJobApi(values).then(() => {
-            closeModal();
+            closeDrawer();
             createMessage.success('新增调度任务成功！');
           });
       emit('success');
     } finally {
-      setModalProps({ confirmLoading: false });
+      setDrawerProps({ confirmLoading: false });
     }
   }
 </script>

@@ -18,7 +18,7 @@ public class RemoteMenuFallbackFactory implements FallbackFactory<RemoteMenuServ
 
     @Override
     public RemoteMenuService create(Throwable throwable) {
-        log.error("菜单服务调用失败:{}", throwable.getMessage());
+        log.error("菜单服务调用失败:{},失败原因：", throwable.getMessage(), throwable);
         return new RemoteMenuService() {
             @Override
             public R<SysMenuDto> getInfoInner(Long id) {

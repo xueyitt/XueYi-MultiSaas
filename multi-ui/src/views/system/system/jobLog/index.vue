@@ -25,28 +25,28 @@
         />
       </template>
     </BasicTable>
-    <JobLogModal @register="registerModal" @success="handleSuccess" />
+    <DetailDrawer @register="detailRegisterDrawer" />
   </div>
 </template>
 
 <script setup lang="ts">
   import { ref } from 'vue';
-  import { useModal } from '@/components/Modal';
   import { IconEnum } from '@/enums';
   import { BasicTable, TableAction, useTable } from '@/components/Table';
   import { JobAuth } from '@/auth/system/system';
-  import { columns, searchFormSchema } from './jobLog.data';
-  import JobLogModal from './JobLogModal.vue';
+  import { columns, searchFormSchema } from './data';
   import { cleanJobLogApi, listJobLogApi } from '@/api/system/system/jobLog.api';
   import { useRoute } from 'vue-router';
   import { useMessage } from '@/hooks/web/useMessage';
-  import { isEmpty } from 'lodash-es';
+  import DetailDrawer from './Detail.vue';
+  import { useDrawer } from '@/components/Drawer';
+  import { isEmpty } from '@/utils/core/ObjectUtil';
 
   const route = useRoute();
   const jobId = ref(route.params.id as string);
 
   const { createMessage, createConfirm } = useMessage();
-  const [registerModal, { openModal }] = useModal();
+  const [detailRegisterDrawer, { openDrawer: detailOpenDrawer }] = useDrawer();
   const [registerTable, { reload, getForm }] = useTable({
     title: '调度日志列表',
     api: listJobLogApi,
@@ -82,7 +82,7 @@
 
   /** 查看按钮 */
   function handleView(record: Recordable) {
-    openModal(true, {
+    detailOpenDrawer(true, {
       record,
       isUpdate: true,
     });
@@ -100,9 +100,5 @@
         reload();
       },
     });
-  }
-
-  function handleSuccess() {
-    reload();
   }
 </script>

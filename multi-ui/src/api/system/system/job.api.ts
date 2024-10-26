@@ -1,4 +1,4 @@
-import { JobIM, JobLRM, JobPPM } from '@/model/system/system';
+import { SysJobIM, SysJobLRM, SysJobPPM } from '@/model/system/system';
 import { defHttp } from '@/utils/http/axios';
 
 const basicApi = '/schedule/admin/job';
@@ -14,16 +14,16 @@ enum Api {
 }
 
 /** 查询调度任务列表 */
-export const listJobApi = (params?: JobPPM) => defHttp.get<JobLRM>({ url: Api.LIST, params });
+export const listJobApi = (params?: SysJobPPM) => defHttp.get<SysJobLRM>({ url: Api.LIST, params });
 
 /** 查询调度任务详细 */
-export const getJobApi = (id: string) => defHttp.get<JobIM>({ url: Api.GET, params: id });
+export const getJobApi = (id: string) => defHttp.get<SysJobIM>({ url: Api.GET, params: id });
 
 /** 新增调度任务 */
-export const addJobApi = (params: JobIM) => defHttp.post({ url: Api.ADD, params });
+export const addJobApi = (params: SysJobIM) => defHttp.post({ url: Api.ADD, params });
 
 /** 修改调度任务 */
-export const editJobApi = (params: JobIM) => defHttp.put({ url: Api.EDIT, params });
+export const editJobApi = (params: SysJobIM) => defHttp.put({ url: Api.EDIT, params });
 
 /** 执行一次调度任务 */
 export const runJobApi = (id: string) => defHttp.get({ url: Api.RUN, params: id });

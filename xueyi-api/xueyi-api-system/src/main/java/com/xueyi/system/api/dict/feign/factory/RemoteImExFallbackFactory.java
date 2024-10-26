@@ -17,7 +17,7 @@ public class RemoteImExFallbackFactory implements FallbackFactory<RemoteImExServ
 
     @Override
     public RemoteImExService create(Throwable throwable) {
-        log.error("导入导出配置服务调用失败:{}", throwable.getMessage());
+        log.error("导入导出配置服务调用失败:{},失败原因：", throwable.getMessage(), throwable);
         return new RemoteImExService() {
 
             @Override

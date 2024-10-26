@@ -19,7 +19,7 @@ public class RemoteTenantFallbackFactory implements FallbackFactory<RemoteTenant
 
     @Override
     public RemoteTenantService create(Throwable throwable) {
-        log.error("租户服务调用失败:{}", throwable.getMessage());
+        log.error("租户服务调用失败:{},失败原因：", throwable.getMessage(), throwable);
         return new RemoteTenantService() {
 
             @Override

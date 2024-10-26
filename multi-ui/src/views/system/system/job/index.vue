@@ -53,25 +53,26 @@
         />
       </template>
     </BasicTable>
-    <JobModal @register="registerModal" @success="handleSuccess" />
+    <RefreshDrawer @register="refreshRegisterDrawer" @success="handleSuccess" />
+    <DetailDrawer @register="detailRegisterDrawer" />
   </div>
 </template>
 
 <script setup lang="ts">
   import { reactive } from 'vue';
   import { delJobApi, listJobApi, runJobApi } from '@/api/system/system/job.api';
-  import { useModal } from '@/components/Modal';
   import { useMessage } from '@/hooks/web/useMessage';
   import { IconEnum } from '@/enums';
   import { BasicTable, TableAction, useTable } from '@/components/Table';
   import { JobAuth } from '@/auth/system/system';
-  import { columns, searchFormSchema } from './job.data';
-  import { JobDetailGo, JobLogIndexGo } from '@/enums/system/system';
-  import JobModal from './JobModal.vue';
+  import { columns, searchFormSchema } from './data';
+  import { JobLogIndexGo } from '@/enums/system/system';
   import { useUserStore } from '@/store/modules/user';
+  import DetailDrawer from './Detail.vue';
+  import RefreshDrawer from './Drawer.vue';
+  import { useDrawer } from '@/components/Drawer';
 
   const { createMessage, createConfirm } = useMessage();
-  const [registerModal, { openModal }] = useModal();
   const state = reactive<{
     ids: string[];
     idNames: string;
@@ -79,6 +80,9 @@
     ids: [],
     idNames: '',
   });
+
+  const [refreshRegisterDrawer, { openDrawer: refreshOpenDrawer }] = useDrawer();
+  const [detailRegisterDrawer, { openDrawer: detailOpenDrawer }] = useDrawer();
   const [registerTable, { reload }] = useTable({
     title: '调度任务列表',
     api: listJobApi,
@@ -116,19 +120,21 @@
 
   /** 查看按钮 */
   function handleView(record: Recordable) {
-    useUserStore().getRoutePath(JobDetailGo, record.id);
+    detailOpenDrawer(true, {
+      record,
+    });
   }
 
   /** 新增按钮 */
   function handleCreate() {
-    openModal(true, {
+    refreshOpenDrawer(true, {
       isUpdate: false,
     });
   }
 
   /** 修改按钮 */
   function handleEdit(record: Recordable) {
-    openModal(true, {
+    refreshOpenDrawer(true, {
       record,
       isUpdate: true,
     });

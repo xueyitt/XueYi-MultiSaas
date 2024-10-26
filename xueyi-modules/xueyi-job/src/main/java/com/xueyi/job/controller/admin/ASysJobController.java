@@ -9,6 +9,7 @@ import com.xueyi.common.security.annotation.AdminAuth;
 import com.xueyi.job.api.domain.dto.SysJobDto;
 import com.xueyi.job.api.domain.query.SysJobQuery;
 import com.xueyi.job.controller.base.BSysJobController;
+import io.swagger.v3.oas.annotations.Operation;
 import org.quartz.SchedulerException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
@@ -34,74 +35,60 @@ import java.util.List;
 @RequestMapping("/admin/job")
 public class ASysJobController extends BSysJobController {
 
-    /**
-     * 查询定时任务列表
-     */
     @Override
     @GetMapping("/list")
+    @Operation(summary = "查询定时任务列表")
     @PreAuthorize("@ss.hasAuthority(@Auth.SCHEDULE_JOB_LIST)")
     public AjaxResult list(SysJobQuery job) {
         return super.list(job);
     }
 
-    /**
-     * 查询调度任务详细
-     */
     @Override
     @GetMapping(value = "/{id}")
+    @Operation(summary = "查询调度任务详细")
     @PreAuthorize("@ss.hasAuthority(@Auth.SCHEDULE_JOB_SINGLE)")
     public AjaxResult getInfo(@PathVariable Serializable id) {
         return super.getInfo(id);
     }
 
-    /**
-     * 调度任务新增
-     */
     @Override
     @PostMapping
+    @Operation(summary = "调度任务新增")
     @PreAuthorize("@ss.hasAuthority(@Auth.SCHEDULE_JOB_ADD)")
     @Log(title = "调度任务管理", businessType = BusinessType.INSERT)
     public AjaxResult add(@Validated({V_A.class}) @RequestBody SysJobDto job) {
         return super.add(job);
     }
 
-    /**
-     * 调度任务修改
-     */
     @Override
     @PutMapping
+    @Operation(summary = "调度任务修改")
     @PreAuthorize("@ss.hasAuthority(@Auth.SCHEDULE_JOB_EDIT)")
     @Log(title = "调度任务管理", businessType = BusinessType.UPDATE)
     public AjaxResult edit(@Validated({V_E.class}) @RequestBody SysJobDto job) {
         return super.edit(job);
     }
 
-    /**
-     * 调度任务修改状态
-     */
     @Override
     @PutMapping("/status")
+    @Operation(summary = "调度任务修改状态")
     @PreAuthorize("@ss.hasAnyAuthority(@Auth.SCHEDULE_JOB_EDIT, @Auth.SCHEDULE_JOB_ES)")
     @Log(title = "调度任务管理", businessType = BusinessType.UPDATE_STATUS)
     public AjaxResult editStatus(@RequestBody SysJobDto job) {
         return super.editStatus(job);
     }
 
-    /**
-     * 定时任务立即执行一次
-     */
     @GetMapping("/run/{id}")
+    @Operation(summary = "定时任务立即执行一次")
     @PreAuthorize("@ss.hasAuthority(@Auth.SCHEDULE_JOB_EDIT)")
     @Log(title = "定时任务 - 执行一次", businessType = BusinessType.UPDATE)
     public AjaxResult run(@PathVariable Long id) throws SchedulerException {
         return baseService.run(id) ? success() : error("任务不存在或已过期！");
     }
 
-    /**
-     * 调度任务批量删除
-     */
     @Override
     @DeleteMapping("/batch/{idList}")
+    @Operation(summary = "调度任务批量删除")
     @PreAuthorize("@ss.hasAuthority(@Auth.SCHEDULE_JOB_DEL)")
     @Log(title = "调度任务管理", businessType = BusinessType.DELETE)
     public AjaxResult batchRemove(@PathVariable List<Long> idList) {

@@ -17,7 +17,7 @@ public class RemoteDictFallbackFactory implements FallbackFactory<RemoteDictServ
 
     @Override
     public RemoteDictService create(Throwable throwable) {
-        log.error("字典服务调用失败:{}", throwable.getMessage());
+        log.error("字典服务调用失败:{},失败原因：", throwable.getMessage(), throwable);
         return new RemoteDictService() {
 
             @Override
