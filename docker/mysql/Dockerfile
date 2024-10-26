@@ -1,5 +1,5 @@
 # 基础镜像
-FROM mysql:8.0.26
+FROM registry.cn-shanghai.aliyuncs.com/multisaas/mysql:8.4.2
 
 # author
 MAINTAINER xueyi
