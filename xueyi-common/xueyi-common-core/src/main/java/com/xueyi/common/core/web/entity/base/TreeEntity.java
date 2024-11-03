@@ -33,7 +33,6 @@ public class TreeEntity<D> extends BaseEntity {
     protected String parentName;
 
     /** 祖籍列表 */
-    @JsonIgnore
     protected String ancestors;
 
     /** 层级 */
