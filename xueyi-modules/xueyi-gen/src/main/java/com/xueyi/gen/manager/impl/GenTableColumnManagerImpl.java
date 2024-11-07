@@ -1,9 +1,6 @@
 package com.xueyi.gen.manager.impl;
 
-import com.xueyi.common.core.context.SecurityContextHolder;
-import com.xueyi.common.core.utils.core.StrUtil;
 import com.xueyi.common.datasource.annotation.Isolate;
-import com.xueyi.common.datasource.annotation.Master;
 import com.xueyi.common.web.entity.manager.impl.BaseManagerImpl;
 import com.xueyi.gen.domain.dto.GenTableColumnDto;
 import com.xueyi.gen.domain.model.GenTableColumnConverter;
@@ -24,27 +21,14 @@ import java.util.List;
 public class GenTableColumnManagerImpl extends BaseManagerImpl<GenTableColumnQuery, GenTableColumnDto, GenTableColumnPo, GenTableColumnMapper, GenTableColumnConverter> implements IGenTableColumnManager {
 
     /**
-     * 根据表名称查询数据库表列信息 | 主库
+     * 根据表名称查询数据库表列信息
      *
      * @param tableName 表名称
      * @return 数据库表列信息
      */
-    @Master
-    @Override
-    public List<GenTableColumnDto> selectDbTableColumnsByName(String tableName) {
-        return selectDbTableColumnsByName(tableName, null);
-    }
-
-    /**
-     * 根据表名称查询数据库表列信息 | 租户库
-     *
-     * @param tableName  表名称
-     * @param sourceName 数据源
-     * @return 数据库表列信息
-     */
     @Isolate
     @Override
-    public List<GenTableColumnDto> selectDbTableColumnsByName(String tableName, String sourceName) {
-        return SecurityContextHolder.setSourceNameFun(sourceName, () -> baseMapper.selectDbTableColumnsByName(tableName), StrUtil.isNotBlank(sourceName));
+    public List<GenTableColumnDto> selectDbTableColumnsByName(String tableName) {
+        return baseMapper.selectDbTableColumnsByName(tableName);
     }
 }

@@ -1,6 +1,7 @@
 package com.xueyi.gen.service.impl;
 
 import com.xueyi.common.core.constant.basic.TenantConstants;
+import com.xueyi.common.core.context.SecurityContextHolder;
 import com.xueyi.common.core.utils.core.StrUtil;
 import com.xueyi.common.web.entity.service.impl.BaseServiceImpl;
 import com.xueyi.gen.domain.correlate.GenTableColumnCorrelate;
@@ -29,8 +30,6 @@ public class GenTableColumnServiceImpl extends BaseServiceImpl<GenTableColumnQue
      */
     @Override
     public List<GenTableColumnDto> selectDbTableColumnsByName(String tableName, String sourceName) {
-        return StrUtil.isNotBlank(sourceName) && StrUtil.notEquals(TenantConstants.Source.MASTER.getCode(), sourceName)
-                ? baseManager.selectDbTableColumnsByName(tableName, sourceName)
-                : baseManager.selectDbTableColumnsByName(tableName);
+        return SecurityContextHolder.setSourceNameFun(StrUtil.isNotBlank(sourceName) ? sourceName : TenantConstants.Source.MASTER.getCode(), () -> baseManager.selectDbTableColumnsByName(tableName));
     }
 }
