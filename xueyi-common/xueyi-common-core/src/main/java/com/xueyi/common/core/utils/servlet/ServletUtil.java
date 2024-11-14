@@ -79,19 +79,19 @@ public class ServletUtil {
     /**
      * 增加请求头
      */
-    public static void addHeader(ServerHttpRequest.Builder mutate, String name, Object value) {
+    public static void addHeader(HttpHeaders headers, String name, Object value) {
         if (value == null)
             return;
         String valueStr = value.toString();
         String valueEncode = ServletUtil.urlEncode(valueStr);
-        mutate.header(name, valueEncode);
+        headers.add(name, valueEncode);
     }
 
     /**
      * 移除请求头
      */
-    public static void removeHeader(ServerHttpRequest.Builder mutate, String name) {
-        mutate.headers(httpHeaders -> httpHeaders.remove(name)).build();
+    public static void removeHeader(HttpHeaders headers, String name) {
+        headers.remove(name);
     }
 
     /**

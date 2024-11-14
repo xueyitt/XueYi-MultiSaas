@@ -12,7 +12,9 @@ import com.xueyi.common.redis.service.RedisService;
 import com.xueyi.gateway.config.properties.IgnoreWhiteProperties;
 import io.jsonwebtoken.Claims;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.server.reactive.ServerHttpRequest;
+import org.springframework.http.server.reactive.ServerHttpRequestDecorator;
 import org.springframework.web.server.ServerWebExchange;
 import org.springframework.web.server.WebFilter;
 import org.springframework.web.server.WebFilterChain;
@@ -38,7 +40,8 @@ public class AuthFilter implements WebFilter {
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, WebFilterChain chain) {
         ServerHttpRequest request = exchange.getRequest();
-        ServerHttpRequest.Builder mutate = request.mutate();
+        HttpHeaders headers = new HttpHeaders();
+        headers.addAll(request.getHeaders());
         String url = request.getURI().getPath();
 
         boolean isWhites = StrUtil.matches(url, ignoreWhite.getWhites());
@@ -105,8 +108,8 @@ public class AuthFilter implements WebFilter {
                     return unauthorizedResponse(exchange, chain, isWhites, "令牌验证失败");
                 }
 
-                ServletUtil.addHeader(mutate, SecurityConstants.MemberSecurity.APPLICATION_ID.getBaseCode(), applicationId);
-                ServletUtil.addHeader(mutate, SecurityConstants.MemberSecurity.APP_ID.getBaseCode(), appId);
+                ServletUtil.addHeader(headers, SecurityConstants.MemberSecurity.APPLICATION_ID.getBaseCode(), applicationId);
+                ServletUtil.addHeader(headers, SecurityConstants.MemberSecurity.APP_ID.getBaseCode(), appId);
             }
             case PLATFORM -> {
                 String appId = JwtPlatformUtil.getAppId(claims);
@@ -115,7 +118,7 @@ public class AuthFilter implements WebFilter {
                     return unauthorizedResponse(exchange, chain, isWhites, "令牌验证失败");
                 }
 
-                ServletUtil.addHeader(mutate, SecurityConstants.PlatformSecurity.APP_ID.getBaseCode(), appId);
+                ServletUtil.addHeader(headers, SecurityConstants.PlatformSecurity.APP_ID.getBaseCode(), appId);
             }
             default -> {
                 return unauthorizedResponse(exchange, chain, isWhites, "令牌验证失败");
@@ -123,29 +126,35 @@ public class AuthFilter implements WebFilter {
         }
 
         // 设置Token解析信息到请求
-        ServletUtil.addHeader(mutate, SecurityConstants.BaseSecurity.ENTERPRISE_ID.getBaseCode(), baseEnterpriseId);
-        ServletUtil.addHeader(mutate, SecurityConstants.BaseSecurity.ENTERPRISE_NAME.getBaseCode(), baseEnterpriseName);
-        ServletUtil.addHeader(mutate, SecurityConstants.BaseSecurity.ACCOUNT_TYPE.getBaseCode(), accountType.getCode());
-        ServletUtil.addHeader(mutate, SecurityConstants.BaseSecurity.IS_LESSOR.getBaseCode(), baseIsLessor);
-        ServletUtil.addHeader(mutate, SecurityConstants.BaseSecurity.STRATEGY_ID.getBaseCode(), baseStrategyId);
-        ServletUtil.addHeader(mutate, SecurityConstants.BaseSecurity.SOURCE_NAME.getBaseCode(), baseSourceName);
+        ServletUtil.addHeader(headers, SecurityConstants.BaseSecurity.ENTERPRISE_ID.getBaseCode(), baseEnterpriseId);
+        ServletUtil.addHeader(headers, SecurityConstants.BaseSecurity.ENTERPRISE_NAME.getBaseCode(), baseEnterpriseName);
+        ServletUtil.addHeader(headers, SecurityConstants.BaseSecurity.ACCOUNT_TYPE.getBaseCode(), accountType.getCode());
+        ServletUtil.addHeader(headers, SecurityConstants.BaseSecurity.IS_LESSOR.getBaseCode(), baseIsLessor);
+        ServletUtil.addHeader(headers, SecurityConstants.BaseSecurity.STRATEGY_ID.getBaseCode(), baseStrategyId);
+        ServletUtil.addHeader(headers, SecurityConstants.BaseSecurity.SOURCE_NAME.getBaseCode(), baseSourceName);
 
-        ServletUtil.addHeader(mutate, SecurityConstants.BaseSecurity.USER_ID.getBaseCode(), baseUserId);
-        ServletUtil.addHeader(mutate, SecurityConstants.BaseSecurity.USER_NAME.getBaseCode(), baseUserName);
-        ServletUtil.addHeader(mutate, SecurityConstants.BaseSecurity.NICK_NAME.getBaseCode(), baseNickName);
-        ServletUtil.addHeader(mutate, SecurityConstants.BaseSecurity.USER_TYPE.getBaseCode(), baseUserType);
+        ServletUtil.addHeader(headers, SecurityConstants.BaseSecurity.USER_ID.getBaseCode(), baseUserId);
+        ServletUtil.addHeader(headers, SecurityConstants.BaseSecurity.USER_NAME.getBaseCode(), baseUserName);
+        ServletUtil.addHeader(headers, SecurityConstants.BaseSecurity.NICK_NAME.getBaseCode(), baseNickName);
+        ServletUtil.addHeader(headers, SecurityConstants.BaseSecurity.USER_TYPE.getBaseCode(), baseUserType);
 
         // 令牌信息
-        ServletUtil.addHeader(mutate, SecurityConstants.BaseSecurity.ACCESS_TOKEN.getCode(), accessTokenPrefix);
-        ServletUtil.addHeader(mutate, SecurityConstants.BaseSecurity.REFRESH_TOKEN.getCode(), userKey);
-        ServletUtil.addHeader(mutate, SecurityConstants.BaseSecurity.USER_KEY.getCode(), userKey);
+        ServletUtil.addHeader(headers, SecurityConstants.BaseSecurity.ACCESS_TOKEN.getCode(), accessTokenPrefix);
+        ServletUtil.addHeader(headers, SecurityConstants.BaseSecurity.REFRESH_TOKEN.getCode(), userKey);
+        ServletUtil.addHeader(headers, SecurityConstants.BaseSecurity.USER_KEY.getCode(), userKey);
 
         // 内部请求来源参数清除
-        ServletUtil.removeHeader(mutate, SecurityConstants.BaseSecurity.FROM_SOURCE.getCode());
+        ServletUtil.removeHeader(headers, SecurityConstants.BaseSecurity.FROM_SOURCE.getCode());
         if (!isWhites) {
-            ServletUtil.removeHeader(mutate, TokenConstants.SUPPLY_AUTHORIZATION);
+            ServletUtil.removeHeader(headers, TokenConstants.SUPPLY_AUTHORIZATION);
         }
-        return chain.filter(exchange);
+        ServerHttpRequest modifiedRequest = new ServerHttpRequestDecorator(request) {
+            @Override
+            public HttpHeaders getHeaders() {
+                return headers;
+            }
+        };
+        return chain.filter(exchange.mutate().request(modifiedRequest).build());
     }
 
     private Mono<Void> unauthorizedResponse(ServerWebExchange exchange, WebFilterChain chain, boolean isWhites, String msg) {
