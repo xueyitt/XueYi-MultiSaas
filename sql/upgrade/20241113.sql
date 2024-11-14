@@ -1,0 +1,1 @@
+update sys_oauth_client set authorized_grant_types = 'password,app,MP-WEIXIN,MP-TOUTIAO,refresh_token,authorization_code,client_credentials' where client_id = 'xueyi';

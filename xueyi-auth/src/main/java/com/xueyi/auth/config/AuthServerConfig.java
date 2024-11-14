@@ -7,6 +7,10 @@ import com.xueyi.auth.handler.FormIdentityLoginConfigurer;
 import com.xueyi.auth.service.impl.AuthenticationEventHandlerImpl;
 import com.xueyi.auth.support.password.AuthenticationPasswordConverter;
 import com.xueyi.auth.support.password.AuthenticationPasswordProvider;
+import com.xueyi.auth.support.tiktokMa.AuthenticationTiktokMaConverter;
+import com.xueyi.auth.support.tiktokMa.AuthenticationTiktokMaProvider;
+import com.xueyi.auth.support.wechatMa.AuthenticationWechatMaConverter;
+import com.xueyi.auth.support.wechatMa.AuthenticationWechatMaProvider;
 import com.xueyi.common.core.constant.basic.SecurityConstants;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
@@ -110,6 +114,8 @@ public class AuthServerConfig {
     private AuthenticationConverter accessTokenRequestConverter() {
         return new DelegatingAuthenticationConverter(Arrays.asList(
                 new AuthenticationPasswordConverter(),
+                new AuthenticationWechatMaConverter(),
+                new AuthenticationTiktokMaConverter(),
                 new OAuth2RefreshTokenAuthenticationConverter(),
                 new OAuth2ClientCredentialsAuthenticationConverter(),
                 new OAuth2AuthorizationCodeAuthenticationConverter(),
@@ -129,5 +135,13 @@ public class AuthServerConfig {
         // 密码模式
         AuthenticationPasswordProvider authenticationPasswordProvider = new AuthenticationPasswordProvider(authenticationManager, authorizationService, oAuth2TokenGenerator());
         http.authenticationProvider(authenticationPasswordProvider);
+
+        // 微信小程序模式
+        AuthenticationWechatMaProvider authenticationWechatMaProvider = new AuthenticationWechatMaProvider(authenticationManager, authorizationService, oAuth2TokenGenerator());
+        http.authenticationProvider(authenticationWechatMaProvider);
+
+        // 抖音小程序模式
+        AuthenticationTiktokMaProvider authenticationTiktokMaProvider = new AuthenticationTiktokMaProvider(authenticationManager, authorizationService, oAuth2TokenGenerator());
+        http.authenticationProvider(authenticationTiktokMaProvider);
     }
 }

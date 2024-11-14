@@ -144,7 +144,7 @@ public class AdminDetailsPasswordProvider implements IUserDetailsService {
      * @return 用户信息
      */
     @SneakyThrows
-    public LoginUser loadUser(String enterpriseName, String userName, String password) {
+    private LoginUser loadUser(String enterpriseName, String userName, String password) {
         // 查询登录信息
         R<LoginUser> loginInfoResult = remoteLoginService.getLoginAdminInfoInner(enterpriseName, userName, password);
         if (loginInfoResult.isFail()) {
