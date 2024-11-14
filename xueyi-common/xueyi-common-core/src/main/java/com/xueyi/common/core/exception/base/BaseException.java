@@ -1,5 +1,8 @@
 package com.xueyi.common.core.exception.base;
 
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
 import java.io.Serial;
 
 /**
@@ -7,6 +10,8 @@ import java.io.Serial;
  *
  * @author xueyi
  */
+@Data
+@EqualsAndHashCode(callSuper = true)
 public class BaseException extends RuntimeException {
 
     @Serial
@@ -45,21 +50,5 @@ public class BaseException extends RuntimeException {
 
     public BaseException(String defaultMessage) {
         this(null, null, null, defaultMessage);
-    }
-
-    public String getModule() {
-        return module;
-    }
-
-    public String getCode() {
-        return code;
-    }
-
-    public Object[] getArgs() {
-        return args;
-    }
-
-    public String getDefaultMessage() {
-        return defaultMessage;
     }
 }

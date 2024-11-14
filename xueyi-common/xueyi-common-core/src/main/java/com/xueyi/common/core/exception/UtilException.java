@@ -12,7 +12,7 @@ import java.io.Serial;
 public class UtilException extends RuntimeException {
 
     @Serial
-    private static final long serialVersionUID = 8247610319171014183L;
+    private static final long serialVersionUID = 1L;
 
     public UtilException(Throwable e) {
         super(e.getMessage(), e);

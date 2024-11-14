@@ -1,5 +1,8 @@
 package com.xueyi.common.core.exception.job;
 
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
 import java.io.Serial;
 
 /**
@@ -7,6 +10,9 @@ import java.io.Serial;
  *
  * @author xueyi
  */
+
+@Data
+@EqualsAndHashCode(callSuper = true)
 public class TaskException extends Exception {
 
     @Serial
@@ -21,10 +27,6 @@ public class TaskException extends Exception {
     public TaskException(String msg, Code code, Exception nestedEx) {
         super(msg, nestedEx);
         this.code = code;
-    }
-
-    public Code getCode() {
-        return code;
     }
 
     public enum Code {

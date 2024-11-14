@@ -4,6 +4,7 @@ import com.xueyi.common.core.constant.basic.HttpConstants;
 import com.xueyi.common.core.exception.ServiceException;
 import com.xueyi.common.core.utils.core.ObjectUtil;
 import com.xueyi.common.core.utils.core.StrUtil;
+import lombok.NoArgsConstructor;
 
 import java.io.Serial;
 import java.util.HashMap;
@@ -14,6 +15,7 @@ import java.util.Objects;
  *
  * @author xueyi
  */
+@NoArgsConstructor
 public class AjaxResult extends HashMap<String, Object> {
 
     @Serial
@@ -33,12 +35,6 @@ public class AjaxResult extends HashMap<String, Object> {
 
     /** 图片地址 */
     public static final String URL_TAG = "url";
-
-    /**
-     * 初始化一个新创建的 AjaxResult 对象，使其表示一个空消息。
-     */
-    public AjaxResult() {
-    }
 
     /**
      * 初始化一个新创建的 AjaxResult 对象
@@ -194,7 +190,7 @@ public class AjaxResult extends HashMap<String, Object> {
      * @return 警告消息
      */
     public static AjaxResult warn(String msg, Integer code) {
-        throw new ServiceException(msg, code);
+        throw new ServiceException(code, msg);
     }
 
     /**

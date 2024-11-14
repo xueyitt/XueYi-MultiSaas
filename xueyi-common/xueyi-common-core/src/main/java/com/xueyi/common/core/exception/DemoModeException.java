@@ -1,5 +1,7 @@
 package com.xueyi.common.core.exception;
 
+import lombok.NoArgsConstructor;
+
 import java.io.Serial;
 
 /**
@@ -7,11 +9,10 @@ import java.io.Serial;
  *
  * @author xueyi
  */
+@NoArgsConstructor
 public class DemoModeException extends RuntimeException {
 
     @Serial
     private static final long serialVersionUID = 1L;
 
-    public DemoModeException() {
-    }
 }
