@@ -1,5 +1,8 @@
 package com.xueyi.common.core.web.page;
 
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.List;
@@ -9,7 +12,9 @@ import java.util.List;
  *
  * @author xueyi
  */
-public class TableDataInfo implements Serializable {
+@Data
+@NoArgsConstructor
+public class TableDataInfo<T> implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
@@ -18,38 +23,23 @@ public class TableDataInfo implements Serializable {
     private long total;
 
     /** 列表数据 */
-    private List<?> items;
+    private List<T> items;
 
-    /**
-     * 表格数据对象
-     */
-    public TableDataInfo() {
+    public TableDataInfo(long total) {
+        this.total = total;
     }
 
-    /**
-     * 分页
-     *
-     * @param list  列表数据
-     * @param total 总记录数
-     */
-    public TableDataInfo(List<?> list, int total) {
+    public TableDataInfo(List<T> list, int total) {
         this.items = list;
         this.total = total;
     }
 
-    public long getTotal() {
-        return total;
-    }
-
-    public void setTotal(long total) {
+    public TableDataInfo(List<T> list, long total) {
+        this.items = list;
         this.total = total;
     }
 
-    public List<?> getItems() {
-        return items;
-    }
-
-    public void setItems(List<?> items) {
-        this.items = items;
+    public static <T> TableDataInfo<T> empty(long total) {
+        return new TableDataInfo<>(total);
     }
 }

@@ -73,11 +73,10 @@ public class BasisController {
     /**
      * 响应请求分页数据
      */
-    @SuppressWarnings({"rawtypes", "unchecked"})
-    protected AjaxResult getDataTable(List<?> list) {
-        TableDataInfo rspData = new TableDataInfo();
+    protected <T> AjaxResult getDataTable(List<T> list) {
+        TableDataInfo<T> rspData = new TableDataInfo<>();
         rspData.setItems(list);
-        rspData.setTotal(new PageInfo(list).getTotal());
+        rspData.setTotal(new PageInfo<>(list).getTotal());
         return success(rspData);
     }
 
