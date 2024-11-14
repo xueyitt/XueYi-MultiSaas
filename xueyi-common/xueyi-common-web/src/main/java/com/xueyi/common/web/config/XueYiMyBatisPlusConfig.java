@@ -1,6 +1,9 @@
 package com.xueyi.common.web.config;
 
-import com.baomidou.mybatisplus.core.config.GlobalConfig;
+import com.baomidou.mybatisplus.autoconfigure.MybatisPlusAutoConfiguration;
+import com.baomidou.mybatisplus.core.handlers.MetaObjectHandler;
+import com.baomidou.mybatisplus.extension.parser.JsqlParserGlobal;
+import com.baomidou.mybatisplus.extension.parser.cache.JdkSerialCaffeineJsqlParseCache;
 import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
 import com.baomidou.mybatisplus.extension.plugins.inner.BlockAttackInnerInterceptor;
 import com.baomidou.mybatisplus.extension.plugins.inner.DataPermissionInterceptor;
@@ -10,23 +13,33 @@ import com.xueyi.common.web.handler.TenantLineHandler;
 import com.xueyi.common.web.handler.XueYiMetaObjectHandler;
 import com.xueyi.common.web.injector.CustomizedSqlInjector;
 import com.xueyi.common.web.interceptor.TenantLineInnerInterceptor;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.annotation.Resource;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
+
+import java.util.concurrent.TimeUnit;
 
 /**
  * MP配置
  *
  * @author xueyi
  */
-@Configuration
+@AutoConfiguration(before = MybatisPlusAutoConfiguration.class)
 public class XueYiMyBatisPlusConfig {
 
-    @Autowired
+    @Resource
     private XueYiDataScopeHandler dataScopeAspect;
 
-    @Autowired
+    @Resource
     private TenantLineHandler tenantLineHandler;
+
+    static {
+        // 动态 SQL 智能优化支持本地缓存加速解析，更完善的租户复杂 XML 动态 SQL 支持，静态注入缓存
+        JsqlParserGlobal.setJsqlParseCache(new JdkSerialCaffeineJsqlParseCache(
+                (cache) -> cache.maximumSize(1024)
+                        .expireAfterWrite(5, TimeUnit.SECONDS))
+        );
+    }
 
     /**
      * PageHelper分页配置
@@ -56,10 +69,8 @@ public class XueYiMyBatisPlusConfig {
      * 自动填充
      */
     @Bean
-    public GlobalConfig globalConfig() {
-        GlobalConfig globalConfig = new GlobalConfig();
-        globalConfig.setMetaObjectHandler(new XueYiMetaObjectHandler());
-        return globalConfig;
+    public MetaObjectHandler defaultMetaObjectHandler() {
+        return new XueYiMetaObjectHandler();
     }
 
     /**

@@ -1,5 +1,6 @@
 package com.xueyi.common.web.entity.mapper.basic;
 
+import com.github.yulichang.base.MPJBaseMapper;
 import com.xueyi.common.core.web.entity.base.TreeEntity;
 
 /**
@@ -8,5 +9,5 @@ import com.xueyi.common.core.web.entity.base.TreeEntity;
  *
  * @author xueyi
  */
-public interface BasicTreeMapper<D> extends com.baomidou.mybatisplus.core.mapper.BaseMapper<TreeEntity<D>> {
+public interface BasicTreeMapper<D> extends MPJBaseMapper<TreeEntity<D>> {
 }
