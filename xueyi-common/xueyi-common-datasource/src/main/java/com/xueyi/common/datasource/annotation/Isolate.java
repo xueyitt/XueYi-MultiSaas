@@ -23,5 +23,5 @@ import static com.xueyi.common.core.constant.basic.TenantConstants.ISOLATE;
 public @interface Isolate {
 
     /** 策略组类型 */
-    TenantConstants.strategyType strategyType() default TenantConstants.strategyType.DEFAULT;
+    TenantConstants.StrategyType strategyType() default TenantConstants.StrategyType.DEFAULT;
 }

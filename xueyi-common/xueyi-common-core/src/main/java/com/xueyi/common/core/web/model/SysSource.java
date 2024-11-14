@@ -32,7 +32,7 @@ public class SysSource extends BaseEntity {
     /** 策略组类型配置信息 */
     protected JSONObject sourceTypeInfo;
 
-    public String getSourceSlave(TenantConstants.strategyType strategyType) {
+    public String getSourceSlave(TenantConstants.StrategyType strategyType) {
         return switch (strategyType) {
             case DEFAULT -> master;
             default -> sourceTypeInfo.getString(strategyType.getCode());

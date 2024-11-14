@@ -50,9 +50,10 @@ public class TenantConstants {
      */
     @Getter
     @AllArgsConstructor
-    public enum strategyType {
+    public enum StrategyType {
 
-        DEFAULT("default", "默认策略");
+        DEFAULT("default", "默认策略"),
+        BPM("bpm", "工作流策略");
 
         private final String code;
         private final String info;
