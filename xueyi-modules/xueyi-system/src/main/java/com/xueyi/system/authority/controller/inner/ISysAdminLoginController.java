@@ -23,7 +23,6 @@ import com.xueyi.system.authority.service.ISysAuthGroupService;
 import com.xueyi.system.authority.service.ISysLoginService;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.annotation.Resource;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -53,7 +52,6 @@ public class ISysAdminLoginController extends BasisController implements RemoteA
     private ISysAuthGroupService authGroupService;
 
     @Override
-    @GetMapping("/admin")
     @Operation(summary = "获取登录信息")
     public R<LoginUser> getLoginAdminInfoInner(@RequestParam String enterpriseName, @RequestParam String userName, @RequestParam String password) {
         SysEnterpriseDto enterprise = loginService.loginByEnterpriseName(enterpriseName);
