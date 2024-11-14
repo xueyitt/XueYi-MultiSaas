@@ -26,6 +26,6 @@ public interface RemoteAdminLoginService {
      * @return 结果
      */
     @GetMapping(headers = SecurityConstants.FROM_SOURCE_INNER)
-    R<LoginUser> getLoginInfoInner(@RequestParam("enterpriseName") String enterpriseName, @RequestParam("userName") String userName, @RequestParam("password") String password);
+    R<LoginUser> getLoginAdminInfoInner(@RequestParam("enterpriseName") String enterpriseName, @RequestParam("userName") String userName, @RequestParam("password") String password);
 
 }

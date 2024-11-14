@@ -13,6 +13,7 @@ import com.xueyi.common.web.entity.controller.BasisController;
 import com.xueyi.system.api.authority.domain.dto.SysMenuDto;
 import com.xueyi.system.api.authority.domain.dto.SysModuleDto;
 import com.xueyi.system.api.authority.domain.dto.SysRoleDto;
+import com.xueyi.system.api.authority.feign.RemoteAdminLoginService;
 import com.xueyi.system.api.model.DataScope;
 import com.xueyi.system.api.model.LoginUser;
 import com.xueyi.system.api.organize.domain.dto.SysEnterpriseDto;
@@ -20,7 +21,8 @@ import com.xueyi.system.api.organize.domain.dto.SysUserDto;
 import com.xueyi.system.authority.domain.dto.SysAuthGroupDto;
 import com.xueyi.system.authority.service.ISysAuthGroupService;
 import com.xueyi.system.authority.service.ISysLoginService;
-import org.springframework.beans.factory.annotation.Autowired;
+import io.swagger.v3.oas.annotations.Operation;
+import jakarta.annotation.Resource;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -42,19 +44,18 @@ import java.util.stream.Collectors;
 @InnerAuth
 @RestController
 @RequestMapping("/inner/login/admin")
-public class ISysAdminLoginController extends BasisController {
+public class ISysAdminLoginController extends BasisController implements RemoteAdminLoginService {
 
-    @Autowired
+    @Resource
     private ISysLoginService loginService;
 
-    @Autowired
+    @Resource
     private ISysAuthGroupService authGroupService;
 
-    /**
-     * 获取登录信息
-     */
-    @GetMapping
-    public R<LoginUser> getLoginInfoInner(@RequestParam String enterpriseName, @RequestParam String userName, @RequestParam String password) {
+    @Override
+    @GetMapping("/admin")
+    @Operation(summary = "获取登录信息")
+    public R<LoginUser> getLoginAdminInfoInner(@RequestParam String enterpriseName, @RequestParam String userName, @RequestParam String password) {
         SysEnterpriseDto enterprise = loginService.loginByEnterpriseName(enterpriseName);
         // 不存在直接返回空数据 | 与网络调用错误区分
         if (ObjectUtil.isNull(enterprise)) {

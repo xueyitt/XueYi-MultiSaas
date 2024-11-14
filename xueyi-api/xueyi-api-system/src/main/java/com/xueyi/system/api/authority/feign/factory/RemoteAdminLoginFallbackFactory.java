@@ -21,7 +21,7 @@ public class RemoteAdminLoginFallbackFactory implements FallbackFactory<RemoteAd
         log.error("登录服务调用失败:{},失败原因：", throwable.getMessage(), throwable);
         return new RemoteAdminLoginService() {
             @Override
-            public R<LoginUser> getLoginInfoInner(String enterpriseName, String userName, String password) {
+            public R<LoginUser> getLoginAdminInfoInner(String enterpriseName, String userName, String password) {
                 return R.fail("获取登录信息失败:" + throwable.getMessage());
             }
         };
