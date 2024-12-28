@@ -9,6 +9,12 @@ import cn.hutool.core.net.url.UrlBuilder;
  */
 public class HttpRequest extends cn.hutool.http.HttpRequest {
 
+    /** @deprecated */
+    @Deprecated
+    public HttpRequest(String url) {
+        super(url);
+    }
+
     public HttpRequest(UrlBuilder url) {
         super(url);
     }
