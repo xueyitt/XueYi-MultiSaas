@@ -1,6 +1,6 @@
 # Tomcat
 server:
-  port: 9500
+  port: ${SERVER_PORT:9500}
 
 # nacos info
 nacos:
@@ -23,24 +23,26 @@ spring:
   profiles:
     # 环境配置
     active: @profiles.active@
+  servlet:
+    multipart:
+      max-request-size: 20MB
+      max-file-size: 100MB
   cloud:
     nacos:
+      server-addr: ${NACOS_HOST:${nacos.host}}:${NACOS_PORT:${nacos.port}}
+      username: ${NACOS_USERNAME:${nacos.username}}
+      password: ${NACOS_PASSWORD:${nacos.password}}
       discovery:
         # 服务注册地址
-        server-addr: ${NACOS_HOST:${nacos.host}}:${NACOS_PORT:${nacos.port}}
         namespace: ${NACOS_NAMESPACE:${nacos.namespace}}
-        username: ${NACOS_USERNAME:${nacos.username}}
-        password: ${NACOS_PASSWORD:${nacos.password}}
       config:
         # 配置中心地址
-        server-addr: ${spring.cloud.nacos.discovery.server-addr}
         namespace: ${spring.cloud.nacos.discovery.namespace}
-        username: ${spring.cloud.nacos.discovery.username}
-        password: ${spring.cloud.nacos.discovery.password}
         # 配置文件格式
         file-extension: yml
-        # 共享配置
-        shared-configs:
-          - application-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
-          - application-secret-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
-          - application-datasource-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
+  config:
+    import:
+      - optional:nacos:application-${spring.profiles.active}.yml?refreshEnabled=true
+      - optional:nacos:application-secret-${spring.profiles.active}.yml?refreshEnabled=true
+      - optional:nacos:application-datasource-${spring.profiles.active}.yml?refreshEnabled=true
+      - optional:nacos:${spring.application.name}-${spring.profiles.active}.yml?refreshEnabled=true
