@@ -1,6 +1,5 @@
 package com.xueyi.job.constant;
 
-import com.xueyi.common.core.constant.basic.ServiceConstants;
 import com.xueyi.common.core.utils.core.EnumUtil;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -24,6 +23,18 @@ public class ScheduleConstants {
     /** 定时任务违规的字符 */
     public static final String[] JOB_ERROR_STR = {"java.net.URL", "javax.naming.InitialContext", "org.yaml.snakeyaml",
             "org.springframework", "org.apache", "com.xueyi.common.core.utils.file"};
+
+    /** 字典类型 */
+    @Getter
+    @AllArgsConstructor
+    public enum DictType {
+
+        SYS_JOB_INNER_TYPE("sys_job_inner_type", "定时任务|内部系统类型");
+
+        private final String code;
+        private final String info;
+
+    }
 
     /** 任务类型 */
     @Getter
@@ -53,27 +64,6 @@ public class ScheduleConstants {
         private final String code;
         private final String info;
 
-    }
-
-    /** 任务状态 */
-    @Getter
-    @AllArgsConstructor
-    public enum ServerType {
-
-        SYSTEM("SYSTEM", "系统服务", ServiceConstants.SYSTEM_SERVICE),
-        TENANT("TENANT", "租户服务", ServiceConstants.TENANT_SERVICE);
-
-        private final String code;
-        private final String info;
-        private final String route;
-
-        public static ServerType getByCode(String code) {
-            return EnumUtil.getByCode(ServerType.class, code);
-        }
-
-        public static ServerType getByCodeElseNull(String code) {
-            return EnumUtil.getByCodeElseNull(ServerType.class, code);
-        }
     }
 
     /** 错误策略 */

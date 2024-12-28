@@ -1,5 +1,6 @@
 package com.xueyi.job.controller.base;
 
+import com.xueyi.common.cache.utils.DictUtil;
 import com.xueyi.common.core.constant.basic.BaseConstants;
 import com.xueyi.common.core.constant.basic.HttpConstants;
 import com.xueyi.common.core.exception.ServiceException;
@@ -53,7 +54,8 @@ public class BSysJobController extends BaseController<SysJobQuery, SysJobDto, IS
                 job.setServerType(null);
             }
             case INNER_SYSTEM -> {
-                Optional.ofNullable(ScheduleConstants.ServerType.getByCodeElseNull(job.getServerType()))
+                Optional.ofNullable(DictUtil.getDictCache(ScheduleConstants.DictType.SYS_JOB_INNER_TYPE.getCode()))
+                        .flatMap(list -> list.stream().filter(item -> StrUtil.equals(item.getValue(), job.getServerType())).findFirst())
                         .orElseThrow(() -> new ServiceException(StrUtil.format("{}{}{}失败，归属服务必须与枚举值匹配，请联系管理员！", operate.getInfo(), getNodeName(), job.getName())));
                 Optional.ofNullable(HttpConstants.HttpType.getByCodeElseNull(job.getHttpType()))
                         .orElseThrow(() -> new ServiceException(StrUtil.format("{}{}{}失败，请求类型必须与枚举值匹配，请联系管理员！", operate.getInfo(), getNodeName(), job.getName())));

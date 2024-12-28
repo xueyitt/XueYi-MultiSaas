@@ -1,13 +1,16 @@
 package com.xueyi.job.util;
 
 import com.alibaba.cloud.nacos.NacosDiscoveryProperties;
+import com.alibaba.fastjson2.JSONObject;
 import com.alibaba.nacos.api.NacosFactory;
 import com.alibaba.nacos.api.exception.NacosException;
 import com.alibaba.nacos.api.naming.NamingService;
 import com.alibaba.nacos.api.naming.pojo.Instance;
+import com.xueyi.common.cache.utils.DictUtil;
 import com.xueyi.common.core.constant.basic.HttpConstants;
 import com.xueyi.common.core.constant.basic.SecurityConstants;
 import com.xueyi.common.core.context.SecurityContextHolder;
+import com.xueyi.common.core.exception.ServiceException;
 import com.xueyi.common.core.exception.UtilException;
 import com.xueyi.common.core.utils.core.CollUtil;
 import com.xueyi.common.core.utils.core.NumberUtil;
@@ -15,8 +18,11 @@ import com.xueyi.common.core.utils.core.ObjectUtil;
 import com.xueyi.common.core.utils.core.SpringUtil;
 import com.xueyi.common.core.utils.core.StrUtil;
 import com.xueyi.common.core.utils.http.HttpRequest;
+import com.xueyi.common.core.web.result.R;
 import com.xueyi.job.api.domain.dto.SysJobDto;
 import com.xueyi.job.constant.ScheduleConstants;
+import com.xueyi.system.api.dict.domain.po.SysDictDataPo;
+import lombok.extern.slf4j.Slf4j;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -24,12 +30,14 @@ import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * 任务执行工具类
  *
  * @author xueyi
  */
+@Slf4j
 public class JobInvokeUtil {
 
     /**
@@ -64,9 +72,13 @@ public class JobInvokeUtil {
                         NacosDiscoveryProperties nacosDiscoveryProperties = SpringUtil.getBean(NacosDiscoveryProperties.class);
                         NamingService namingService = NacosFactory.createNamingService(nacosDiscoveryProperties.getNacosProperties());
 
-                        // 获取指定服务的所有实例
-                        ScheduleConstants.ServerType serverType = ScheduleConstants.ServerType.getByCode(sysJob.getServerType());
-                        List<Instance> instances = namingService.getAllInstances(serverType.getRoute());
+                        // 获取指定服务的实例
+                        String serviceRoute = Optional.ofNullable(DictUtil.getDictCache(ScheduleConstants.DictType.SYS_JOB_INNER_TYPE.getCode()))
+                                .flatMap(list -> list.stream().filter(item -> StrUtil.equals(item.getValue(), sysJob.getServerType())).findFirst())
+                                .map(SysDictDataPo::getAdditionalA)
+                                .orElseThrow(() -> new ServiceException("执行失败，服务{}不存在！", sysJob.getServerType()));
+
+                        List<Instance> instances = namingService.getAllInstances(serviceRoute);
 
                         if (CollUtil.isNotEmpty(instances)) {
                             Instance instance = instances.get(0);
@@ -102,6 +114,16 @@ public class JobInvokeUtil {
                                 .execute().body();
                     };
                     sysJob.setResult(result);
+                    Optional.ofNullable(result)
+                            .map(item -> JSONObject.parseObject(item, R.class))
+                            .ifPresent(info -> {
+                                if (info.isOk()) {
+                                    log.info("【定时任务】请求接口成功，任务名：{}，接口地址：{}，返回结果：{}", sysJob.getName(), aprUrl, result);
+                                } else {
+                                    log.error("【定时任务】请求接口失败，任务名：{}，接口地址：{}，返回结果：{}", sysJob.getName(), aprUrl, result);
+                                    throw new ServiceException("任务执行失败，失败原因:{}", info.getMsg());
+                                }
+                            });
                 } catch (Exception e) {
                     throw new UtilException("【定时任务】请求接口失败，任务名：{}，接口地址：{}，异常原因：", sysJob.getName(), aprUrl, e);
                 }

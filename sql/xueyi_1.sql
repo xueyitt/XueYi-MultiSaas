@@ -543,8 +543,6 @@ values (101001001001, 1, '男', '0', 'sys_user_sex', '', '', 'Y', '默认|通用
        (104001004001, 1, '默认', 'DEFAULT', 'sys_job_group', '', '', 'Y', '定时任务|任务分组：默认', 0),
        (104001004002, 2, '内部系统', 'INNER_SYSTEM', 'sys_job_group', '', '', 'N', '定时任务|任务分组：内部系统', 0),
        (104001004003, 3, '外部系统', 'EXTERNAL_SYSTEM', 'sys_job_group', '', '', 'N', '定时任务|任务分组：外部系统', 0),
-       (104001005001, 1, '系统服务', 'SYSTEM', 'sys_job_inner_type', '', 'blue', 'N', '定时任务|内部系统类型：系统服务：xueyi-system：DEFAULT_GROUP', 0),
-       (104001005002, 2, '租户服务', 'TENANT', 'sys_job_inner_type', '', 'green', 'N', '定时任务|内部系统类型：租户服务：xueyi-tenant：DEFAULT_GROUP', 0),
        (105001001001, 1, '读&写', '0', 'sys_source_type', '', 'blue', 'Y', '代码生成|读写类型：读&写', 0),
        (105001001002, 2, '只读', '1', 'sys_source_type', '', 'green', 'N', '代码生成|读写类型：只读', 0),
        (105001001003, 3, '只写', '2', 'sys_source_type', '', 'red', 'N', '代码生成|读写类型：只写', 0),
@@ -596,7 +594,9 @@ values (101001001001, 1, '男', '0', 'sys_user_sex', '', '', 'Y', '默认|通用
 
 
 insert into sys_dict_data (id, sort, label, value, code, additional_a, additional_b, additional_c, css_class, list_class, is_default, remark, tenant_id)
-values (103001001001, 1, '业务源A', 'sourceType1', 'te_strategy_source_type', 'N', null, null, '', 'blue', 'N', '租户服务|策略模块|源策略|策略类型：业务源A（非必填）', 0);
+values  (104001005001, 1, '系统服务', 'SYSTEM', 'sys_job_inner_type', 'xueyi-system', null, null, '', 'blue', 'N', '定时任务|内部系统类型：系统服务：xueyi-system', 0),
+        (104001005002, 2, '租户服务', 'TENANT', 'sys_job_inner_type', 'xueyi-tenant', null, null, '', 'green', 'N', '定时任务|内部系统类型：租户服务：xueyi-tenant', 0),
+        (103001001001, 1, '业务源A', 'sourceType1', 'te_strategy_source_type', 'N', null, null, '', 'blue', 'N', '租户服务|策略模块|源策略|策略类型：业务源A（非必填）', 0);
 
 -- ----------------------------
 -- 12、参数配置表
