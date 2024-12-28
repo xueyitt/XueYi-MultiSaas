@@ -9,7 +9,6 @@ import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.context.annotation.Bean;
 import org.springframework.stereotype.Component;
 
-
 /**
  * RabbitMQ消息 工具类
  *
@@ -17,7 +16,6 @@ import org.springframework.stereotype.Component;
  **/
 @Slf4j
 @Component
-@SuppressWarnings(value = {"unchecked", "rawtypes"})
 public class RabbitServiceImpl implements RabbitService {
 
     @Resource

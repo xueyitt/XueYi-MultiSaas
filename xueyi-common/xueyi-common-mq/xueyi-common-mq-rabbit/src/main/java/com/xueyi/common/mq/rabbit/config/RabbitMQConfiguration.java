@@ -33,8 +33,12 @@ public class RabbitMQConfiguration {
     @Resource
     private RabbitProperties rabbitProperties;
 
+    /** MQ初始化bean名 */
+    public static final String MQ_RABBIT_INIT_METHOD = "rabbitMQConnectionFactory";
+
     /**
      * RabbitMQ连接初始化
+     * 注：修改rabbitMQConnectionFactory需要同步修改MQ_RABBIT_INIT_METHOD的方法名
      */
     @Bean
     public void rabbitMQConnectionFactory() {
