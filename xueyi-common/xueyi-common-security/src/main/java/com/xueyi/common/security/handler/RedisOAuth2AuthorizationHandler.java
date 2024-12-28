@@ -2,10 +2,10 @@ package com.xueyi.common.security.handler;
 
 import com.xueyi.common.core.utils.core.ObjectUtil;
 import com.xueyi.common.core.web.model.BaseLoginUser;
-import com.xueyi.common.redis.service.RedisService;
+import com.xueyi.common.redis.service.RedisJavaService;
 import com.xueyi.common.security.service.ITokenService;
 import com.xueyi.common.security.utils.SecurityUtils;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.annotation.Resource;
 import org.springframework.lang.Nullable;
 import org.springframework.security.oauth2.core.OAuth2AccessToken;
 import org.springframework.security.oauth2.core.OAuth2RefreshToken;
@@ -29,8 +29,8 @@ import java.util.Optional;
 @SuppressWarnings(value = {"unchecked", "rawtypes"})
 public class RedisOAuth2AuthorizationHandler implements OAuth2AuthorizationService {
 
-    @Autowired
-    private RedisService redisService;
+    @Resource
+    private RedisJavaService redisJavaService;
 
     @Override
     public void save(OAuth2Authorization authorization) {
@@ -95,7 +95,7 @@ public class RedisOAuth2AuthorizationHandler implements OAuth2AuthorizationServi
     public OAuth2Authorization findByToken(String token, @Nullable OAuth2TokenType tokenType) {
         Assert.hasText(token, "token cannot be empty");
         Assert.notNull(tokenType, "tokenType cannot be empty");
-        return ObjectUtil.equals(OAuth2TokenType.ACCESS_TOKEN, tokenType) ? redisService.getJavaCacheObject(token) : ObjectUtil.equals(OAuth2TokenType.REFRESH_TOKEN, tokenType) ?  redisService.getCacheObject(token) : null;
+        return ObjectUtil.equals(OAuth2TokenType.ACCESS_TOKEN, tokenType) ? redisJavaService.getCacheObject(token) : ObjectUtil.equals(OAuth2TokenType.REFRESH_TOKEN, tokenType) ?  redisJavaService.getCacheObject(token) : null;
     }
 
     private static boolean isState(OAuth2Authorization authorization) {

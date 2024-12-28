@@ -4,13 +4,19 @@ import com.xueyi.common.cache.utils.EnterpriseUtil;
 import com.xueyi.common.cache.utils.SourceUtil;
 import com.xueyi.common.core.constant.basic.SecurityConstants;
 import com.xueyi.common.core.constant.basic.TokenConstants;
-import com.xueyi.common.core.utils.core.*;
+import com.xueyi.common.core.utils.core.CollUtil;
+import com.xueyi.common.core.utils.core.MapUtil;
+import com.xueyi.common.core.utils.core.NumberUtil;
+import com.xueyi.common.core.utils.core.ObjectUtil;
+import com.xueyi.common.core.utils.core.SpringUtil;
+import com.xueyi.common.core.utils.core.StrUtil;
 import com.xueyi.common.core.utils.ip.IpUtil;
 import com.xueyi.common.core.utils.jwt.JwtUtil;
 import com.xueyi.common.core.utils.servlet.ServletUtil;
 import com.xueyi.common.core.web.model.BaseLoginUser;
 import com.xueyi.common.core.web.model.SysEnterprise;
 import com.xueyi.common.core.web.model.SysSource;
+import com.xueyi.common.redis.service.RedisJavaService;
 import com.xueyi.common.redis.service.RedisService;
 import com.xueyi.common.security.utils.SecurityUtils;
 import jakarta.servlet.http.HttpServletRequest;
@@ -19,10 +25,17 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.oauth2.server.authorization.OAuth2Authorization;
 
 import java.security.Principal;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 
-import static com.xueyi.common.cache.constant.CacheConstants.*;
+import static com.xueyi.common.cache.constant.CacheConstants.ACCESS_TIME;
+import static com.xueyi.common.cache.constant.CacheConstants.EXPIRATION;
+import static com.xueyi.common.cache.constant.CacheConstants.REFRESH_TIME;
 
 /**
  * token控制器
@@ -108,17 +121,18 @@ public interface ITokenService<User, LoginUser extends BaseLoginUser<User>> exte
      * @param loginMap      缓存存储信息
      */
     default void createTokenCache(OAuth2Authorization authorization, LoginUser loginUser, Map<String, Object> loginMap) {
+        RedisJavaService redisJavaService =    SpringUtil.getBean(RedisJavaService.class);
         if (ObjectUtil.isNotNull(loginUser.getAccessToken())) {
-            getRedisService().setJavaCacheObject(loginUser.getAccessToken(), authorization, getAccessExpireTime(), TimeUnit.MINUTES);
+            redisJavaService.setCacheObject(loginUser.getAccessToken(), authorization, getAccessExpireTime(), TimeUnit.MINUTES);
         }
         if (ObjectUtil.isNotNull(loginUser.getRefreshToken())) {
             getRedisService().setCacheMap(loginUser.getRefreshToken(), loginMap, getRefreshExpireTime(), TimeUnit.MINUTES);
         }
         if (ObjectUtil.isNotNull(loginUser.getStateToken())) {
-            getRedisService().setJavaCacheObject(loginUser.getStateToken(), authorization, getAccessExpireTime(), TimeUnit.MINUTES);
+            redisJavaService.setCacheObject(loginUser.getStateToken(), authorization, getAccessExpireTime(), TimeUnit.MINUTES);
         }
         if (ObjectUtil.isNotNull(loginUser.getCodeToken())) {
-            getRedisService().setJavaCacheObject(loginUser.getCodeToken(), authorization, getAccessExpireTime(), TimeUnit.MINUTES);
+            redisJavaService.setCacheObject(loginUser.getCodeToken(), authorization, getAccessExpireTime(), TimeUnit.MINUTES);
         }
     }
 

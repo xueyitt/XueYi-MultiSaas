@@ -76,7 +76,7 @@ public class RedissonService {
                 return supplier.get();
             }
         } catch (Exception e) {
-            log.error("分布式锁Supplier方法执行失败：\n锁编码：{};\n错误原因：{};", lockCode, e.getMessage());
+            log.error("分布式锁Supplier方法执行失败：\n锁编码：{};\n错误原因：{};\n异常内容：", lockCode, e.getMessage(), e);
             throw new UtilException(e);
         } finally {
             if (lock != null && lock.isHeldByCurrentThread()) {
@@ -114,7 +114,7 @@ public class RedissonService {
                 runnable.run();
             }
         } catch (Exception e) {
-            log.error("分布式锁Runnable方法执行失败：\n锁编码：{};\n错误原因：{};", lockCode, e.getMessage());
+            log.error("分布式锁Runnable方法执行失败：\n锁编码：{};\n错误原因：{};\n异常内容：", lockCode, e.getMessage(), e);
             throw new UtilException(e);
         } finally {
             if (lock != null && lock.isHeldByCurrentThread()) {

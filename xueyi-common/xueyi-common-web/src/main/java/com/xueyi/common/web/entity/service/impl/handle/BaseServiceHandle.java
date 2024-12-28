@@ -6,10 +6,12 @@ import com.xueyi.common.core.utils.core.ObjectUtil;
 import com.xueyi.common.core.utils.core.StrUtil;
 import com.xueyi.common.core.web.entity.base.BaseEntity;
 import com.xueyi.common.redis.constant.RedisConstants;
+import com.xueyi.common.redis.service.RedisJavaService;
 import com.xueyi.common.redis.service.RedisService;
 import com.xueyi.common.web.correlate.contant.CorrelateConstants;
 import com.xueyi.common.web.correlate.service.CorrelateService;
 import com.xueyi.common.web.entity.manager.IBaseManager;
+import jakarta.annotation.Resource;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.io.Serializable;
@@ -34,8 +36,11 @@ public class BaseServiceHandle<Q extends BaseEntity, D extends BaseEntity, C ext
     @Autowired
     protected IDG baseManager;
 
-    @Autowired
+    @Resource
     protected RedisService redisService;
+
+    @Resource
+    private RedisJavaService redisJavaService;
 
     /**
      * 缓存更新
@@ -188,22 +193,22 @@ public class BaseServiceHandle<Q extends BaseEntity, D extends BaseEntity, C ext
     @Override
     protected C getBasicCorrelate(CorrelateConstants.ServiceType serviceType) {
         String cacheKey = RedisConstants.CacheKey.SYS_CORRELATE_IMPL_KEY.getCacheName(getClass().getName());
-        if (!redisService.hasJavaKey(cacheKey)) {
+        if (!redisJavaService.hasKey(cacheKey)) {
             Map<CorrelateConstants.ServiceType, C> correlateMap = defaultCorrelate();
             Map<String, C> cacheMap = correlateMap.keySet().stream().collect(Collectors.toMap(CorrelateConstants.ServiceType::getCode, correlateMap::get, (v1, v2) -> v1));
-            redisService.setJavaCacheMap(cacheKey, cacheMap);
+            redisJavaService.setCacheMap(cacheKey, cacheMap);
         }
-        C correlate = redisService.getJavaCacheMapValue(cacheKey, serviceType.getCode());
+        C correlate = redisJavaService.getCacheMapValue(cacheKey, serviceType.getCode());
         return switch (serviceType) {
             case SELECT, ADD, EDIT, DELETE, CACHE_REFRESH, EDIT_STATUS -> correlate;
             case SELECT_LIST, SELECT_ID_LIST, SELECT_ID_SINGLE ->
-                    ObjectUtil.isNotNull(correlate) ? correlate : redisService.getJavaCacheMapValue(cacheKey, CorrelateConstants.ServiceType.SELECT.getCode());
+                    ObjectUtil.isNotNull(correlate) ? correlate : redisJavaService.getCacheMapValue(cacheKey, CorrelateConstants.ServiceType.SELECT.getCode());
             case BATCH_ADD ->
-                    ObjectUtil.isNotNull(correlate) ? correlate : redisService.getJavaCacheMapValue(cacheKey, CorrelateConstants.ServiceType.ADD.getCode());
+                    ObjectUtil.isNotNull(correlate) ? correlate : redisJavaService.getCacheMapValue(cacheKey, CorrelateConstants.ServiceType.ADD.getCode());
             case BATCH_EDIT ->
-                    ObjectUtil.isNotNull(correlate) ? correlate : redisService.getJavaCacheMapValue(cacheKey, CorrelateConstants.ServiceType.EDIT.getCode());
+                    ObjectUtil.isNotNull(correlate) ? correlate : redisJavaService.getCacheMapValue(cacheKey, CorrelateConstants.ServiceType.EDIT.getCode());
             case BATCH_DELETE ->
-                    ObjectUtil.isNotNull(correlate) ? correlate : redisService.getJavaCacheMapValue(cacheKey, CorrelateConstants.ServiceType.DELETE.getCode());
+                    ObjectUtil.isNotNull(correlate) ? correlate : redisJavaService.getCacheMapValue(cacheKey, CorrelateConstants.ServiceType.DELETE.getCode());
         };
     }
 }
