@@ -1,5 +1,9 @@
-# 基础镜像
-FROM openjdk:17-oracle
+# 定义基础镜像变量并设置默认值
+ARG BASE_IMAGE=eclipse-temurin:17-jre
+
+# 使用变量作为基础镜像
+FROM ${BASE_IMAGE}
+
 # author
 MAINTAINER xueyi
 
@@ -7,14 +11,10 @@ MAINTAINER xueyi
 ENV TZ=Asia/Shanghai
 RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
 
-# 挂载目录
-VOLUME /home/xueyi
-# 创建目录
-RUN mkdir -p /home/xueyi
 # 指定路径
 WORKDIR /home/xueyi
 # 复制jar文件到路径
 COPY ./target/xueyi-modules-tenant.jar /home/xueyi/xueyi-modules-tenant.jar
 
-# 启动系统服务
-ENTRYPOINT ["java","-jar","xueyi-modules-tenant.jar"]
+# 启动认证服务 生成安全随机数
+ENTRYPOINT ["java", "-Djava.security.egd=file:/dev/./urandom", "-jar", "xueyi-modules-tenant.jar"]
