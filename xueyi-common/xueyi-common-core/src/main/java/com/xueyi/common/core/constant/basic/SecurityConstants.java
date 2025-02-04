@@ -318,19 +318,8 @@ public class SecurityConstants {
     public enum MemberSecurity implements ISecurityInterface {
 
         APPLICATION_ID("application_id", "应用Id"),
-        APP_ID("app_id", "AppId");
-
-        private final String code;
-        private final String info;
-
-    }
-
-    /** 平台端安全常量 */
-    @Getter
-    @AllArgsConstructor
-    public enum PlatformSecurity implements ISecurityInterface {
-
-        APP_ID("app_id", "AppId");
+        APP_ID("app_id", "AppId"),
+        OPEN_ID("open_id", "OpenId");
 
         private final String code;
         private final String info;

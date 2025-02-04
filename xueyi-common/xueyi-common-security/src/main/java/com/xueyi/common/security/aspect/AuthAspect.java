@@ -153,14 +153,14 @@ public class AuthAspect implements Ordered {
         Assert.notNull(request, "request cannot be null");
         if (!platformAuth.isAnonymous()) {
             String accountType = request.getHeader(SecurityConstants.BaseSecurity.ACCOUNT_TYPE.getBaseCode());
-            if (StrUtil.notEquals(SecurityConstants.AccountType.PLATFORM.getCode(), accountType)) {
+            if (StrUtil.notEquals(SecurityConstants.AccountType.MEMBER.getCode(), accountType)) {
                 log.warn("请求地址'{}'，没有平台端访问权限", request.getRequestURI());
                 throw new InnerAuthException("没有平台端访问权限，不允许访问");
             }
             // 用户信息验证
             if (ObjectUtil.isNotNull(platformAuth) && platformAuth.isUser()) {
                 String enterpriseId = request.getHeader(SecurityConstants.BaseSecurity.ENTERPRISE_ID.getBaseCode());
-                String applicationId = request.getHeader(SecurityConstants.BaseSecurity.USER_ID.getBaseCode());
+                String applicationId = request.getHeader(SecurityConstants.MemberSecurity.APPLICATION_ID.getBaseCode());
                 if ((StrUtil.hasBlank(enterpriseId, applicationId, accountType))) {
                     log.warn("请求地址'{}'，没有设置用户信息", request.getRequestURI());
                     throw new InnerAuthException("没有设置用户信息，不允许访问");

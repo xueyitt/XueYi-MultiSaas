@@ -294,7 +294,7 @@ public class JwtUtil {
      * @return 平台应用Id
      */
     public static String getAppId(Claims claims) {
-        return getValue(claims, SecurityConstants.PlatformSecurity.APP_ID.getCode());
+        return getValue(claims, SecurityConstants.MemberSecurity.APP_ID.getCode());
     }
 
     /**

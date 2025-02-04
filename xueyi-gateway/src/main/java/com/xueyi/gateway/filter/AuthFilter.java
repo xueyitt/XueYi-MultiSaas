@@ -5,7 +5,6 @@ import com.xueyi.common.core.constant.basic.TokenConstants;
 import com.xueyi.common.core.utils.core.ObjectUtil;
 import com.xueyi.common.core.utils.core.StrUtil;
 import com.xueyi.common.core.utils.jwt.JwtMemberUtil;
-import com.xueyi.common.core.utils.jwt.JwtPlatformUtil;
 import com.xueyi.common.core.utils.jwt.JwtUtil;
 import com.xueyi.common.core.utils.servlet.ServletUtil;
 import com.xueyi.common.redis.service.RedisService;
@@ -110,15 +109,6 @@ public class AuthFilter implements WebFilter {
 
                 ServletUtil.addHeader(headers, SecurityConstants.MemberSecurity.APPLICATION_ID.getBaseCode(), applicationId);
                 ServletUtil.addHeader(headers, SecurityConstants.MemberSecurity.APP_ID.getBaseCode(), appId);
-            }
-            case PLATFORM -> {
-                String appId = JwtPlatformUtil.getAppId(claims);
-
-                if (StrUtil.hasBlank(appId)) {
-                    return unauthorizedResponse(exchange, chain, isWhites, "令牌验证失败");
-                }
-
-                ServletUtil.addHeader(headers, SecurityConstants.PlatformSecurity.APP_ID.getBaseCode(), appId);
             }
             default -> {
                 return unauthorizedResponse(exchange, chain, isWhites, "令牌验证失败");

@@ -51,4 +51,25 @@ public class JwtMemberUtil extends JwtUtil {
     public static String getAppId(Claims claims) {
         return getValue(claims, SecurityConstants.MemberSecurity.APP_ID.getCode());
     }
+
+    /**
+     * 根据令牌获取用户OpenId
+     *
+     * @param token 令牌
+     * @return 用户OpenId
+     */
+    public static String getOpenId(String token) {
+        Claims claims = parseToken(token);
+        return getOpenId(claims);
+    }
+
+    /**
+     * 根据令牌获取用户OpenId
+     *
+     * @param claims 身份信息
+     * @return 用户OpenId
+     */
+    public static String getOpenId(Claims claims) {
+        return getValue(claims, SecurityConstants.MemberSecurity.OPEN_ID.getCode());
+    }
 }

@@ -220,16 +220,6 @@ public class SecurityUtils {
         return !isAdminTenant();
     }
 
-    /** 是否为超管用户 */
-    public static boolean isAdminUser() {
-        return StrUtil.equals(SecurityConstants.UserType.ADMIN.getCode(), getUserType());
-    }
-
-    /** 是否不为超管用户 */
-    public static boolean isNotAdminUser() {
-        return !isAdminUser();
-    }
-
     /**
      * 生成BCryptPasswordEncoder密码
      *

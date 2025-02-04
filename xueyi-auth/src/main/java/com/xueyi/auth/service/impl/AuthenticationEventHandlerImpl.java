@@ -79,7 +79,7 @@ public class AuthenticationEventHandlerImpl implements AuthenticationSuccessHand
                         }
                     }
                 }
-                case MEMBER, PLATFORM, EXTERNAL -> {
+                case MEMBER, EXTERNAL -> {
                 }
             }
         }
