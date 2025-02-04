@@ -29,7 +29,6 @@ import com.xueyi.tenant.tenant.manager.ITeTenantManager;
 import com.xueyi.tenant.tenant.service.ITeTenantService;
 import io.seata.spring.annotation.GlobalTransactional;
 import jakarta.annotation.Resource;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -49,19 +48,19 @@ import static com.xueyi.common.core.constant.basic.BaseConstants.TOP_ID;
 public class TeTenantServiceImpl extends BaseServiceImpl<TeTenantQuery, TeTenantDto, TeTenantCorrelate, ITeTenantManager> implements ITeTenantService {
 
     @Lazy
-    @Autowired
+    @Resource
     ITeTenantService oneselfService;
 
-    @Autowired
+    @Resource
     private ITeStrategyService strategyService;
 
-    @Autowired
+    @Resource
     private RemoteDeptService deptService;
 
-    @Autowired
+    @Resource
     private RemotePostService postService;
 
-    @Autowired
+    @Resource
     private RemoteUserService userService;
 
     @Resource
@@ -175,5 +174,7 @@ public class TeTenantServiceImpl extends BaseServiceImpl<TeTenantQuery, TeTenant
     public void refreshCache(OperateConstants.ServiceType operate, RedisConstants.OperateType operateCache, TeTenantDto dto, Collection<TeTenantDto> dtoList,
                              String cacheKey, Boolean isTenant, Function<? super TeTenantDto, String> cacheKeyFun, Function<? super TeTenantDto, Object> cacheValueFun) {
         super.refreshCache(operate, operateCache, dto, dtoList, cacheKey, isTenant, TeTenantDto::getIdStr, info -> baseConverter.mapper(info));
+        TenantConstants.CacheType systemNameCacheKey = TenantConstants.CacheType.TE_ENTERPRISE_SYSTEM_NAME_KEY;
+        super.refreshCache(operate, operateCache, dto, dtoList, systemNameCacheKey.getCode(), systemNameCacheKey.getIsTenant(), TeTenantDto::getName, TeTenantDto::getId);
     }
 }

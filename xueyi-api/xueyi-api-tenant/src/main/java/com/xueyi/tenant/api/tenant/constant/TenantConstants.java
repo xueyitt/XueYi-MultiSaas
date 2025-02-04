@@ -19,7 +19,8 @@ public class TenantConstants {
     @AllArgsConstructor
     public enum CacheType {
 
-        TE_TENANT_KEY("system:tenant", false, "租户", () -> SpringUtil.getBean(RemoteTenantService.class).refreshCacheInner());
+        TE_TENANT_KEY("system:tenant", false, "租户", () -> SpringUtil.getBean(RemoteTenantService.class).refreshCacheInner()),
+        TE_ENTERPRISE_SYSTEM_NAME_KEY("system:enterpriseSystemName", false, "租户账号", () -> SpringUtil.getBean(RemoteTenantService.class).refreshCacheInner());
 
         private final String code;
         private final Boolean isTenant;

@@ -2,6 +2,7 @@ package com.xueyi.common.cache.utils;
 
 import com.xueyi.common.cache.service.CacheService;
 import com.xueyi.common.core.utils.core.MapUtil;
+import com.xueyi.common.core.utils.core.ObjectUtil;
 import com.xueyi.common.core.utils.core.SpringUtil;
 import com.xueyi.common.core.web.model.SysEnterprise;
 import com.xueyi.common.redis.service.RedisService;
@@ -40,5 +41,20 @@ public class EnterpriseUtil {
             SpringUtil.getBean(CacheService.class).refreshCache(cacheType.getConsumer());
         }
         return redisService.getCacheMap(cacheType.getCode());
+    }
+
+    /**
+     * 通过企业账号获取企业缓存信息
+     *
+     * @param enterpriseName 企业账号
+     * @return 企业信息对象
+     */
+    public static SysEnterprise getEnterpriseCache(String enterpriseName) {
+        TenantConstants.CacheType cacheType = TenantConstants.CacheType.TE_ENTERPRISE_SYSTEM_NAME_KEY;
+        Long enterpriseId = SpringUtil.getBean(CacheService.class).getCacheObject(cacheType.getCode(), cacheType.getIsTenant(), cacheType.getConsumer(), enterpriseName);
+        if (ObjectUtil.isNull(enterpriseId)) {
+            return null;
+        }
+        return getEnterpriseCache(enterpriseId);
     }
 }
