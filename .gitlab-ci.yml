@@ -82,8 +82,8 @@ build-ui:
     - pnpm run build  # 执行 package.json 中的 build 脚本
   artifacts:
     paths:
-      - dist/  # 打包后的文件在 dist 目录
-      - nginx/conf/nginx.conf  # nginx文件
+      - multi-ui/dist/  # 打包后的文件在 dist 目录
+      - multi-ui/nginx/conf/nginx.conf  # nginx文件
 
 # 前端镜像推送
 push-ui:
