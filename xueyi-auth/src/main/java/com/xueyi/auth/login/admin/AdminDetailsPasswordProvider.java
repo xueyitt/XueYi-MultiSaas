@@ -148,7 +148,7 @@ public class AdminDetailsPasswordProvider implements IUserDetailsService {
         // 查询登录信息
         R<LoginUser> loginInfoResult = remoteLoginService.getLoginAdminInfoInner(enterpriseName, userName, password);
         if (loginInfoResult.isFail()) {
-            throw new UsernameNotFoundException("服务调用失败，请稍后再试！");
+            throw new UsernameNotFoundException(loginInfoResult.getMsg());
         } else if (ObjectUtil.isNull(loginInfoResult.getData())) {
             logService.recordLoginInfo(enterpriseName, userName, Constants.LOGIN_FAIL, loginInfoResult.getMsg());
             throw new UsernameNotFoundException("企业账号/员工账号/密码错误，请检查！");
