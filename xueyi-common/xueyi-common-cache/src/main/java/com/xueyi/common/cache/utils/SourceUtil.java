@@ -1,14 +1,17 @@
 package com.xueyi.common.cache.utils;
 
 import com.xueyi.common.cache.service.CacheService;
+import com.xueyi.common.core.utils.core.MapUtil;
 import com.xueyi.common.core.utils.core.SpringUtil;
 import com.xueyi.common.core.web.model.SysEnterprise;
 import com.xueyi.common.core.web.model.SysSource;
+import com.xueyi.common.redis.service.RedisService;
 import com.xueyi.tenant.api.source.constant.SourceConstants;
 import com.xueyi.tenant.api.source.domain.dto.TeSourceDto;
 import com.xueyi.tenant.api.source.domain.dto.TeStrategyDto;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -86,5 +89,20 @@ public class SourceUtil {
     public static TeSourceDto getSourceCache(String slave) {
         SourceConstants.CacheType cacheType = SourceConstants.CacheType.TE_SOURCE_KEY;
         return SpringUtil.getBean(CacheService.class).getCacheObject(cacheType.getCode(), cacheType.getIsTenant(), cacheType.getConsumer(), slave);
+    }
+
+    /**
+     * 获取源策略缓存信息Map
+     *
+     * @return 源策略信息对象Map
+     */
+    public static Map<String, TeStrategyDto> getStrategyCache() {
+        SourceConstants.CacheType cacheType = SourceConstants.CacheType.TE_STRATEGY_KEY;
+        RedisService redisService = SpringUtil.getBean(RedisService.class);
+        Map<String, TeStrategyDto> cacheMap = redisService.getCacheMap(cacheType.getCode());
+        if (MapUtil.isEmpty(cacheMap)) {
+            SpringUtil.getBean(CacheService.class).refreshCache(cacheType.getConsumer());
+        }
+        return redisService.getCacheMap(cacheType.getCode());
     }
 }

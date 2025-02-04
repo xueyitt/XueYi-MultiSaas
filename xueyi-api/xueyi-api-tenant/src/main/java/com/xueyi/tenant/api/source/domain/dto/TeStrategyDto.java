@@ -1,5 +1,6 @@
 package com.xueyi.tenant.api.source.domain.dto;
 
+import com.xueyi.common.core.constant.basic.TenantConstants;
 import com.xueyi.tenant.api.source.domain.po.TeStrategyPo;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -21,4 +22,10 @@ public class TeStrategyDto extends TeStrategyPo {
     /** 数据源信息 */
     private TeSourceDto source;
 
+    public String getSourceSlave(TenantConstants.StrategyType strategyType) {
+        return switch (strategyType) {
+            case DEFAULT -> getSourceSlave();
+            default -> sourceTypeInfo.getString(strategyType.getCode());
+        };
+    }
 }
