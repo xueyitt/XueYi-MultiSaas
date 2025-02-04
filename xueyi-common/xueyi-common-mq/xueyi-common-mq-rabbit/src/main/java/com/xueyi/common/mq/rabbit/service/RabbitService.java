@@ -1,5 +1,8 @@
 package com.xueyi.common.mq.rabbit.service;
 
+import com.xueyi.common.core.constant.basic.EvnConstants;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
+
 /**
  * RabbitMQ消息 工具类
  *
@@ -8,12 +11,18 @@ package com.xueyi.common.mq.rabbit.service;
 public interface RabbitService {
 
     /**
-     * 发送消息
+     * 获取RabbitTemplate
      *
-     * @param routingKey 路由键
-     * @param object     消息内容
+     * @return RabbitTemplate
      */
-    void convertAndSend(String routingKey, Object object);
+    RabbitTemplate getRabbitTemplate();
+
+    /**
+     * 获取系统环境前缀
+     *
+     * @return 结果
+     */
+    String getEvnPrefix(String key);
 
     /**
      * 发送消息
@@ -23,6 +32,15 @@ public interface RabbitService {
      * @param object       消息内容
      */
     void convertAndSend(String exchangeName, String routingKey, Object object);
+
+    /**
+     * 跨环境发送消息
+     *
+     * @param exchangeName 交换机名称
+     * @param routingKey   路由键
+     * @param object       消息内容
+     */
+    void convertAndSendWithEvn(EvnConstants.EvnType evn, String exchangeName, String routingKey, Object object);
 
     /**
      * 发送延时消息
