@@ -55,7 +55,7 @@ public interface RabbitService {
      * @param delayInSeconds 延时时间（单位/秒）
      */
     default void convertAndSendDelayed(String exchangeName, String routingKey, Object object, long delayInSeconds) {
-        convertAndSendDelayed(exchangeName, routingKey, object, delayInSeconds, 10);
+        convertAndSendDelayed(exchangeName, routingKey, object, delayInSeconds, 300);
     }
 
     /**
