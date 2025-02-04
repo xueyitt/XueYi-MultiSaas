@@ -342,6 +342,8 @@ public interface ITokenService<User, LoginUser extends BaseLoginUser<User>> exte
         if (ObjectUtil.isNotNull(loginUser)) {
             Map<String, Object> loginMap = new HashMap<>();
             loginMap.put(SecurityConstants.BaseSecurity.USER.getCode(), loginUser.getUser());
+            loginUser.setSource(null);
+            loginUser.setEnterprise(null);
             loginMap.put(SecurityConstants.BaseSecurity.USER_INFO.getCode(), loginUser);
             if (StrUtil.isNotBlank(loginUser.getRefreshToken())) {
                 getRedisService().setCacheMap(loginUser.getRefreshToken(), loginMap);
