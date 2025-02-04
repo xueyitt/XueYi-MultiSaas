@@ -41,7 +41,6 @@ cache:
   paths:
     - ${MAVEN_REPO_DIR}  # Maven本地仓库
     - ${PNPM_STORE_DIR}  # pnpm缓存
-    - node_modules/      # node_module
   policy: pull-push      # 缓存双向同步
 
 before_script:
@@ -57,6 +56,7 @@ before_script:
   - if [ -n "$CI_JDK_17_IMAGE" ]; then
     export JDK_IMAGE="${CI_JDK_17_IMAGE}";
     fi
+  - export IMAGE_NAME="${IMAGE_URL}/${IMAGE_NAME}:${IMAGE_TAG}"
 
 # 前端打包
 build-ui:
@@ -65,7 +65,6 @@ build-ui:
   variables:
     # 临时设置为开发环境
     NODE_ENV: "development"
-    DOCKER_FILE_URL: multi-ui
   rules:
     # 规则1：# 仅允许指定分支触发 && 使用自定义 Node.js 镜像
     - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME && $CI_NODE_IMAGE != null
@@ -74,7 +73,6 @@ build-ui:
       # 规则2：# 仅允许指定分支触发
     - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME
   script:
-    - cd ./$DOCKER_FILE_URL
     - pnpm -v || npm install -g pnpm@latest  # 确保 pnpm 存在
     - pnpm config set store-dir ${PNPM_STORE_DIR}
     - pnpm fetch --store ${SHARED_STORE}/.pnpm-store  # 指定存储路径
@@ -107,21 +105,13 @@ push-ui:
     - if [ -n "$CI_NGINX_IMAGE" ]; then
       export NGINX_IMAGE="${CI_NGINX_IMAGE}";
       fi
-    - export IMAGE_NAME="${IMAGE_URL}/${IMAGE_NAME}:${IMAGE_TAG}"
   script:
     - echo "$CI_DOCKER_PASSWORD" | docker login -u "$CI_DOCKER_USERNAME" --password-stdin "$CI_IMAGE_REGISTRY"
     # BASE_IMAGE是替换项目中DockerFile默认的nginx镜像
-    - if [ -z "$NGINX_IMAGE" ]; then
-      docker build
-      -t $IMAGE_NAME
-      -f $DOCKER_FILE_URL/Dockerfile $DOCKER_FILE_URL;
-      fi
-    - if [ -n "$NGINX_IMAGE" ]; then
-      docker build
+    - docker build
       -t $IMAGE_NAME
       --build-arg BASE_IMAGE=${NGINX_IMAGE}
-      -f $DOCKER_FILE_URL/Dockerfile $DOCKER_FILE_URL;
-      fi
+      -f $DOCKER_FILE_URL/Dockerfile $DOCKER_FILE_URL
     - docker push $IMAGE_NAME
   dependencies:
     - build-ui
@@ -168,7 +158,6 @@ push-auth:
     IMAGE_NAME: xueyi-auth
     DOCKER_FILE_URL: xueyi-auth
   script:
-    - export IMAGE_NAME="${IMAGE_URL}/${IMAGE_NAME}:${IMAGE_TAG}"
     - echo "$CI_DOCKER_PASSWORD" | docker login -u "$CI_DOCKER_USERNAME" --password-stdin "$CI_IMAGE_REGISTRY"
     - docker build
       -t $IMAGE_NAME
@@ -196,7 +185,6 @@ push-gateway:
     IMAGE_NAME: xueyi-gateway
     DOCKER_FILE_URL: xueyi-gateway
   script:
-    - export IMAGE_NAME="${IMAGE_URL}/${IMAGE_NAME}:${IMAGE_TAG}"
     - echo "$CI_DOCKER_PASSWORD" | docker login -u "$CI_DOCKER_USERNAME" --password-stdin "$CI_IMAGE_REGISTRY"
     - docker build
       -t $IMAGE_NAME
@@ -224,7 +212,6 @@ push-modules-file:
     IMAGE_NAME: xueyi-modules-file
     DOCKER_FILE_URL: xueyi-modules/xueyi-file
   script:
-    - export IMAGE_NAME="${IMAGE_URL}/${IMAGE_NAME}:${IMAGE_TAG}"
     - echo "$CI_DOCKER_PASSWORD" | docker login -u "$CI_DOCKER_USERNAME" --password-stdin "$CI_IMAGE_REGISTRY"
     - docker build
       -t $IMAGE_NAME
@@ -252,7 +239,6 @@ push-modules-gen:
     IMAGE_NAME: xueyi-modules-gen
     DOCKER_FILE_URL: xueyi-modules/xueyi-gen
   script:
-    - export IMAGE_NAME="${IMAGE_URL}/${IMAGE_NAME}:${IMAGE_TAG}"
     - echo "$CI_DOCKER_PASSWORD" | docker login -u "$CI_DOCKER_USERNAME" --password-stdin "$CI_IMAGE_REGISTRY"
     - docker build
       -t $IMAGE_NAME
@@ -280,7 +266,6 @@ push-modules-job:
     IMAGE_NAME: xueyi-modules-job
     DOCKER_FILE_URL: xueyi-modules/xueyi-job
   script:
-    - export IMAGE_NAME="${IMAGE_URL}/${IMAGE_NAME}:${IMAGE_TAG}"
     - echo "$CI_DOCKER_PASSWORD" | docker login -u "$CI_DOCKER_USERNAME" --password-stdin "$CI_IMAGE_REGISTRY"
     - docker build
       -t $IMAGE_NAME
@@ -308,7 +293,6 @@ push-modules-system:
     IMAGE_NAME: xueyi-modules-system
     DOCKER_FILE_URL: xueyi-modules/xueyi-system
   script:
-    - export IMAGE_NAME="${IMAGE_URL}/${IMAGE_NAME}:${IMAGE_TAG}"
     - echo "$CI_DOCKER_PASSWORD" | docker login -u "$CI_DOCKER_USERNAME" --password-stdin "$CI_IMAGE_REGISTRY"
     - docker build
       -t $IMAGE_NAME
@@ -336,7 +320,6 @@ push-modules-tenant:
     IMAGE_NAME: xueyi-modules-tenant
     DOCKER_FILE_URL: xueyi-modules/xueyi-tenant
   script:
-    - export IMAGE_NAME="${IMAGE_URL}/${IMAGE_NAME}:${IMAGE_TAG}"
     - echo "$CI_DOCKER_PASSWORD" | docker login -u "$CI_DOCKER_USERNAME" --password-stdin "$CI_IMAGE_REGISTRY"
     - docker build
       -t $IMAGE_NAME
@@ -364,7 +347,6 @@ push-visual-monitor:
     IMAGE_NAME: xueyi-visual-monitor
     DOCKER_FILE_URL: xueyi-visual/xueyi-monitor
   script:
-    - export IMAGE_NAME="${IMAGE_URL}/${IMAGE_NAME}:${IMAGE_TAG}"
     - echo "$CI_DOCKER_PASSWORD" | docker login -u "$CI_DOCKER_USERNAME" --password-stdin "$CI_IMAGE_REGISTRY"
     - docker build
       -t $IMAGE_NAME
