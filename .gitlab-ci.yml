@@ -74,7 +74,7 @@ build-ui:
       # 规则2：# 仅允许指定分支触发
     - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME
   script:
-    - cd ./DOCKER_FILE_URL
+    - cd ./$DOCKER_FILE_URL
     - pnpm -v || npm install -g pnpm@latest  # 确保 pnpm 存在
     - pnpm config set store-dir ${PNPM_STORE_DIR}
     - pnpm fetch --store ${SHARED_STORE}/.pnpm-store  # 指定存储路径
