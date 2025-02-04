@@ -65,6 +65,7 @@ build-ui:
   variables:
     # 临时设置为开发环境
     NODE_ENV: "development"
+    DOCKER_FILE_URL: multi-ui
   rules:
     # 规则1：# 仅允许指定分支触发 && 使用自定义 Node.js 镜像
     - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME && $CI_NODE_IMAGE != null
@@ -72,7 +73,8 @@ build-ui:
         NODE_IMAGE: ${CI_NODE_IMAGE}
       # 规则2：# 仅允许指定分支触发
     - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME
-  script:
+  script:    
+    - cd ./$DOCKER_FILE_URL
     - pnpm -v || npm install -g pnpm@latest  # 确保 pnpm 存在
     - pnpm config set store-dir ${PNPM_STORE_DIR}
     - pnpm fetch --store ${SHARED_STORE}/.pnpm-store  # 指定存储路径
