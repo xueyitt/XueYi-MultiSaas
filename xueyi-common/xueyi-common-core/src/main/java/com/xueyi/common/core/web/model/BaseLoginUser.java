@@ -123,4 +123,9 @@ public class BaseLoginUser<User> implements UserDetails, OAuth2AuthenticatedPrin
         setStrategyId(source.getStrategyId());
         setSourceName(source.getMaster());
     }
+
+    /** 初始化用户信息 */
+    public void initUser(User user) {
+        setUser(user);
+    }
 }

@@ -64,7 +64,7 @@ public class SecurityConstants {
     public static final String PROJECT_LICENSE = "https://xueyitt.com";
 
     /** 授权码模式confirm */
-    public static final String CUSTOM_CONSENT_PAGE_URI = "/token/confirm_access";
+    public static final String CUSTOM_CONSENT_PAGE_URI = "/oauth2/confirm_access";
 
     /** {bcrypt} 加密的特征码 */
     public static final String BCRYPT = "{bcrypt}";
@@ -270,6 +270,7 @@ public class SecurityConstants {
         TOKEN("token", "用户唯一标识"),
         ACCESS_TOKEN("access_token", "用户唯一标识 - 访问令牌"),
         REFRESH_TOKEN("refresh_token", "用户唯一标识 - 刷新令牌"),
+        EXPIRES_IN("expires_in", "有效期 - 令牌"),
         ENTERPRISE("enterprise", "企业信息"),
         ENTERPRISE_ID(SecurityConstants.ENTERPRISE_ID, "企业Id"),
         LAST_ENTERPRISE_ID("last_enterprise_id", "上一次企业Id"),
@@ -317,9 +318,23 @@ public class SecurityConstants {
     @AllArgsConstructor
     public enum MemberSecurity implements ISecurityInterface {
 
+        SESSION_KEY("session_key", "sessionKey"),
+        ENTERPRISE_ENCRYPT("enterprise_encrypt", "租户加密标识"),
         APPLICATION_ID("application_id", "应用Id"),
         APP_ID("app_id", "AppId"),
         OPEN_ID("open_id", "OpenId");
+
+        private final String code;
+        private final String info;
+
+    }
+
+    /** 外系统端安全常量 */
+    @Getter
+    @AllArgsConstructor
+    public enum ExternalSecurity implements ISecurityInterface {
+
+        SIGNATURE("signature", "签名");
 
         private final String code;
         private final String info;

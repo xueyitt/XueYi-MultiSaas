@@ -1,5 +1,6 @@
 package com.xueyi.common.security.handler;
 
+import com.xueyi.common.core.constant.basic.HttpConstants;
 import com.xueyi.common.core.constant.basic.SecurityConstants;
 import com.xueyi.common.core.constant.basic.TokenConstants;
 import com.xueyi.common.core.utils.core.ArrayUtil;
@@ -96,14 +97,14 @@ public class BearerTokenHandler implements BearerTokenResolver {
     }
 
     private boolean isParameterTokenSupportedForRequest(final HttpServletRequest request) {
-        return (("POST".equals(request.getMethod())
+        return ((StrUtil.equals(HttpConstants.HttpType.POST.getCode(), request.getMethod())
                 && MediaType.APPLICATION_FORM_URLENCODED_VALUE.equals(request.getContentType()))
-                || "GET".equals(request.getMethod()));
+                || StrUtil.equals(HttpConstants.HttpType.GET.getCode(), request.getMethod()));
     }
 
     private boolean isParameterTokenEnabledForRequest(final HttpServletRequest request) {
-        return ((this.allowFormEncodedBodyParameter && "POST".equals(request.getMethod())
+        return ((this.allowFormEncodedBodyParameter && StrUtil.equals(HttpConstants.HttpType.POST.getCode(), request.getMethod())
                 && MediaType.APPLICATION_FORM_URLENCODED_VALUE.equals(request.getContentType()))
-                || (this.allowUriQueryParameter && "GET".equals(request.getMethod())));
+                || (this.allowUriQueryParameter && StrUtil.equals(HttpConstants.HttpType.GET.getCode(), request.getMethod())));
     }
 }

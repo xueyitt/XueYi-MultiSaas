@@ -15,6 +15,7 @@ import com.xueyi.system.api.log.domain.dto.SysLoginLogDto;
 import com.xueyi.system.api.log.feign.RemoteLogService;
 import com.xueyi.system.api.model.LoginUser;
 import io.jsonwebtoken.Claims;
+import jakarta.annotation.Resource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -26,7 +27,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class SysLogServiceImpl implements ISysLogService {
 
-    @Autowired
+    @Resource
     private RemoteLogService remoteLogService;
 
     /**

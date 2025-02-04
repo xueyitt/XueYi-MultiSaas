@@ -2,6 +2,7 @@ package com.xueyi.common.security.handler;
 
 import com.xueyi.common.core.utils.core.NumberUtil;
 import com.xueyi.common.redis.service.RedisService;
+import jakarta.annotation.Resource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.oauth2.server.authorization.OAuth2AuthorizationConsent;
 import org.springframework.security.oauth2.server.authorization.OAuth2AuthorizationConsentService;
@@ -18,7 +19,7 @@ import java.util.concurrent.TimeUnit;
 @Component
 public class RedisOAuth2AuthorizationConsentHandler implements OAuth2AuthorizationConsentService {
 
-    @Autowired
+    @Resource
     private RedisService redisService;
 
     @Override

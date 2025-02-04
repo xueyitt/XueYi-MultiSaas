@@ -1,5 +1,6 @@
 package com.xueyi.common.core.web.entity.constant;
 
+import com.xueyi.common.core.utils.core.NumberUtil;
 import com.xueyi.common.core.utils.core.StrUtil;
 
 import java.util.concurrent.TimeUnit;
@@ -23,14 +24,18 @@ public interface ICacheService {
      *
      * @return 缓存过期时间
      */
-    Long getExpire();
+    default Long getExpire() {
+        return (long) NumberUtil.One;
+    }
 
     /**
      * 获取缓存过期时间单位
      *
      * @return 缓存过期时间单位
      */
-    TimeUnit getTimeUnit();
+    default TimeUnit getTimeUnit() {
+        return TimeUnit.DAYS;
+    }
 
     /**
      * 获取缓存名称

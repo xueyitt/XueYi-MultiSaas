@@ -5,7 +5,7 @@ import com.xueyi.auth.service.ISysLoginService;
 import com.xueyi.common.core.web.result.AjaxResult;
 import com.xueyi.common.core.web.result.R;
 import com.xueyi.tenant.api.tenant.feign.RemoteTenantService;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Component;
 
 /**
@@ -16,7 +16,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class SysLoginServiceImpl implements ISysLoginService {
 
-    @Autowired
+    @Resource
     private RemoteTenantService remoteTenantService;
 
     /**

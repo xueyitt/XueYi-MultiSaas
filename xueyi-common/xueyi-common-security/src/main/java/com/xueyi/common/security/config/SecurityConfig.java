@@ -7,8 +7,6 @@ import com.xueyi.common.security.handler.ResourceAuthenticationHandler;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;
-import org.springframework.core.Ordered;
-import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -39,9 +37,15 @@ public class SecurityConfig {
 
     private final OpaqueTokenIntrospector opaqueTokenIntrospector;
 
+    /**
+     * 资源服务器安全配置
+     *
+     * @param http http
+     * @return {@link SecurityFilterChain }
+     * @throws Exception 异常
+     */
     @Bean
-    @Order(Ordered.HIGHEST_PRECEDENCE)
-    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    SecurityFilterChain resourceServer(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(authorizeRequests -> {
                     permitAllUrl.getCustom().keySet().forEach(item -> {
                         HttpMethod httpMethod = HttpMethod.valueOf(item.name());
