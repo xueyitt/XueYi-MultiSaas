@@ -17,19 +17,7 @@ import java.util.Map;
 @Data
 @Configuration
 @ConfigurationProperties(prefix = "xueyi.mq.rabbit")
-public class RabbitProperties {
-
-    /** 地址（默认） */
-    private String host;
-
-    /** 端口（默认） */
-    private Integer port;
-
-    /** 账号（默认） */
-    private String username;
-
-    /** 密码（默认） */
-    private String password;
+public class RabbitExchangeProperties {
 
     /** 前缀标识 */
     private String prefix = StrUtil.EMPTY;

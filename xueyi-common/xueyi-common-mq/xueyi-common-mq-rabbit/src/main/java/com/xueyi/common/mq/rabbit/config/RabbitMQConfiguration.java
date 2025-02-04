@@ -8,12 +8,13 @@ import com.xueyi.common.core.utils.core.CollUtil;
 import com.xueyi.common.core.utils.core.MapUtil;
 import com.xueyi.common.core.utils.core.ObjectUtil;
 import com.xueyi.common.core.utils.core.StrUtil;
-import com.xueyi.common.mq.rabbit.config.properties.RabbitProperties;
+import com.xueyi.common.mq.rabbit.config.properties.RabbitExchangeProperties;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.support.converter.Jackson2JsonMessageConverter;
 import org.springframework.amqp.support.converter.MessageConverter;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.amqp.RabbitProperties;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.context.annotation.Bean;
 
@@ -31,10 +32,13 @@ import java.util.Optional;
 public class RabbitMQConfiguration {
 
     @Resource
-    private RabbitProperties rabbitProperties;
+    private RabbitExchangeProperties rabbitExchangeProperties;
 
     /** MQ初始化bean名 */
     public static final String MQ_RABBIT_INIT_METHOD = "rabbitMQConnectionFactory";
+
+    @Resource
+    private RabbitProperties rabbitBaseProperties;
 
     /**
      * RabbitMQ连接初始化
@@ -42,15 +46,15 @@ public class RabbitMQConfiguration {
      */
     @Bean
     public void rabbitMQConnectionFactory() {
-        Optional.ofNullable(rabbitProperties).map(RabbitProperties::getExchangeInfos).filter(CollUtil::isNotEmpty).ifPresent(list -> {
+        Optional.ofNullable(rabbitExchangeProperties).map(RabbitExchangeProperties::getExchangeInfos).filter(CollUtil::isNotEmpty).ifPresent(list -> {
             // 创建连接工厂
             ConnectionFactory factory = new ConnectionFactory();
             list.forEach(item -> {
                 try {
-                    String host = StrUtil.isNotBlank(item.getHost()) ? item.getHost() : rabbitProperties.getHost();
-                    Integer port = ObjectUtil.isNotNull(item.getPort()) ? item.getPort() : rabbitProperties.getPort();
-                    String username = StrUtil.isNotBlank(item.getUsername()) ? item.getUsername() : rabbitProperties.getUsername();
-                    String password = StrUtil.isNotBlank(item.getPassword()) ? item.getPassword() : rabbitProperties.getPassword();
+                    String host = StrUtil.isNotBlank(item.getHost()) ? item.getHost() : rabbitBaseProperties.getHost();
+                    Integer port = ObjectUtil.isNotNull(item.getPort()) ? item.getPort() : rabbitBaseProperties.getPort();
+                    String username = StrUtil.isNotBlank(item.getUsername()) ? item.getUsername() : rabbitBaseProperties.getUsername();
+                    String password = StrUtil.isNotBlank(item.getPassword()) ? item.getPassword() : rabbitBaseProperties.getPassword();
                     if (StrUtil.isBlank(host)) {
                         throw new UtilException("地址（host）为空");
                     } else if (StrUtil.isBlank(item.getType())) {
@@ -58,7 +62,7 @@ public class RabbitMQConfiguration {
                     } else if (StrUtil.isBlank(item.getName())) {
                         throw new UtilException("交换机名称（name）为空");
                     }
-                    String evnName = rabbitProperties.getEvnPrefix();
+                    String evnName = rabbitExchangeProperties.getEvnPrefix();
                     // 设置RabbitMQ服务器信息
                     factory.setHost(host);
                     factory.setPort(port);

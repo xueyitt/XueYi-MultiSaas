@@ -2,7 +2,7 @@ package com.xueyi.common.mq.rabbit.service.impl;
 
 import com.xueyi.common.core.constant.basic.EvnConstants;
 import com.xueyi.common.core.utils.core.StrUtil;
-import com.xueyi.common.mq.rabbit.config.properties.RabbitProperties;
+import com.xueyi.common.mq.rabbit.config.properties.RabbitExchangeProperties;
 import com.xueyi.common.mq.rabbit.service.RabbitService;
 import jakarta.annotation.Resource;
 import lombok.Getter;
@@ -26,7 +26,7 @@ public class RabbitServiceImpl implements RabbitService {
     private RabbitTemplate rabbitTemplate;
 
     @Resource
-    private RabbitProperties rabbitProperties;
+    private RabbitExchangeProperties rabbitExchangeProperties;
 
     @Bean("rabbitMQEvn")
     public String rabbitMQEvn() {
@@ -34,7 +34,7 @@ public class RabbitServiceImpl implements RabbitService {
     }
 
     private String getEvnPrefix() {
-        return rabbitProperties.getEvnPrefix();
+        return rabbitExchangeProperties.getEvnPrefix();
     }
 
     public String getEvnPrefix(String key) {
@@ -50,7 +50,7 @@ public class RabbitServiceImpl implements RabbitService {
     @Override
     @SneakyThrows
     public void convertAndSendWithEvn(EvnConstants.EvnType evn, String exchangeName, String routingKey, Object object) {
-        String prefix = StrUtil.isNotBlank(rabbitProperties.getPrefix()) ? StrUtil.format("{}.", rabbitProperties.getPrefix()) : StrUtil.EMPTY;
+        String prefix = StrUtil.isNotBlank(rabbitExchangeProperties.getPrefix()) ? StrUtil.format("{}.", rabbitExchangeProperties.getPrefix()) : StrUtil.EMPTY;
         rabbitTemplate.convertAndSend(StrUtil.format("{}{}.{}", prefix, evn.getCode(), exchangeName), StrUtil.format("{}{}.{}", prefix, evn.getCode(), routingKey), object);
     }
 
