@@ -23,6 +23,13 @@ public class SecurityContextHolder {
     private static final TransmittableThreadLocal<Map<String, Object>> THREAD_LOCAL = new TransmittableThreadLocal<>();
 
     /**
+     * 内部请求
+     */
+    public static Boolean isInner() {
+        return StrUtil.equals(getInfoBySecurity(SecurityConstants.BaseSecurity.FROM_SOURCE), SecurityConstants.INNER);
+    }
+
+    /**
      * 获取企业Id
      */
     public static Long getEnterpriseId() {
@@ -618,7 +625,7 @@ public class SecurityContextHolder {
      * @param security 安全常量值
      * @return 结果值
      */
-    protected static <T extends SecurityConstants.ISecurityInterface> String getInfoBySecurity(T security) {
+    public static <T extends SecurityConstants.ISecurityInterface> String getInfoBySecurity(T security) {
         Map<String, Object> map = getLocalMap();
         return Optional.ofNullable(ConvertUtil.toStr(map.getOrDefault(security.getCode(), StrUtil.EMPTY))).filter(StrUtil::isNotBlank)
                 .orElseGet(() -> ConvertUtil.toStr(map.getOrDefault(security.getBaseCode(), StrUtil.EMPTY)));

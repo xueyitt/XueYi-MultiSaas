@@ -35,6 +35,7 @@ public class HeaderInterceptor implements AsyncHandlerInterceptor {
             setSecurityContext(request, SecurityConstants.BaseSecurity.STRATEGY_ID);
             setSecurityContext(request, SecurityConstants.BaseSecurity.SOURCE_NAME);
             setSecurityContext(request, SecurityConstants.BaseSecurity.ACCOUNT_TYPE);
+            setSecurityContext(request, SecurityConstants.BaseSecurity.FROM_SOURCE);
 
             SecurityContextHolder.setAccessToken(ServletUtil.getHeader(request, SecurityConstants.BaseSecurity.ACCESS_TOKEN.getCode()));
             SecurityContextHolder.setUserKey(ServletUtil.getHeader(request, SecurityConstants.BaseSecurity.USER_KEY.getCode()));
