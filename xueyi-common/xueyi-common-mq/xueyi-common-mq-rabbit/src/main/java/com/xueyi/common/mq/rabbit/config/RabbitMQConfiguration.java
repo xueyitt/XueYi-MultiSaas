@@ -45,7 +45,7 @@ public class RabbitMQConfiguration {
      * 注：修改rabbitMQConnectionFactory需要同步修改MQ_RABBIT_INIT_METHOD的方法名
      */
     @Bean
-    public void rabbitMQConnectionFactory() {
+    public String rabbitMQConnectionFactory() {
         Optional.ofNullable(rabbitExchangeProperties).map(RabbitExchangeProperties::getExchangeInfos).filter(CollUtil::isNotEmpty).ifPresent(list -> {
             // 创建连接工厂
             ConnectionFactory factory = new ConnectionFactory();
@@ -97,6 +97,7 @@ public class RabbitMQConfiguration {
                 }
             });
         });
+        return StrUtil.EMPTY;
     }
 
     /**

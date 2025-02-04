@@ -224,20 +224,10 @@ public class SecurityConstants {
     @AllArgsConstructor
     public enum LoginMemberParam {
 
-        ;
-
-        private final String code;
-        private final String info;
-
-    }
-
-    /** 平台账户 - 登陆参数 */
-    @Getter
-    @AllArgsConstructor
-    public enum LoginPlatformParam {
-
         ENTERPRISE_ID("enterpriseId", "企业Id"),
-        APP_ID("appId", "应用Id");
+        APP_ID("appId", "应用Id"),
+        USER_CODE("userCode", "平台用户登录Code"),
+        OPEN_ID("openId", "平台OpenId");
 
         private final String code;
         private final String info;

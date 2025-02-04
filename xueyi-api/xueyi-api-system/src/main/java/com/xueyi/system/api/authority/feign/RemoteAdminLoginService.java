@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 public interface RemoteAdminLoginService {
 
     /**
-     * 查询登录登录信息
+     * 查询登录信息
      *
      * @param enterpriseName 企业账号
      * @param userName       员工账号
