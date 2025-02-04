@@ -30,10 +30,10 @@ variables:
   PNPM_STORE_DIR: "${CI_PROJECT_DIR}/.pnpm-store"
   # 重定向本地仓库路径
   MAVEN_OPTS: "-Dmaven.repo.local=${MAVEN_REPO_DIR}/.m2/repository"
-  # 触发分支
-  TRIGGER_BRANCH: "master"
   # 仓库地址
   IMAGE_URL: "${CI_IMAGE_REGISTRY}/${CI_IMAGE_NAMESPACE}"
+  # 触发分支
+  TRIGGER_BRANCH: "master"
 
 # 统一缓存策略
 cache:
@@ -41,7 +41,6 @@ cache:
   paths:
     - ${MAVEN_REPO_DIR}  # Maven本地仓库
     - ${PNPM_STORE_DIR}  # pnpm缓存
-    - node_modules/      # node_module
   policy: pull-push      # 缓存双向同步
 
 before_script:
@@ -65,6 +64,7 @@ build-ui:
   variables:
     # 临时设置为开发环境
     NODE_ENV: "development"
+    DOCKER_FILE_URL: "multi-ui"
   rules:
     # 规则1：# 仅允许指定分支触发 && 使用自定义 Node.js 镜像
     - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME && $CI_NODE_IMAGE != null
@@ -73,6 +73,7 @@ build-ui:
       # 规则2：# 仅允许指定分支触发
     - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME
   script:
+    - cd ./$DOCKER_FILE_URL
     - pnpm -v || npm install -g pnpm@latest  # 确保 pnpm 存在
     - pnpm config set store-dir ${PNPM_STORE_DIR}
     - pnpm fetch --store ${SHARED_STORE}/.pnpm-store  # 指定存储路径
@@ -80,8 +81,8 @@ build-ui:
     - pnpm run build  # 执行 package.json 中的 build 脚本
   artifacts:
     paths:
-      - dist/  # 打包后的文件在 dist 目录
-      - nginx/conf/nginx.conf  # nginx文件
+      - multi-ui/dist/  # 打包后的文件在 dist 目录
+      - multi-ui/nginx/conf/nginx.conf  # nginx文件
 
 # 前端镜像推送
 push-ui:
@@ -89,6 +90,10 @@ push-ui:
   services:
     - name: docker:dind
       alias: docker
+  variables:
+    DOCKER_TLS_CERTDIR: ""
+    IMAGE_NAME: "multi-ui"
+    DOCKER_FILE_URL: "multi-ui"
   rules:
     # 规则1：# 仅允许指定分支触发 && 使用自定义 dockerHost地址
     - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME && $CI_DOCKER_HOST != null
@@ -96,10 +101,6 @@ push-ui:
         DOCKER_HOST: ${CI_DOCKER_HOST}
       # 规则2：# 仅允许指定分支触发
     - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME
-  variables:
-    DOCKER_TLS_CERTDIR: ""
-    IMAGE_NAME: multi-ui
-    DOCKER_FILE_URL: multi-ui
   before_script:
     # 初始化自定义变量
     - if [ -n "$CI_NGINX_IMAGE" ]; then
@@ -109,17 +110,10 @@ push-ui:
   script:
     - echo "$CI_DOCKER_PASSWORD" | docker login -u "$CI_DOCKER_USERNAME" --password-stdin "$CI_IMAGE_REGISTRY"
     # BASE_IMAGE是替换项目中DockerFile默认的nginx镜像
-    - if [ -z "$NGINX_IMAGE" ]; then
-      docker build
-      -t $IMAGE_NAME
-      -f $DOCKER_FILE_URL/Dockerfile $DOCKER_FILE_URL;
-      fi
-    - if [ -n "$NGINX_IMAGE" ]; then
-      docker build
+    - docker build
       -t $IMAGE_NAME
       --build-arg BASE_IMAGE=${NGINX_IMAGE}
-      -f $DOCKER_FILE_URL/Dockerfile $DOCKER_FILE_URL;
-      fi
+      -f $DOCKER_FILE_URL/Dockerfile $DOCKER_FILE_URL
     - docker push $IMAGE_NAME
   dependencies:
     - build-ui
@@ -127,9 +121,9 @@ push-ui:
 # 后台打包
 build-java:
   stage: build-java
-  image: $MAVEN_IMAGE  # Node.js 镜像
+  image: $MAVEN_IMAGE  # maven 镜像
   rules:
-    # 规则1：# 仅允许指定分支触发 && 使用自定义 Node.js 镜像
+    # 规则1：# 仅允许指定分支触发 && 使用自定义 maven 镜像
     - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME && $CI_MAVEN_IMAGE != null
       variables:
         MAVEN_IMAGE: ${CI_MAVEN_IMAGE}
@@ -154,6 +148,10 @@ push-auth:
   services:
     - name: docker:dind
       alias: docker
+  variables:
+    DOCKER_TLS_CERTDIR: ""
+    IMAGE_NAME: "xueyi-auth"
+    DOCKER_FILE_URL: "xueyi-auth"
   rules:
     # 规则1：# 仅允许指定分支触发 && 使用自定义 dockerHost地址
     - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME && $CI_DOCKER_HOST != null
@@ -161,10 +159,6 @@ push-auth:
         DOCKER_HOST: ${CI_DOCKER_HOST}
       # 规则2：# 仅允许指定分支触发
     - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME
-  variables:
-    DOCKER_TLS_CERTDIR: ""
-    IMAGE_NAME: xueyi-auth
-    DOCKER_FILE_URL: xueyi-auth
   script:
     - export IMAGE_NAME="${IMAGE_URL}/${IMAGE_NAME}:${IMAGE_TAG}"
     - echo "$CI_DOCKER_PASSWORD" | docker login -u "$CI_DOCKER_USERNAME" --password-stdin "$CI_IMAGE_REGISTRY"
@@ -182,6 +176,10 @@ push-gateway:
   services:
     - name: docker:dind
       alias: docker
+  variables:
+    DOCKER_TLS_CERTDIR: ""
+    IMAGE_NAME: "xueyi-gateway"
+    DOCKER_FILE_URL: "xueyi-gateway"
   rules:
     # 规则1：# 仅允许指定分支触发 && 使用自定义 dockerHost地址
     - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME && $CI_DOCKER_HOST != null
@@ -189,10 +187,6 @@ push-gateway:
         DOCKER_HOST: ${CI_DOCKER_HOST}
       # 规则2：# 仅允许指定分支触发
     - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME
-  variables:
-    DOCKER_TLS_CERTDIR: ""
-    IMAGE_NAME: xueyi-gateway
-    DOCKER_FILE_URL: xueyi-gateway
   script:
     - export IMAGE_NAME="${IMAGE_URL}/${IMAGE_NAME}:${IMAGE_TAG}"
     - echo "$CI_DOCKER_PASSWORD" | docker login -u "$CI_DOCKER_USERNAME" --password-stdin "$CI_IMAGE_REGISTRY"
@@ -210,6 +204,10 @@ push-modules-file:
   services:
     - name: docker:dind
       alias: docker
+  variables:
+    DOCKER_TLS_CERTDIR: ""
+    IMAGE_NAME: "xueyi-modules-file"
+    DOCKER_FILE_URL: "xueyi-modules/xueyi-file"
   rules:
     # 规则1：# 仅允许指定分支触发 && 使用自定义 dockerHost地址
     - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME && $CI_DOCKER_HOST != null
@@ -217,10 +215,6 @@ push-modules-file:
         DOCKER_HOST: ${CI_DOCKER_HOST}
       # 规则2：# 仅允许指定分支触发
     - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME
-  variables:
-    DOCKER_TLS_CERTDIR: ""
-    IMAGE_NAME: xueyi-modules-file
-    DOCKER_FILE_URL: xueyi-modules/xueyi-file
   script:
     - export IMAGE_NAME="${IMAGE_URL}/${IMAGE_NAME}:${IMAGE_TAG}"
     - echo "$CI_DOCKER_PASSWORD" | docker login -u "$CI_DOCKER_USERNAME" --password-stdin "$CI_IMAGE_REGISTRY"
@@ -238,6 +232,10 @@ push-modules-gen:
   services:
     - name: docker:dind
       alias: docker
+  variables:
+    DOCKER_TLS_CERTDIR: ""
+    IMAGE_NAME: "xueyi-modules-gen"
+    DOCKER_FILE_URL: "xueyi-modules/xueyi-gen"
   rules:
     # 规则1：# 仅允许指定分支触发 && 使用自定义 dockerHost地址
     - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME && $CI_DOCKER_HOST != null
@@ -245,10 +243,6 @@ push-modules-gen:
         DOCKER_HOST: ${CI_DOCKER_HOST}
       # 规则2：# 仅允许指定分支触发
     - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME
-  variables:
-    DOCKER_TLS_CERTDIR: ""
-    IMAGE_NAME: xueyi-modules-gen
-    DOCKER_FILE_URL: xueyi-modules/xueyi-gen
   script:
     - export IMAGE_NAME="${IMAGE_URL}/${IMAGE_NAME}:${IMAGE_TAG}"
     - echo "$CI_DOCKER_PASSWORD" | docker login -u "$CI_DOCKER_USERNAME" --password-stdin "$CI_IMAGE_REGISTRY"
@@ -266,6 +260,10 @@ push-modules-job:
   services:
     - name: docker:dind
       alias: docker
+  variables:
+    DOCKER_TLS_CERTDIR: ""
+    IMAGE_NAME: "xueyi-modules-job"
+    DOCKER_FILE_URL: "xueyi-modules/xueyi-job"
   rules:
     # 规则1：# 仅允许指定分支触发 && 使用自定义 dockerHost地址
     - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME && $CI_DOCKER_HOST != null
@@ -273,10 +271,6 @@ push-modules-job:
         DOCKER_HOST: ${CI_DOCKER_HOST}
       # 规则2：# 仅允许指定分支触发
     - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME
-  variables:
-    DOCKER_TLS_CERTDIR: ""
-    IMAGE_NAME: xueyi-modules-job
-    DOCKER_FILE_URL: xueyi-modules/xueyi-job
   script:
     - export IMAGE_NAME="${IMAGE_URL}/${IMAGE_NAME}:${IMAGE_TAG}"
     - echo "$CI_DOCKER_PASSWORD" | docker login -u "$CI_DOCKER_USERNAME" --password-stdin "$CI_IMAGE_REGISTRY"
@@ -294,6 +288,10 @@ push-modules-system:
   services:
     - name: docker:dind
       alias: docker
+  variables:
+    DOCKER_TLS_CERTDIR: ""
+    IMAGE_NAME: "xueyi-modules-system"
+    DOCKER_FILE_URL: "xueyi-modules/xueyi-system"
   rules:
     # 规则1：# 仅允许指定分支触发 && 使用自定义 dockerHost地址
     - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME && $CI_DOCKER_HOST != null
@@ -301,10 +299,6 @@ push-modules-system:
         DOCKER_HOST: ${CI_DOCKER_HOST}
       # 规则2：# 仅允许指定分支触发
     - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME
-  variables:
-    DOCKER_TLS_CERTDIR: ""
-    IMAGE_NAME: xueyi-modules-system
-    DOCKER_FILE_URL: xueyi-modules/xueyi-system
   script:
     - export IMAGE_NAME="${IMAGE_URL}/${IMAGE_NAME}:${IMAGE_TAG}"
     - echo "$CI_DOCKER_PASSWORD" | docker login -u "$CI_DOCKER_USERNAME" --password-stdin "$CI_IMAGE_REGISTRY"
@@ -322,6 +316,10 @@ push-modules-tenant:
   services:
     - name: docker:dind
       alias: docker
+  variables:
+    DOCKER_TLS_CERTDIR: ""
+    IMAGE_NAME: "xueyi-modules-tenant"
+    DOCKER_FILE_URL: "xueyi-modules/xueyi-tenant"
   rules:
     # 规则1：# 仅允许指定分支触发 && 使用自定义 dockerHost地址
     - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME && $CI_DOCKER_HOST != null
@@ -329,10 +327,6 @@ push-modules-tenant:
         DOCKER_HOST: ${CI_DOCKER_HOST}
       # 规则2：# 仅允许指定分支触发
     - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME
-  variables:
-    DOCKER_TLS_CERTDIR: ""
-    IMAGE_NAME: xueyi-modules-tenant
-    DOCKER_FILE_URL: xueyi-modules/xueyi-tenant
   script:
     - export IMAGE_NAME="${IMAGE_URL}/${IMAGE_NAME}:${IMAGE_TAG}"
     - echo "$CI_DOCKER_PASSWORD" | docker login -u "$CI_DOCKER_USERNAME" --password-stdin "$CI_IMAGE_REGISTRY"
@@ -350,6 +344,10 @@ push-visual-monitor:
   services:
     - name: docker:dind
       alias: docker
+  variables:
+    DOCKER_TLS_CERTDIR: ""
+    IMAGE_NAME: "xueyi-visual-monitor"
+    DOCKER_FILE_URL: "xueyi-visual/xueyi-monitor"
   rules:
     # 规则1：# 仅允许指定分支触发 && 使用自定义 dockerHost地址
     - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME && $CI_DOCKER_HOST != null
@@ -357,10 +355,6 @@ push-visual-monitor:
         DOCKER_HOST: ${CI_DOCKER_HOST}
       # 规则2：# 仅允许指定分支触发
     - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME
-  variables:
-    DOCKER_TLS_CERTDIR: ""
-    IMAGE_NAME: xueyi-visual-monitor
-    DOCKER_FILE_URL: xueyi-visual/xueyi-monitor
   script:
     - export IMAGE_NAME="${IMAGE_URL}/${IMAGE_NAME}:${IMAGE_TAG}"
     - echo "$CI_DOCKER_PASSWORD" | docker login -u "$CI_DOCKER_USERNAME" --password-stdin "$CI_IMAGE_REGISTRY"
