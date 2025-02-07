@@ -56,6 +56,10 @@ before_script:
   - if [ -n "$CI_JDK_17_IMAGE" ]; then
     export JDK_IMAGE="${CI_JDK_17_IMAGE}";
     fi
+  # 初始化自定义变量
+  - if [ -n "$CI_NGINX_IMAGE" ]; then
+    export NGINX_IMAGE="${CI_NGINX_IMAGE}";
+    fi
 
 # 前端打包
 build-ui:
@@ -101,11 +105,6 @@ push-ui:
         DOCKER_HOST: ${CI_DOCKER_HOST}
       # 规则2：# 仅允许指定分支触发
     - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME
-  before_script:
-    # 初始化自定义变量
-    - if [ -n "$CI_NGINX_IMAGE" ]; then
-      export NGINX_IMAGE="${CI_NGINX_IMAGE}";
-      fi
   script:
     - export IMAGE_NAME="${IMAGE_URL}/${IMAGE_NAME}:${IMAGE_TAG}"
     - echo "$CI_DOCKER_PASSWORD" | docker login -u "$CI_DOCKER_USERNAME" --password-stdin "$CI_IMAGE_REGISTRY"
