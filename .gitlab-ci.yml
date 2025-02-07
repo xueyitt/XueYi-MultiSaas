@@ -106,8 +106,8 @@ push-ui:
     - if [ -n "$CI_NGINX_IMAGE" ]; then
       export NGINX_IMAGE="${CI_NGINX_IMAGE}";
       fi
-    - export IMAGE_NAME="${IMAGE_URL}/${IMAGE_NAME}:${IMAGE_TAG}"
   script:
+    - export IMAGE_NAME="${IMAGE_URL}/${IMAGE_NAME}:${IMAGE_TAG}"
     - echo "$CI_DOCKER_PASSWORD" | docker login -u "$CI_DOCKER_USERNAME" --password-stdin "$CI_IMAGE_REGISTRY"
     # BASE_IMAGE是替换项目中DockerFile默认的nginx镜像
     - docker build
