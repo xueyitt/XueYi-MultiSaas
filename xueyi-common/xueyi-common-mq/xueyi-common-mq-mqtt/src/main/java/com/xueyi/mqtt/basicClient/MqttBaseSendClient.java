@@ -1,11 +1,14 @@
 package com.xueyi.mqtt.basicClient;
 
+import com.alibaba.fastjson2.JSON;
+import com.alibaba.fastjson2.JSONArray;
+import com.alibaba.fastjson2.JSONObject;
 import com.xueyi.mqtt.basicClient.callback.MqttBaseSendCallBack;
 import com.xueyi.mqtt.config.properties.MqttProperties;
+import com.xueyi.mqtt.service.MqttService;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.paho.client.mqttv3.MqttClient;
 import org.eclipse.paho.client.mqttv3.MqttConnectOptions;
-import org.eclipse.paho.client.mqttv3.MqttDeliveryToken;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
 import org.eclipse.paho.client.mqttv3.persist.MemoryPersistence;
@@ -20,18 +23,18 @@ import java.util.UUID;
  * @author xueyi
  */
 @Slf4j
-public abstract class MqttBaseSendClient<Callback extends MqttBaseSendCallBack, Properties extends MqttProperties> implements Ordered {
+public abstract class MqttBaseSendClient<Callback extends MqttBaseSendCallBack, Properties extends MqttProperties> implements Ordered, MqttService {
 
     protected Callback callback;
 
     protected Properties properties;
 
     protected Callback getCallback() {
-        return Optional.ofNullable(callback).orElse(setCallback());
+        return Optional.ofNullable(callback).orElseGet(this::setCallback);
     }
 
     protected Properties getProperties() {
-        return Optional.ofNullable(properties).orElse(setProperties());
+        return Optional.ofNullable(properties).orElseGet(this::setProperties);
     }
 
     protected abstract Callback setCallback();
@@ -58,8 +61,7 @@ public abstract class MqttBaseSendClient<Callback extends MqttBaseSendCallBack, 
             if (mqttClient != null)
                 mqttClient.disconnect();
         } catch (MqttException e) {
-            log.error("MqttSendClient disconnect error,message:{}", e.getMessage());
-            e.printStackTrace();
+            log.error("MqttSendClient disconnect error,message:", e);
         }
     }
 
@@ -73,8 +75,7 @@ public abstract class MqttBaseSendClient<Callback extends MqttBaseSendCallBack, 
             if (mqttClient != null)
                 mqttClient.close();
         } catch (MqttException e) {
-            log.error("MqttSendClient close error,message:{}", e.getMessage());
-            e.printStackTrace();
+            log.error("MqttSendClient close error,message:", e);
         }
     }
 
@@ -94,66 +95,81 @@ public abstract class MqttBaseSendClient<Callback extends MqttBaseSendCallBack, 
             client.setCallback(getCallback());
             client.connect(options);
         } catch (Exception e) {
-            log.error("MqttSendClient connect error,message:{}", e.getMessage());
-            e.printStackTrace();
+            log.error("MqttSendClient connect error,message:", e);
         }
         return client;
     }
 
-    /**
-     * 发布消息
-     *
-     * @param retained 是否保留
-     * @param content  消息内容
-     */
-    public void publish(boolean retained, String content) {
-        cusTopicPublish(retained, getProperties().getServerTopic(), content);
+    public void cusTopicPublish(String topic, Object content) {
+        // 将content转换为JSON对象
+        JSONObject jsonObject = convertToJSONObject(content);
+        // 将JSON对象中的Long类型字段转换为String
+        JSONObject processedJson = convertLongToString(jsonObject);
+        cusTopicPublish(Boolean.FALSE, topic, JSON.toJSONString(processedJson));
     }
 
-    /**
-     * 发布消息
-     *
-     * @param retained 是否保留
-     * @param topic    主题，格式： server:${env}:report:${topic}
-     * @param content  消息内容
-     */
-    public void publish(boolean retained, String topic, String content) {
-        cusTopicPublish(retained, getProperties().getServerTopic(topic), content);
-    }
-
-    /**
-     * 自定义主题发布消息
-     *
-     * @param topic   主题
-     * @param content 消息内容
-     */
     public void cusTopicPublish(String topic, String content) {
         cusTopicPublish(Boolean.FALSE, topic, content);
     }
 
-    /**
-     * 自定义主题发布消息
-     *
-     * @param retained 是否保留
-     * @param topic    主题
-     * @param content  消息内容
-     */
     public void cusTopicPublish(boolean retained, String topic, String content) {
         MqttMessage message = new MqttMessage();
         message.setQos(getProperties().getQos());
         message.setRetained(retained);
         message.setPayload(content.getBytes());
-        MqttDeliveryToken token;
         MqttClient mqttClient = connect();
         try {
-            mqttClient.publish(topic, message);
+            String actualTopic = getProperties().getServerTopic(topic);
+            mqttClient.publish(actualTopic, message);
         } catch (MqttException e) {
-            log.error("MqttSendClient publish error,message:{}", e.getMessage());
-            e.printStackTrace();
+            log.error("MqttSendClient publish error,message:", e);
         } finally {
             disconnect(mqttClient);
             close(mqttClient);
         }
+    }
+
+    protected JSONObject convertToJSONObject(Object obj) {
+        // 如果obj已经是JSONObject，直接返回
+        if (obj instanceof JSONObject) {
+            return (JSONObject) obj;
+        }
+        // 否则将普通对象转换为JSONObject
+        return JSON.parseObject(JSON.toJSONString(obj));
+    }
+
+    protected JSONObject convertLongToString(JSONObject jsonObject) {
+        for (String key : jsonObject.keySet()) {
+            Object value = jsonObject.get(key);
+            if (value instanceof JSONObject) {
+                // 递归处理嵌套的JSONObject
+                jsonObject.put(key, convertLongToString((JSONObject) value));
+            } else if (value instanceof JSONArray) {
+                // 递归处理JSONArray
+                jsonObject.put(key, convertLongToString((JSONArray) value));
+            } else if (value instanceof Long) {
+                // 将Long转换为String
+                jsonObject.put(key, value.toString());
+            }
+        }
+        return jsonObject;
+    }
+
+    protected JSONArray convertLongToString(JSONArray jsonArray) {
+        for (int i = 0; i < jsonArray.size(); i++) {
+            Object value = jsonArray.get(i);
+            if (value instanceof JSONObject) {
+                // 递归处理嵌套的JSONObject
+                jsonArray.set(i, convertLongToString((JSONObject) value));
+            } else if (value instanceof JSONArray) {
+                // 递归处理嵌套的JSONArray
+                jsonArray.set(i, convertLongToString((JSONArray) value));
+            } else if (value instanceof Long) {
+                // 将Long转换为String
+                jsonArray.set(i, value.toString());
+            }
+        }
+        return jsonArray;
     }
 
     /**

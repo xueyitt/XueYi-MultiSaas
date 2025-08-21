@@ -32,11 +32,11 @@ public abstract class MqttBaseAcceptCallback<Client extends MqttBaseAcceptClient
     protected Properties properties;
 
     protected Client getClient() {
-        return Optional.ofNullable(client).orElse(setClient());
+        return Optional.ofNullable(client).orElseGet(this::setClient);
     }
 
     protected Properties getProperties() {
-        return Optional.ofNullable(properties).orElse(setProperties());
+        return Optional.ofNullable(properties).orElseGet(this::setProperties);
     }
 
     protected abstract Client setClient();
@@ -105,8 +105,7 @@ public abstract class MqttBaseAcceptCallback<Client extends MqttBaseAcceptClient
             String s = new String(payload, StandardCharsets.UTF_8);
             log.info("【消息内容】:{}", s);
         } catch (Exception e) {
-            log.error("MqttAcceptCallback deliveryComplete error,message:{}", e.getMessage());
-            e.printStackTrace();
+            log.error("MqttAcceptCallback deliveryComplete error,message:", e);
         }
     }
 
@@ -117,10 +116,11 @@ public abstract class MqttBaseAcceptCallback<Client extends MqttBaseAcceptClient
     public void connectComplete(boolean b, String s) {
         log.info("============================= 客户端【{}】连接成功！=============================", getClient().getClient().getClientId());
         // 订阅所有接收主题
-        if (CollUtil.isNotEmpty(getProperties().getAcceptTopics())) {
-            String[] topics = getProperties().getAcceptTopics().stream().map(MqttProperties.TopicSocketInfo::getTopic).filter(StrUtil::isNotBlank).toArray(String[]::new);
-            int[] qos = getProperties().getAcceptTopics().stream().filter(item -> StrUtil.isNotBlank(item.getTopic())).map(item -> Optional.ofNullable(item.getQos()).orElse(0)).mapToInt(Integer::valueOf).toArray();
-            getClient().subscribe(topics, qos);
+        if (CollUtil.isEmpty(getProperties().getAcceptTopics())) {
+            return;
         }
+        String[] topics = getProperties().getAcceptTopics().stream().map(MqttProperties.TopicSocketInfo::getTopic).filter(StrUtil::isNotBlank).toArray(String[]::new);
+        int[] qos = getProperties().getAcceptTopics().stream().filter(item -> StrUtil.isNotBlank(item.getTopic())).map(item -> Optional.ofNullable(item.getQos()).orElse(0)).mapToInt(Integer::valueOf).toArray();
+        getClient().subscribe(topics, qos);
     }
 }

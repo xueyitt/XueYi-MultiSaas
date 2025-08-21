@@ -12,6 +12,7 @@ import org.springframework.core.Ordered;
 import java.nio.charset.StandardCharsets;
 import java.util.Comparator;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * MQTT发送客户端的回调 | 基类
@@ -57,13 +58,11 @@ public abstract class MqttBaseSendCallBack implements MqttCallbackExtended {
             log.info("向主题【{}】发送消息成功！", topic);
         }
         try {
-            MqttMessage message = token.getMessage();
-            byte[] payload = message.getPayload();
-            String s = new String(payload, StandardCharsets.UTF_8);
-            log.info("【消息内容】:" + s);
+            Optional.ofNullable(token.getMessage()).map(MqttMessage::getPayload)
+                    .map(payload -> new String(payload, StandardCharsets.UTF_8))
+                    .ifPresent(s -> log.info("【消息内容】: {}", s));
         } catch (Exception e) {
-            log.error("MqttSendCallBack deliveryComplete error,message:{}", e.getMessage());
-            e.printStackTrace();
+            log.error("MqttSendCallBack deliveryComplete error,message:", e);
         }
     }
 
@@ -75,6 +74,6 @@ public abstract class MqttBaseSendCallBack implements MqttCallbackExtended {
      */
     @Override
     public void connectComplete(boolean b, String s) {
-        log.info("============================= 客户端【】连接成功！=============================");
+        log.info("============================= 客户端【{}】连接成功！=============================", s);
     }
 }

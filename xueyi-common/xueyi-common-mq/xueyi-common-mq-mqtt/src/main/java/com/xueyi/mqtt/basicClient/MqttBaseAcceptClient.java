@@ -1,5 +1,6 @@
 package com.xueyi.mqtt.basicClient;
 
+import cn.hutool.core.util.StrUtil;
 import com.xueyi.mqtt.basicClient.callback.MqttBaseAcceptCallback;
 import com.xueyi.mqtt.config.properties.MqttProperties;
 import lombok.Getter;
@@ -38,11 +39,11 @@ public abstract class MqttBaseAcceptClient<Callback extends MqttBaseAcceptCallba
 //    protected abstract void setClient();
 
     protected Callback getCallback() {
-        return Optional.ofNullable(callback).orElse(setCallback());
+        return Optional.ofNullable(callback).orElseGet(this::setCallback);
     }
 
     protected Properties getProperties() {
-        return Optional.ofNullable(properties).orElse(setProperties());
+        return Optional.ofNullable(properties).orElseGet(this::setProperties);
     }
 
     protected abstract Callback setCallback();
@@ -79,8 +80,7 @@ public abstract class MqttBaseAcceptClient<Callback extends MqttBaseAcceptCallba
             client.setCallback(getCallback());
             client.connect(options);
         } catch (Exception e) {
-            log.error("MqttAcceptClient connect error,message:{}", e.getMessage());
-            e.printStackTrace();
+            log.error("MqttAcceptClient connect error,message:", e);
         }
     }
 
@@ -91,8 +91,7 @@ public abstract class MqttBaseAcceptClient<Callback extends MqttBaseAcceptCallba
         try {
             getClient().connect();
         } catch (MqttException e) {
-            log.error("MqttAcceptClient reconnection error,message:{}", e.getMessage());
-            e.printStackTrace();
+            log.error("MqttAcceptClient reconnection error,message:", e);
         }
     }
 
@@ -103,28 +102,28 @@ public abstract class MqttBaseAcceptClient<Callback extends MqttBaseAcceptCallba
      * @param qos   连接方式
      */
     public void subscribe(String topic, int qos) {
-        log.info("========================【开始订阅主题:{}】========================", topic);
         try {
-            getClient().subscribe(topic, qos);
+            String actualTopic = getProperties().getServerTopic(topic);
+            log.info("========================【开始订阅主题:{}】========================", actualTopic);
+            getClient().subscribe(actualTopic, qos);
         } catch (MqttException e) {
-            log.error("MqttAcceptClient subscribe error,message:{}", e.getMessage());
-            e.printStackTrace();
+            log.error("MqttAcceptClient subscribe error,message:", e);
         }
     }
 
     /**
-     * 订阅某个主题
+     * 批量订阅某个主题
      *
      * @param topics 主题集合
      * @param qos    连接方式
      */
     public void subscribe(String[] topics, int[] qos) {
-        log.info("========================【开始批量订阅主题:{}】========================", Arrays.toString(topics));
         try {
-            getClient().subscribe(topics, qos);
+            String[] actualTopics = Arrays.stream(topics).filter(StrUtil::isNotBlank).map(item -> getProperties().getServerTopic(item)).toArray(String[]::new);
+            log.info("========================【开始批量订阅主题:{}】========================", Arrays.toString(actualTopics));
+            getClient().subscribe(actualTopics, qos);
         } catch (Exception e) {
-            log.error("MqttAcceptClient subscribe error,message:{}", e.getMessage());
-            e.printStackTrace();
+            log.error("MqttAcceptClient batch subscribe error,message:", e);
         }
     }
 
@@ -134,12 +133,27 @@ public abstract class MqttBaseAcceptClient<Callback extends MqttBaseAcceptCallba
      * @param topic 主题
      */
     public void unsubscribe(String topic) {
-        log.info("========================【取消订阅主题:{}】========================", topic);
         try {
-            getClient().unsubscribe(topic);
+            String actualTopic = getProperties().getServerTopic(topic);
+            log.info("========================【取消订阅主题:{}】========================", actualTopic);
+            getClient().unsubscribe(actualTopic);
         } catch (MqttException e) {
-            log.error("MqttAcceptClient unsubscribe error,message:{}", e.getMessage());
-            e.printStackTrace();
+            log.error("MqttAcceptClient unsubscribe error,message:", e);
+        }
+    }
+
+    /**
+     * 批量取消订阅某个主题
+     *
+     * @param topics 主题集合
+     */
+    public void unsubscribe(String[] topics) {
+        try {
+            String[] actualTopics = Arrays.stream(topics).filter(StrUtil::isNotBlank).map(item -> getProperties().getServerTopic(item)).toArray(String[]::new);
+            log.info("========================【批量取消订阅主题:{}】========================", Arrays.toString(actualTopics));
+            getClient().unsubscribe(actualTopics);
+        } catch (Exception e) {
+            log.error("MqttAcceptClient batch unsubscribe error,message:", e);
         }
     }
 
