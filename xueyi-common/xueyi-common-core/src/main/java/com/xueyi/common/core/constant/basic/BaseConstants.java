@@ -105,7 +105,11 @@ public class BaseConstants {
         private final String info;
 
         public static boolean isNormal(String code) {
-            return StrUtil.equals(BaseConstants.Status.NORMAL.getCode(), code);
+            return StrUtil.equals(NORMAL.getCode(), code);
+        }
+
+        public static boolean isDisable(String code) {
+            return StrUtil.equals(DISABLE.getCode(), code);
         }
     }
 

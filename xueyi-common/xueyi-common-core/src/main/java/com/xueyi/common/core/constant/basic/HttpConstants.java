@@ -56,8 +56,10 @@ public class HttpConstants {
     @Getter
     @AllArgsConstructor
     public enum ResultType {
+        SUCCESS_BIG("SUCCESS", "操作成功"),
         SUCCESS("success", "操作成功"),
         ERROR("error", "操作失败"),
+        FAIL_BIG("FAIL", "操作失败"),
         WARNING("warning", "操作异常");
 
         private final String code;

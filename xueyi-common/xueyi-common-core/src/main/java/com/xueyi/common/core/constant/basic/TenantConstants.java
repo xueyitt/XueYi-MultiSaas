@@ -3,6 +3,9 @@ package com.xueyi.common.core.constant.basic;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * 租户通用常量
  *
@@ -58,5 +61,21 @@ public class TenantConstants {
         private final String code;
         private final String info;
 
+    }
+
+    /**
+     * 获取通用租户Id列表
+     * <p>
+     * 返回包含当前企业Id和公共租户Id的列表，用于查询数据时同时获取当前租户和公共数据
+     * </p>
+     *
+     * @param enterpriseId 企业IDD
+     * @return 包含当前企业Id和公共租户Id的列表，顺序为：当前企业Id、公共租户Id
+     */
+    public static List<Long> getCommonTenantIds(Long enterpriseId) {
+        return new ArrayList<>(){{
+            add(enterpriseId);
+            add(COMMON_TENANT_ID);
+        }};
     }
 }

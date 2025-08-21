@@ -3,7 +3,6 @@ package com.xueyi.common.core.web.entity.common;
 import com.baomidou.mybatisplus.annotation.FieldStrategy;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.xueyi.common.core.constant.basic.DictConstants;
-import com.xueyi.common.core.utils.core.StrUtil;
 import com.xueyi.common.core.web.entity.base.BasisEntity;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -22,13 +21,13 @@ public class CBasisEntity extends BasisEntity {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    /** 公共数据（0是 1否） */
+    /** 公共数据（0公共 1私有） */
     @TableField(updateStrategy = FieldStrategy.NEVER)
     protected String isCommon;
 
     /** 校验是否为公共数据 */
     public boolean isCommon() {
-        return StrUtil.equals(DictConstants.DicCommonPrivate.COMMON.getCode(), getIsCommon());
+        return DictConstants.DicCommonPrivate.isCommon(getIsCommon());
     }
 
     /** 校验是否非公共数据 */

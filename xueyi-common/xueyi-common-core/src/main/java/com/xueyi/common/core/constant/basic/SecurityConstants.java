@@ -45,6 +45,9 @@ public class SecurityConstants {
     /** 企业Id */
     public static final String ENTERPRISE_ID = "enterprise_id";
 
+    /** 企业账号 */
+    public static final String ENTERPRISE_NAME = "enterprise_name";
+
     /** 企业类型 */
     public static final String IS_LESSOR = "is_lessor";
 
@@ -99,6 +102,15 @@ public class SecurityConstants {
         private final String code;
         private final String info;
 
+        /** 是否为普通租户 */
+        public static boolean isNotLessor(String code) {
+            return !isLessor(code);
+        }
+
+        /** 是否为租管租户 */
+        public static boolean isLessor(String code) {
+            return ADMIN.getCode().equals(code);
+        }
     }
 
     /** 数据范围 */
@@ -142,6 +154,7 @@ public class SecurityConstants {
         AUTHORIZATION_CODE("authorization_code", "授权码模式"),
         CLIENT_CREDENTIALS("client_credentials", "客户端模式"),
         PASSWORD("password", "密码模式"),
+        H5_EMBED("H5_EMBED", "H5嵌入模式"),
         WECHAT_MP("wechat_mp", "微信公众号模式"),
         WECHAT_MA("MP-WEIXIN", "微信小程序模式"),
         TIKTOK_MA("MP-TOUTIAO", "抖音小程序模式"),
@@ -171,6 +184,7 @@ public class SecurityConstants {
         ADMIN("admin", "后台账户"),
         MEMBER("member", "会员账户"),
         PLATFORM("platform", "平台账户"),
+        MERCHANT("merchant", "商户账户"),
         EXTERNAL("external", "外系统账户");
 
         private final String code;
@@ -228,6 +242,34 @@ public class SecurityConstants {
         APP_ID("appId", "应用Id"),
         USER_CODE("userCode", "平台用户登录Code"),
         OPEN_ID("openId", "平台OpenId");
+
+        private final String code;
+        private final String info;
+
+    }
+
+    /** 商户账户 - 登陆参数 */
+    @Getter
+    @AllArgsConstructor
+    public enum LoginMerchantParam {
+
+        ENTERPRISE_ID("enterpriseId", "企业Id"),
+        ENTERPRISE_NAME("enterpriseName", "企业账号"),
+        MERCHANT_NAME("merchantName", "商户账号"),
+        USER_NAME("userName", "用户账号"),
+        PASSWORD("password", "用户密码");
+
+        private final String code;
+        private final String info;
+
+    }
+
+    /** 平台账户 - 登陆参数 */
+    @Getter
+    @AllArgsConstructor
+    public enum LoginPlatformParam {
+
+        ;
 
         private final String code;
         private final String info;
@@ -296,7 +338,8 @@ public class SecurityConstants {
         DATA_SCOPE("data_scope", "数据权限"),
         MODULE_ROUTE("module_route", "模块路由列表"),
         MENU_ROUTE("menu_route", "菜单路由列表"),
-        ROUTE_URL("route_url", "路由路径映射列表");
+        ROUTE_URL("route_url", "路由路径映射列表"),
+        MODULE_ROUTE_URL("module_route_url", "模块路由路径映射列表");
 
         private final String code;
         private final String info;
@@ -313,6 +356,18 @@ public class SecurityConstants {
         APPLICATION_ID("application_id", "应用Id"),
         APP_ID("app_id", "AppId"),
         OPEN_ID("open_id", "OpenId");
+
+        private final String code;
+        private final String info;
+
+    }
+
+    /** 商户端安全常量 */
+    @Getter
+    @AllArgsConstructor
+    public enum MerchantSecurity implements ISecurityInterface {
+
+        MERCHANT_NAME("merchant_name", "商户账号");
 
         private final String code;
         private final String info;
