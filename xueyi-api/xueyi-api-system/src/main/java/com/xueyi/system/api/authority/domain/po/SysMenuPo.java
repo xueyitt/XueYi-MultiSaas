@@ -3,9 +3,11 @@ package com.xueyi.system.api.authority.domain.po;
 import com.baomidou.mybatisplus.annotation.FieldStrategy;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.extension.handlers.FastjsonTypeHandler;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.xueyi.common.core.web.tenant.common.TCTreeEntity;
 import com.xueyi.system.api.authority.domain.dto.SysMenuDto;
+import com.xueyi.system.api.authority.domain.po.meta.SysMenuMetaPo;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -13,13 +15,13 @@ import lombok.EqualsAndHashCode;
 import java.io.Serial;
 
 /**
- * 系统服务 | 权限模块 | 菜单 持久化对象
+ * 系统服务|权限模块|菜单 持久化对象
  *
  * @author xueyi
  */
 @Data
-@TableName("sys_menu")
 @EqualsAndHashCode(callSuper = true)
+@TableName(value = "sys_menu", autoResultMap = true)
 public class SysMenuPo extends TCTreeEntity<SysMenuDto> {
 
     @Serial
@@ -33,25 +35,28 @@ public class SysMenuPo extends TCTreeEntity<SysMenuDto> {
     @NotNull(message = "模块Id不能为空")
     protected Long moduleId;
 
-    /** 菜单标题 | 多语言 */
+    /** 菜单标题|多语言 */
     protected String title;
 
     /** 路由地址 */
     protected String path;
 
-    /** 外链地址 | 仅页面类型为外链时生效 */
+    /** 外链地址|仅页面类型为外链时生效 */
     protected String frameSrc;
 
     /** 组件路径 */
     protected String component;
 
     /** 路由参数 */
+    @Deprecated(since = "V5")
     protected String paramPath;
 
     /** 路由切换动画 */
+    @Deprecated(since = "V5")
     protected String transitionName;
 
     /** 是否忽略路由（Y是 N否） */
+    @Deprecated(since = "V5")
     @TableField(updateStrategy = FieldStrategy.NOT_NULL)
     protected String ignoreRoute;
 
@@ -92,21 +97,23 @@ public class SysMenuPo extends TCTreeEntity<SysMenuDto> {
     protected String hideChildren;
 
     /** 是否在子级菜单的完整path中忽略本级path（Y隐藏 N显示） */
+    @Deprecated(since = "V5")
     @TableField(updateStrategy = FieldStrategy.NOT_NULL)
     protected String hidePathForChildren;
 
-    /** 详情页可打开Tab页数 */
-    @TableField(updateStrategy = FieldStrategy.NOT_NULL)
-    protected Integer dynamicLevel;
-
-    /** 详情页的实际Path */
-    protected String realPath;
+    /** 路由Meta配置 */
+    @TableField(typeHandler = FastjsonTypeHandler.class, updateStrategy = FieldStrategy.NOT_NULL)
+    protected SysMenuMetaPo metaInfo;
 
     /** 权限标识 */
     protected String perms;
 
     /** 菜单图标 */
     protected String icon;
+
+    /** 版本号 */
+    @TableField(updateStrategy = FieldStrategy.NEVER)
+    protected String version;
 
     /** 默认菜单（Y是 N否） */
     @TableField(updateStrategy = FieldStrategy.NOT_NULL)
