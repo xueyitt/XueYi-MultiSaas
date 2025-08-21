@@ -13,6 +13,7 @@ RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
 
 # 指定路径
 WORKDIR /home/xueyi
+
 # 复制jar文件到路径
 COPY ./target/xueyi-modules-file.jar /home/xueyi/xueyi-modules-file.jar
 
