@@ -4,6 +4,8 @@ import com.baomidou.dynamic.datasource.annotation.DSTransactional;
 import com.xueyi.common.core.constant.basic.BaseConstants;
 import com.xueyi.common.core.constant.basic.OperateConstants;
 import com.xueyi.common.core.exception.UtilException;
+import com.xueyi.common.core.utils.core.CollUtil;
+import com.xueyi.common.core.utils.core.NumberUtil;
 import com.xueyi.common.core.utils.core.ObjectUtil;
 import com.xueyi.common.core.utils.core.StrUtil;
 import com.xueyi.common.core.web.entity.base.BaseEntity;
@@ -74,7 +76,7 @@ public class BaseServiceImpl<Q extends BaseEntity, D extends BaseEntity, C exten
      */
     @Override
     public List<D> selectListByIds(Collection<? extends Serializable> idList) {
-        List<D> dtoList = baseManager.selectListByIds(idList);
+        List<D> dtoList = CollUtil.selectListToBatch(idList, baseManager::selectListByIds);
         return subCorrelates(dtoList, getBasicCorrelate(CorrelateConstants.ServiceType.SELECT_ID_LIST));
     }
 
@@ -109,6 +111,7 @@ public class BaseServiceImpl<Q extends BaseEntity, D extends BaseEntity, C exten
      * 新增数据对象（批量）
      *
      * @param dtoList 数据对象集合
+     * @return 结果
      */
     @Override
     @DSTransactional
@@ -117,6 +120,19 @@ public class BaseServiceImpl<Q extends BaseEntity, D extends BaseEntity, C exten
         int rows = baseManager.insertBatch(dtoList);
         endBatchHandle(OperateConstants.ServiceType.BATCH_ADD, rows, null, dtoList);
         return rows;
+    }
+
+    /**
+     * 导入数据对象（批量）
+     *
+     * @param dtoList 数据对象集合
+     * @param query   数据查询对象
+     * @return 结果
+     */
+    @Override
+    @DSTransactional
+    public int importBatch(List<D> dtoList, Q query) {
+        return NumberUtil.Zero;
     }
 
     /**
@@ -138,6 +154,7 @@ public class BaseServiceImpl<Q extends BaseEntity, D extends BaseEntity, C exten
      * 修改数据对象（批量）
      *
      * @param dtoList 数据对象集合
+     * @return 结果
      */
     @Override
     @DSTransactional

@@ -1,7 +1,9 @@
 package com.xueyi.common.web.entity.service.impl.handle;
 
+import com.xueyi.common.cache.service.CacheService;
 import com.xueyi.common.core.constant.basic.OperateConstants;
 import com.xueyi.common.core.utils.cache.CacheUtil;
+import com.xueyi.common.core.utils.core.CollUtil;
 import com.xueyi.common.core.utils.core.ObjectUtil;
 import com.xueyi.common.core.utils.core.StrUtil;
 import com.xueyi.common.core.web.entity.base.BaseEntity;
@@ -40,22 +42,25 @@ public class BaseServiceHandle<Q extends BaseEntity, D extends BaseEntity, C ext
     protected RedisService redisService;
 
     @Resource
+    protected CacheService cacheService;
+
+    @Resource
     private RedisJavaService redisJavaService;
 
     /**
      * 缓存更新
      *
-     * @param operate       服务层 - 操作类型
-     * @param operateCache  缓存操作类型
-     * @param dto           数据对象
-     * @param dtoList       数据对象集合
-     * @param cacheKey      缓存编码
-     * @param isTenant      租户级缓存
-     * @param cacheKeyFun   缓存键定义方法
-     * @param cacheValueFun 缓存值定义方法
+     * @param operate          服务层 - 操作类型
+     * @param cacheOperateType 缓存操作类型
+     * @param dto              数据对象
+     * @param dtoList          数据对象集合
+     * @param cacheKey         缓存编码
+     * @param isTenant         租户级缓存
+     * @param cacheKeyFun      缓存键定义方法
+     * @param cacheValueFun    缓存值定义方法
      */
     @Override
-    public void refreshCache(OperateConstants.ServiceType operate, RedisConstants.OperateType operateCache, D dto, Collection<D> dtoList,
+    public void refreshCache(OperateConstants.ServiceType operate, RedisConstants.OperateType cacheOperateType, D dto, Collection<D> dtoList,
                              String cacheKey, Boolean isTenant, Function<? super D, String> cacheKeyFun, Function<? super D, Object> cacheValueFun) {
         // 校验是否启动缓存管理
         if (StrUtil.isBlank(cacheKey)) {
@@ -68,24 +73,8 @@ public class BaseServiceHandle<Q extends BaseEntity, D extends BaseEntity, C ext
         } else if (operate.isBatch()) {
             subCorrelates(dtoList, getBasicCorrelate(CorrelateConstants.ServiceType.CACHE_REFRESH));
         }
-        switch (operateCache) {
-            case REFRESH_ALL -> {
-                redisService.deleteObject(cacheKeyName);
-                redisService.refreshMapCache(cacheKeyName, dtoList, cacheKeyFun, cacheValueFun);
-            }
-            case REFRESH -> {
-                Collection<D> list = operate.isBatch() ? dtoList : new ArrayList<>() {{
-                    add(dto);
-                }};
-                redisService.refreshMapCache(cacheKeyName, list, cacheKeyFun, cacheValueFun);
-            }
-            case REMOVE -> {
-                Collection<D> list = operate.isBatch() ? dtoList : new ArrayList<>() {{
-                    add(dto);
-                }};
-                redisService.refreshMapCache(cacheKeyName, list, cacheKeyFun);
-            }
-        }
+        Collection<D> dataList = operate.isBatch() ? dtoList : CollUtil.singleList(dto);
+        cacheService.syncCacheData(cacheOperateType, cacheKeyName, dataList, cacheKeyFun, cacheValueFun);
     }
 
     /**

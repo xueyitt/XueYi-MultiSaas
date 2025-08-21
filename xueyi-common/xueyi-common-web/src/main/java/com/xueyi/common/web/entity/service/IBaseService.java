@@ -69,8 +69,18 @@ public interface IBaseService<Q extends BaseEntity, D extends BaseEntity> {
      * 新增数据对象（批量）
      *
      * @param dtoList 数据对象集合
+     * @return 结果
      */
     int insertBatch(Collection<D> dtoList);
+
+    /**
+     * 导入数据对象（批量）
+     *
+     * @param dtoList 数据对象集合
+     * @param query   数据查询对象
+     * @return 结果
+     */
+    int importBatch(List<D> dtoList, Q query);
 
     /**
      * 修改数据对象
@@ -84,6 +94,7 @@ public interface IBaseService<Q extends BaseEntity, D extends BaseEntity> {
      * 修改数据对象（批量）
      *
      * @param dtoList 数据对象集合
+     * @return 结果
      */
     int updateBatch(Collection<D> dtoList);
 
