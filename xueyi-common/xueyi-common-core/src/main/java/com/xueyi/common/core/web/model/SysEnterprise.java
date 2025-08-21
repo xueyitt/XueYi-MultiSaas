@@ -1,7 +1,6 @@
 package com.xueyi.common.core.web.model;
 
 import com.xueyi.common.core.constant.basic.SecurityConstants;
-import com.xueyi.common.core.utils.core.StrUtil;
 import com.xueyi.common.core.web.entity.base.BaseEntity;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -48,14 +47,6 @@ public class SysEnterprise extends BaseEntity {
     protected String domainName;
 
     public boolean isLessor() {
-        return isLessor(getIsLessor());
-    }
-
-    public static boolean isNotLessor(String userType) {
-        return !isLessor(userType);
-    }
-
-    public static boolean isLessor(String isLessor) {
-        return StrUtil.equals(SecurityConstants.TenantType.ADMIN.getCode(), isLessor);
+        return SecurityConstants.TenantType.isLessor(getIsLessor());
     }
 }

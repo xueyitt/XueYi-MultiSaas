@@ -3,6 +3,7 @@ package com.xueyi.common.core.web.serializer;
 import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.databind.JsonSerializer;
 import com.fasterxml.jackson.databind.SerializerProvider;
+import com.xueyi.common.core.constant.basic.SecurityConstants;
 import com.xueyi.common.core.context.SecurityContextHolder;
 import com.xueyi.common.core.utils.core.ObjectUtil;
 import lombok.SneakyThrows;
@@ -27,10 +28,18 @@ public class EnterpriseSerializer extends JsonSerializer<Long> {
     @Override
     @SneakyThrows
     public void serialize(Long enterpriseId, JsonGenerator gen, SerializerProvider provider) {
-        if (ObjectUtil.isNotNull(enterpriseId) && SecurityContextHolder.isInner()) {
-            gen.writeNumber(enterpriseId);
-        } else {
-            gen.writeNumber((BigInteger) null);
+        if (ObjectUtil.isNotNull(enterpriseId)) {
+            // 内部调用
+            if (SecurityContextHolder.isInner()) {
+                gen.writeNumber(enterpriseId);
+                return;
+            }
+            // 租管级租户
+            else if (SecurityConstants.TenantType.isLessor(SecurityContextHolder.getIsLessor())) {
+                gen.writeNumber(enterpriseId);
+                return;
+            }
         }
+        gen.writeNumber((BigInteger) null);
     }
 }
