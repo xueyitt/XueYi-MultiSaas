@@ -19,6 +19,9 @@ public class SysFile implements Serializable {
     /** 名称 */
     protected String name;
 
+    /** 原始名称 */
+    protected String originName;
+
     /** 分类Id */
     protected Long folderId;
 

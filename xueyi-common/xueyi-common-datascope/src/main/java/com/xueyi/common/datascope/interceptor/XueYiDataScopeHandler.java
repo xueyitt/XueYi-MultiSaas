@@ -103,9 +103,7 @@ public class XueYiDataScopeHandler implements DataPermissionHandler {
                             Optional.ofNullable(postScope)
                                     .filter(CollUtil::isNotEmpty)
                                     .map(list -> list.stream().map(LongValue::new).collect(Collectors.toList()))
-                                    .orElseGet(() -> new ArrayList<>() {{
-                                        add(new LongValue(BaseConstants.NONE_ID));
-                                    }})));
+                                    .orElseGet(() -> CollUtil.singleList(new LongValue(BaseConstants.NONE_ID)))));
                     return new AndExpression(where, postInExpression);
                 } else if (StrUtil.isNotEmpty(dataScope.deptAlias())) {
                     Set<Long> deptScope = scope.getDeptScope();
@@ -113,9 +111,7 @@ public class XueYiDataScopeHandler implements DataPermissionHandler {
                             Optional.ofNullable(deptScope)
                                     .filter(CollUtil::isNotEmpty)
                                     .map(list -> list.stream().map(LongValue::new).collect(Collectors.toList()))
-                                    .orElseGet(() -> new ArrayList<>() {{
-                                        add(new LongValue(BaseConstants.NONE_ID));
-                                    }})));
+                                    .orElseGet(() -> CollUtil.singleList(new LongValue(BaseConstants.NONE_ID)))));
                     return new AndExpression(where, deptInExpression);
                 }
             }

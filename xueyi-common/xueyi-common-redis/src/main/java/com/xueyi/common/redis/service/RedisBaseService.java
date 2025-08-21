@@ -1,7 +1,8 @@
 package com.xueyi.common.redis.service;
 
-import com.xueyi.common.core.exception.UtilException;
+import com.xueyi.common.core.storage.INumStorageService;
 import com.xueyi.common.core.storage.IStorageService;
+import com.xueyi.common.core.utils.core.BooleanUtil;
 import com.xueyi.common.core.utils.core.CollUtil;
 import com.xueyi.common.core.utils.core.MapUtil;
 import com.xueyi.common.core.utils.core.NumberUtil;
@@ -20,6 +21,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
@@ -31,7 +33,7 @@ import java.util.stream.Collectors;
  * @author xueyi
  **/
 @SuppressWarnings(value = {"unchecked", "rawtypes"})
-public abstract class RedisBaseService implements IStorageService {
+public abstract class RedisBaseService implements IStorageService, INumStorageService {
 
     /**
      * 获取RedisTemplate
@@ -74,8 +76,8 @@ public abstract class RedisBaseService implements IStorageService {
     }
 
     @Override
-    public <T> void setCacheObjectIfAbsent(final String key, final T value, final Long timeout, final TimeUnit timeUnit) {
-        getRedisTemplate().opsForValue().setIfAbsent(key, value, timeout, timeUnit);
+    public <T> Boolean setCacheObjectIfAbsent(final String key, final T value, final Long timeout, final TimeUnit timeUnit) {
+        return getRedisTemplate().opsForValue().setIfAbsent(key, value, timeout, timeUnit);
     }
 
     @Override
@@ -94,8 +96,17 @@ public abstract class RedisBaseService implements IStorageService {
     }
 
     @Override
+    public Long getExpire(final String key, final TimeUnit unit) {
+        return getRedisTemplate().getExpire(key, unit);
+    }
+
+    @Override
     public Boolean hasKey(String key) {
         return getRedisTemplate().hasKey(key);
+    }
+
+    public <T> ValueOperations<String, T> getCacheOperation() {
+        return (ValueOperations<String, T>) getRedisTemplate().opsForValue();
     }
 
     @Override
@@ -145,6 +156,15 @@ public abstract class RedisBaseService implements IStorageService {
         for (T t : dataSet) {
             setOperation.add(t);
         }
+    }
+
+    @Override
+    public <T> void setCacheSet(final String key, final Set<T> dataSet, final long timeout, final TimeUnit unit) {
+        BoundSetOperations<String, T> setOperation = getRedisTemplate().boundSetOps(key);
+        for (T t : dataSet) {
+            setOperation.add(t);
+        }
+        expire(key, timeout, unit);
     }
 
     @Override
@@ -203,6 +223,93 @@ public abstract class RedisBaseService implements IStorageService {
         return getRedisTemplate().opsForHash().delete(key, hKey) > 0;
     }
 
+    // --------------------- ZSet 方法实现 ---------------------
+
+    @Override
+    public <T> Boolean zAdd(String key, T value, double score) {
+        return getRedisTemplate().opsForZSet().add(key, value, score);
+    }
+
+    @Override
+    public <T> Long zRem(String key, T value) {
+        return getRedisTemplate().opsForZSet().remove(key, value);
+    }
+
+    @Override
+    public <T> Long zRank(String key, T value) {
+        return getRedisTemplate().opsForZSet().rank(key, value);
+    }
+
+    @Override
+    public <T> Long zReverseRank(String key, T value) {
+        return getRedisTemplate().opsForZSet().reverseRank(key, value);
+    }
+
+    @Override
+    public <T> Set<T> zRange(String key, long start, long end) {
+        return (Set<T>) getRedisTemplate().opsForZSet().range(key, start, end);
+    }
+
+    @Override
+    public <T> Set<T> zReverseRange(String key, long start, long end) {
+        return (Set<T>) getRedisTemplate().opsForZSet().reverseRange(key, start, end);
+    }
+
+    @Override
+    public Long zRemRangeByRank(String key, long start, long end) {
+        return getRedisTemplate().opsForZSet().removeRange(key, start, end);
+    }
+
+    @Override
+    public Long zRemRangeByScore(String key, double min, double max) {
+        return getRedisTemplate().opsForZSet().removeRangeByScore(key, min, max);
+    }
+
+    @Override
+    public Long zCard(String key) {
+        return getRedisTemplate().opsForZSet().size(key);
+    }
+
+    @Override
+    public <T> Double zScore(String key, T value) {
+        return getRedisTemplate().opsForZSet().score(key, value);
+    }
+
+    @Override
+    public <T> Double zIncrementScore(String key, T value, double delta) {
+        return getRedisTemplate().opsForZSet().incrementScore(key, value, delta);
+    }
+
+    // ===== 计数 方法实现 =====
+
+    @Override
+    public Long increment(String key, long delta) {
+        return Optional.ofNullable(getRedisTemplate().opsForValue().increment(key, delta)).orElse(0L);
+    }
+
+    @Override
+    public Long increment(String key, long delta, long defaultValue) {
+        if (BooleanUtil.isFalse(hasKey(key))) {
+            getRedisTemplate().opsForValue().setIfAbsent(key, defaultValue);
+        }
+        return Optional.ofNullable(getRedisTemplate().opsForValue().increment(key, delta)).orElse(defaultValue + delta);
+    }
+
+    @Override
+    public Long decrement(String key, long delta) {
+        return Optional.ofNullable(getRedisTemplate().opsForValue().decrement(key, delta)).orElse(0L);
+    }
+
+    @Override
+    public Long decrement(String key, long delta, long defaultValue) {
+        if (BooleanUtil.isFalse(hasKey(key))) {
+            getRedisTemplate().opsForValue().setIfAbsent(key, defaultValue);
+        }
+        return Optional.ofNullable(getRedisTemplate().opsForValue().decrement(key, delta)).orElse(defaultValue + delta);
+    }
+
+    // --------------------- 通用缓存实现 ---------------------
+
     @Override
     public Collection<String> keys(final String pattern) {
         return getRedisTemplate().keys(pattern);
@@ -226,8 +333,9 @@ public abstract class RedisBaseService implements IStorageService {
             if (CollUtil.isNotEmpty(cacheList)) {
                 resultMap = cacheList.stream()
                         .filter(item -> {
-                            if (StrUtil.isEmpty(keyGet.apply(item))) {
-                                throw new UtilException("cache key cannot be empty");
+                            String key = keyGet.apply(item);
+                            if (StrUtil.isBlank(key)) {
+                                return Boolean.FALSE;
                             }
                             return ObjectUtil.isNotNull(valueGet.apply(item));
                         }).collect(Collectors.toMap(keyGet, valueGet, (v1, v2) -> v1));
@@ -241,11 +349,11 @@ public abstract class RedisBaseService implements IStorageService {
             Set<String> keys = cacheList.stream()
                     .map(item -> {
                         String key = keyGet.apply(item);
-                        if (StrUtil.isEmpty(key)) {
-                            throw new UtilException("cache key cannot be empty");
+                        if (StrUtil.isBlank(key)) {
+                            return null;
                         }
                         return key;
-                    }).collect(Collectors.toSet());
+                    }).filter(ObjectUtil::isNotNull).collect(Collectors.toSet());
             if (CollUtil.isNotEmpty(keys)) {
                 deleteCacheMapValue(mapKey, keys.toArray());
             }
