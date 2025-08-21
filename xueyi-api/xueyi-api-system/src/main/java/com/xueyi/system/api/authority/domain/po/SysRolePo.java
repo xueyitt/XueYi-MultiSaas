@@ -15,7 +15,7 @@ import java.io.Serial;
 import static com.baomidou.mybatisplus.annotation.SqlCondition.LIKE;
 
 /**
- * 系统服务 | 权限模块 | 角色 持久化对象
+ * 系统服务|权限模块|角色 持久化对象
  *
  * @author xueyi
  */

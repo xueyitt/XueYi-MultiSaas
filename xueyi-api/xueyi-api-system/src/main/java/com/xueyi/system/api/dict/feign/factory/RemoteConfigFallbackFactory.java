@@ -8,7 +8,7 @@ import org.springframework.cloud.openfeign.FallbackFactory;
 import org.springframework.stereotype.Component;
 
 /**
- * 系统服务 | 字典模块 | 参数服务 降级处理
+ * 系统服务|字典模块|参数服务 降级处理
  *
  * @author xueyi
  */

@@ -9,7 +9,7 @@ import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 
 /**
- * 系统服务 | 字典模块 | 导入导出配置服务
+ * 系统服务|字典模块|导入导出配置服务
  *
  * @author xueyi
  */
@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 public interface RemoteImExService extends RemoteCacheService {
 
     /**
-     * 同步导入导出配置缓存 | 租户数据
+     * 同步导入导出配置缓存|租户数据
      *
      * @return 结果
      */
@@ -25,7 +25,7 @@ public interface RemoteImExService extends RemoteCacheService {
     R<Boolean> syncCacheInner();
 
     /**
-     * 刷新导入导出配置缓存 | 默认数据
+     * 刷新导入导出配置缓存|默认数据
      *
      * @return 结果
      */

@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 /**
- * 登录服务 | 管理端
+ * 登录服务|管理端
  *
  * @author xueyi
  */

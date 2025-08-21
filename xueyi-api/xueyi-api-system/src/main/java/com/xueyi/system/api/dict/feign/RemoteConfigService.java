@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
 /**
- * 系统服务 | 字典模块 | 参数服务
+ * 系统服务|字典模块|参数服务
  *
  * @author xueyi
  */
@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 public interface RemoteConfigService extends RemoteCacheService {
 
     /**
-     * 同步参数缓存 | 租户数据
+     * 同步参数缓存|租户数据
      *
      * @return 结果
      */
@@ -29,7 +29,7 @@ public interface RemoteConfigService extends RemoteCacheService {
     R<Boolean> syncCacheInner();
 
     /**
-     * 刷新参数缓存 | 默认数据
+     * 刷新参数缓存|默认数据
      *
      * @return 结果
      */

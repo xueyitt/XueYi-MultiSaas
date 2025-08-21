@@ -10,7 +10,7 @@ import lombok.EqualsAndHashCode;
 import java.io.Serial;
 
 /**
- * 系统服务 | 权限模块 | 菜单 数据传输对象
+ * 系统服务|权限模块|菜单 数据传输对象
  *
  * @author xueyi
  */
@@ -72,10 +72,8 @@ public class SysMenuDto extends SysMenuPo {
      * 移除详情菜单动态后缀
      */
     public String getDetailsSuffix() {
-        return isDetails()
-                ? getPath().contains(StrUtil.COLON)
+        return isDetails() && getPath().contains(StrUtil.COLON)
                 ? StrUtil.sub(getPath(), 0, getPath().indexOf(StrUtil.COLON))
-                : getPath()
                 : getPath();
     }
 }

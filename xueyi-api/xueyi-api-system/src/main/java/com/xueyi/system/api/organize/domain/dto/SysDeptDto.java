@@ -9,7 +9,7 @@ import java.io.Serial;
 import java.util.List;
 
 /**
- * 系统服务 | 组织模块 | 部门 数据传输对象
+ * 系统服务|组织模块|部门 数据传输对象
  *
  * @author xueyi
  */

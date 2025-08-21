@@ -22,7 +22,7 @@ import java.time.LocalDateTime;
 import static com.baomidou.mybatisplus.annotation.SqlCondition.LIKE;
 
 /**
- * 系统服务 | 组织模块 | 用户 持久化对象
+ * 系统服务|组织模块|用户 持久化对象
  *
  * @author xueyi
  */

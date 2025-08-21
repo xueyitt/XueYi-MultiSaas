@@ -9,7 +9,7 @@ import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 
 /**
- * 系统服务 | 字典模块 | 字典服务
+ * 系统服务|字典模块|字典服务
  *
  * @author xueyi
  */
@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 public interface RemoteDictService extends RemoteCacheService {
 
     /**
-     * 同步字典缓存 | 租户数据
+     * 同步字典缓存|租户数据
      *
      * @return 结果
      */
@@ -25,7 +25,7 @@ public interface RemoteDictService extends RemoteCacheService {
     R<Boolean> syncCacheInner();
 
     /**
-     * 刷新字典缓存 | 默认数据
+     * 刷新字典缓存|默认数据
      *
      * @return 结果
      */

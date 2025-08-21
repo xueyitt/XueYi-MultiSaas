@@ -11,7 +11,7 @@ import lombok.EqualsAndHashCode;
 import java.io.Serial;
 
 /**
- * 系统服务 | 字典模块 | 字典数据 持久化对象
+ * 系统服务|字典模块|字典数据 持久化对象
  *
  * @author xueyi
  */
