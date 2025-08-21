@@ -35,6 +35,15 @@
             <artifactId>minio</artifactId>
         </dependency>
 
+        <!-- 图片处理OpenCV -->
+        <dependency>
+            <groupId>org.opencv</groupId>
+            <artifactId>opencv</artifactId>
+            <version>${opencv.version}</version>
+            <scope>system</scope>
+            <systemPath>${project.basedir}/src/main/resources/opencv/lib/opencv-4110.jar</systemPath>
+        </dependency>
+
         <!-- XueYi Api File -->
         <dependency>
             <groupId>com.xueyi</groupId>
@@ -57,12 +66,46 @@
 
     <build>
         <finalName>${project.artifactId}</finalName>
+        <resources>
+            <!-- 优先处理 opencv 资源 -->
+            <!-- 1. 处理 native 库文件 (dll/so/dylib) -->
+            <resource>
+                <directory>src/main/resources/opencv/native</directory>
+                <targetPath>BOOT-INF/classes/opencv/native</targetPath>
+                <filtering>false</filtering>
+                <includes>
+                    <include>**/*.dll</include>
+                    <include>**/*.so</include>
+                    <include>**/*.dylib</include>
+                </includes>
+            </resource>
+
+            <!-- 2. 处理 opencv jar 文件 -->
+            <resource>
+                <directory>src/main/resources/opencv/lib</directory>
+                <targetPath>BOOT-INF/lib</targetPath>
+                <includes>
+                    <include>opencv-4110.jar</include>
+                </includes>
+            </resource>
+
+            <!-- 3. 处理其他资源 (排除已单独处理的 opencv 目录) -->
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+                <excludes>
+                    <exclude>opencv/**</exclude>
+                </excludes>
+            </resource>
+        </resources>
         <plugins>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>
                     <skip>false</skip>
+                    <!-- 确保资源文件被包含 -->
+                    <addResources>true</addResources>
                 </configuration>
             </plugin>
             <plugin>
@@ -74,5 +117,4 @@
             </plugin>
         </plugins>
     </build>
-
 </project>

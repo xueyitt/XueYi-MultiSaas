@@ -14,9 +14,11 @@ public interface ISysFileService {
      * 文件上传接口
      *
      * @param file 上传的文件
+     * @param cusName  自定义文件名
+     * @param cusRoute 自定义文件路径
      * @return 访问地址
      */
-    SysFile uploadFile(MultipartFile file) throws Exception;
+    SysFile uploadFile(MultipartFile file, String cusName, String cusRoute) throws Exception;
 
     /**
      * 文件删除接口

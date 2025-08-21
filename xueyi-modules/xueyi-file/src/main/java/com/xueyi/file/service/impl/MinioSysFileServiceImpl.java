@@ -8,6 +8,7 @@ import com.xueyi.file.service.ISysFileService;
 import com.xueyi.file.utils.FileUploadUtils;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
+import lombok.SneakyThrows;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -28,14 +29,9 @@ public class MinioSysFileServiceImpl implements ISysFileService {
     @Autowired
     private MinioClient client;
 
-    /**
-     * Minio文件上传接口
-     *
-     * @param file 上传的文件
-     * @return 访问地址
-     */
     @Override
-    public SysFile uploadFile(MultipartFile file) throws Exception {
+    @SneakyThrows
+    public SysFile uploadFile(MultipartFile file, String cusName, String cusRoute) {
         String fileName = FileUploadUtils.extractFilename(file);
         InputStream inputStream = file.getInputStream();
         PutObjectArgs args = PutObjectArgs.builder()
@@ -55,13 +51,9 @@ public class MinioSysFileServiceImpl implements ISysFileService {
         return sysFile;
     }
 
-    /**
-     * 文件删除接口
-     *
-     * @param url 文件地址
-     * @return 结果
-     */
-    public Boolean deleteFile(String url) throws Exception {
+    @Override
+    @SneakyThrows
+    public Boolean deleteFile(String url) {
         return true;
     }
 }

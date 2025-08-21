@@ -26,13 +26,15 @@ public class BSysFileController {
     /**
      * 文件上传
      *
-     * @param file 文件
+     * @param file     文件
+     * @param cusName  自定义文件名
+     * @param cusRoute 自定义文件路径
      * @return 文件信息
      */
-    protected R<SysFile> uploadFile(MultipartFile file) {
+    protected R<SysFile> uploadFile(MultipartFile file, String cusName, String cusRoute) {
         try {
             // 上传并返回访问地址
-            SysFile sysFile = fileService.uploadFile(file);
+            SysFile sysFile = fileService.uploadFile(file, cusName, cusRoute);
             sysFile.setFolderId(BaseConstants.TOP_ID);
             remoteFileManageService.saveFile(sysFile);
             return R.ok(sysFile);

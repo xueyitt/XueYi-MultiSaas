@@ -8,6 +8,7 @@ import com.xueyi.common.core.utils.file.FileTypeUtil;
 import com.xueyi.common.core.utils.file.FileUtil;
 import com.xueyi.file.api.domain.SysFile;
 import com.xueyi.file.service.ISysFileService;
+import lombok.SneakyThrows;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -32,15 +33,9 @@ public class FastDfsSysFileServiceImpl implements ISysFileService {
     @Autowired
     private FastFileStorageClient storageClient;
 
-    /**
-     * FastDfs文件上传接口
-     *
-     * @param file 上传的文件
-     * @return 访问地址
-     * @throws Exception
-     */
     @Override
-    public SysFile uploadFile(MultipartFile file) throws Exception {
+    @SneakyThrows
+    public SysFile uploadFile(MultipartFile file, String cusName, String cusRoute) {
         InputStream inputStream = file.getInputStream();
         StorePath storePath = storageClient.uploadFile(inputStream, file.getSize(),
                 FileTypeUtil.getExtension(file), null);
@@ -54,13 +49,9 @@ public class FastDfsSysFileServiceImpl implements ISysFileService {
         return sysFile;
     }
 
-    /**
-     * 文件删除接口
-     *
-     * @param url 文件地址
-     * @return 结果
-     */
-    public Boolean deleteFile(String url) throws Exception {
+    @Override
+    @SneakyThrows
+    public Boolean deleteFile(String url) {
         return true;
     }
 }
