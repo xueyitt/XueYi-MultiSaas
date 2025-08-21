@@ -88,7 +88,6 @@ public @interface Excel {
     /** 导出字段对齐方式（0：默认；1：靠左；2：居中；3：靠右） */
     HorizontalAlignment align() default HorizontalAlignment.CENTER;
 
-
     /** 自定义数据处理器 */
     Class<?> handler() default ExcelHandlerAdapter.class;
 
@@ -113,7 +112,10 @@ public @interface Excel {
     }
 
     enum ColumnType {
-        NUMERIC(0), STRING(1), IMAGE(2);
+
+        NUMERIC(0),
+        STRING(1),
+        IMAGE(2);
 
         private final int value;
 

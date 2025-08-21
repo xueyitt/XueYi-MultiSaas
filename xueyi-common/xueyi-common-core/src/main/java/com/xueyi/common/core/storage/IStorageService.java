@@ -31,7 +31,6 @@ public interface IStorageService {
      */
     <T> void setPipeCacheObject(final Map<String, T> cacheMap, final long timeout, final TimeUnit timeUnit);
 
-
     /**
      * 缓存基本的对象，Integer、String、实体类等 | 默认八小时
      *
@@ -57,8 +56,9 @@ public interface IStorageService {
      * @param value    缓存的值
      * @param timeout  时间
      * @param timeUnit 时间颗粒度
+     * @return 结果
      */
-    <T> void setCacheObjectIfAbsent(final String key, final T value, final Long timeout, final TimeUnit timeUnit);
+    <T> Boolean setCacheObjectIfAbsent(final String key, final T value, final Long timeout, final TimeUnit timeUnit);
 
     /**
      * 设置有效时间
@@ -86,6 +86,15 @@ public interface IStorageService {
      * @return 有效时间
      */
     Long getExpire(final String key);
+
+    /**
+     * 获取有效时间
+     *
+     * @param key  Redis键
+     * @param unit 时间单位
+     * @return 有效时间
+     */
+    Long getExpire(final String key, final TimeUnit unit);
 
     /**
      * 判断 key是否存在
@@ -163,6 +172,16 @@ public interface IStorageService {
      * @param dataSet 缓存的数据
      */
     <T> void setCacheSet(final String key, final Set<T> dataSet);
+
+    /**
+     * 缓存Set
+     *
+     * @param key     Redis键
+     * @param dataSet 缓存的数据
+     * @param timeout 超时时间
+     * @param unit    时间单位
+     */
+    <T> void setCacheSet(final String key, final Set<T> dataSet, final long timeout, final TimeUnit unit);
 
     /**
      * 获得缓存的set
@@ -250,6 +269,109 @@ public interface IStorageService {
      * @return 是否成功
      */
     boolean deleteCacheMapValue(final String key, final Object[] hKey);
+    /**
+     * 向 ZSet 添加一个成员
+     *
+     * @param key   键
+     * @param value 值（字符串或 JSON）
+     * @param score 排序分值
+     * @return 是否成功
+     */
+    <T> Boolean zAdd(String key, T value, double score);
+
+    /**
+     * 从 ZSet 中删除指定成员
+     *
+     * @param key   键
+     * @param value 成员对象
+     * @return 删除数量
+     */
+    <T> Long zRem(String key, T value);
+
+    /**
+     * 获取 ZSet 成员的排名（从小到大排序）
+     *
+     * @param key   键
+     * @param value 值
+     * @return 排名（从0开始），不存在则返回 null
+     */
+    <T> Long zRank(String key, T value);
+
+    /**
+     * 获取 ZSet 成员的排名（从大到小排序）
+     *
+     * @param key   键
+     * @param value 值
+     * @return 排名（从0开始），不存在则返回 null
+     */
+    <T> Long zReverseRank(String key, T value);
+
+    /**
+     * 获取 ZSet 的指定区间成员（按 score 升序）
+     *
+     * @param key   键
+     * @param start 起始索引
+     * @param end   结束索引
+     * @return 成员集合
+     */
+    <T> Set<T> zRange(String key, long start, long end);
+
+    /**
+     * 获取 ZSet 的指定区间成员（按 score 降序）
+     *
+     * @param key   键
+     * @param start 起始索引
+     * @param end   结束索引
+     * @return 成员集合
+     */
+    <T> Set<T> zReverseRange(String key, long start, long end);
+
+    /**
+     * 删除 ZSet 中指定排名范围的成员（升序）
+     *
+     * @param key   键
+     * @param start 开始排名
+     * @param end   结束排名
+     * @return 删除的数量
+     */
+    Long zRemRangeByRank(String key, long start, long end);
+
+    /**
+     * 删除 ZSet 中指定分数范围的成员
+     *
+     * @param key   键
+     * @param min   最小分值
+     * @param max   最大分值
+     * @return 删除的数量
+     */
+    Long zRemRangeByScore(String key, double min, double max);
+
+    /**
+     * 获取 ZSet 中成员的数量
+     *
+     * @param key 键
+     * @return 成员数量
+     */
+    Long zCard(String key);
+
+    /**
+     * 获取 ZSet 中指定成员的 score
+     *
+     * @param key   键
+     * @param value 成员值
+     * @return 分值
+     */
+    <T> Double zScore(String key, T value);
+
+    /**
+     * 增加 ZSet 中某个成员的 score
+     *
+     * @param key   键
+     * @param value 成员值
+     * @param delta 增量
+     * @return 更新后的 score
+     */
+    <T> Double zIncrementScore(String key, T value, double delta);
 
     /**
      * 获得缓存的基本对象列表
