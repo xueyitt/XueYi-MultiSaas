@@ -12,14 +12,14 @@ enum Api {
 
 /** 参数查询 */
 export const dicConfig = (code: string) =>
-  defHttp.get<Map<string, string>>({
+  defHttp.get<Record<string, string>>({
     url: Api.CONFIG,
     params: { code: code },
   });
 
 /** 参数批量查询 */
 export const dicConfigList = (codeList: string[]) =>
-  defHttp.get<Map<string, string>>({
+  defHttp.get<Record<string, string>>({
     url: Api.CONFIG_LIST,
     params: { codeList: codeList.toString() },
   });
@@ -29,7 +29,7 @@ export const dicDict = (params: string) => defHttp.get<DictLM>({ url: Api.DICT, 
 
 /** 字典批量查询 */
 export const dicDictList = (dictCodeList: string[]) =>
-  defHttp.get<Map<string, DictLM>>({
+  defHttp.get<Record<string, DictLM>>({
     url: Api.DICT_LIST,
     params: dictCodeList.toString(),
   });

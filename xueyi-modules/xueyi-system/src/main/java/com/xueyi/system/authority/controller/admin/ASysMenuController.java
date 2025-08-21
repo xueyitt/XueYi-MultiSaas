@@ -16,7 +16,8 @@ import com.xueyi.system.api.authority.domain.query.SysMenuQuery;
 import com.xueyi.system.api.model.DataScope;
 import com.xueyi.system.authority.controller.base.BSysMenuController;
 import com.xueyi.system.utils.MRouteUtils;
-import org.springframework.beans.factory.annotation.Autowired;
+import io.swagger.v3.oas.annotations.Operation;
+import jakarta.annotation.Resource;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -26,6 +27,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.io.Serializable;
@@ -44,14 +46,12 @@ import java.util.Map;
 @RequestMapping("/admin/menu")
 public class ASysMenuController extends BSysMenuController {
 
-    @Autowired
+    @Resource
     private TokenUserService tokenService;
 
-    /**
-     * 获取路由信息
-     */
-    @GetMapping("/getRouters/{moduleId}")
-    public AjaxResult getMultiRouters(@PathVariable Long moduleId) {
+    @GetMapping("/getRouters")
+    @Operation(summary = "获取路由信息")
+    public AjaxResult getMultiRouters(@RequestParam Long moduleId) {
         Map<String, Object> menuMap = tokenService.getMenuRoute();
         String moduleKey = moduleId.toString();
         if (ObjectUtil.isNull(menuMap) || ObjectUtil.isNull(menuMap.get(moduleKey))) {
@@ -70,64 +70,52 @@ public class ASysMenuController extends BSysMenuController {
         return success(menuMap.get(moduleKey));
     }
 
-    /**
-     * 查询菜单列表
-     */
     @Override
     @GetMapping("/list")
+    @Operation(summary = "查询菜单列表")
     @PreAuthorize("@ss.hasAuthority(@Auth.SYS_MENU_LIST)")
     public AjaxResult list(SysMenuQuery menu) {
         return super.list(menu);
     }
 
-    /**
-     * 查询菜单详细
-     */
     @Override
     @GetMapping(value = "/{id}")
+    @Operation(summary = "查询菜单详细")
     @PreAuthorize("@ss.hasAuthority(@Auth.SYS_MENU_SINGLE)")
     public AjaxResult getInfo(@PathVariable Serializable id) {
         return success(baseService.selectInfoById(id));
     }
 
-    /**
-     * 菜单新增
-     */
     @Override
     @PostMapping
+    @Operation(summary = "菜单新增")
     @PreAuthorize("@ss.hasAuthority(@Auth.SYS_MENU_ADD)")
     @Log(title = "菜单管理", businessType = BusinessType.INSERT)
     public AjaxResult add(@Validated({V_A.class}) @RequestBody SysMenuDto menu) {
         return super.add(menu);
     }
 
-    /**
-     * 菜单修改
-     */
     @Override
     @PutMapping
+    @Operation(summary = "菜单修改")
     @PreAuthorize("@ss.hasAuthority(@Auth.SYS_MENU_EDIT)")
     @Log(title = "菜单管理", businessType = BusinessType.UPDATE)
     public AjaxResult edit(@Validated({V_E.class}) @RequestBody SysMenuDto menu) {
         return super.edit(menu);
     }
 
-    /**
-     * 菜单修改状态
-     */
     @Override
     @PutMapping("/status")
+    @Operation(summary = "菜单修改状态")
     @PreAuthorize("@ss.hasAnyAuthority(@Auth.SYS_MENU_EDIT, @Auth.SYS_MENU_ES)")
     @Log(title = "菜单管理", businessType = BusinessType.UPDATE_STATUS)
     public AjaxResult editStatus(@RequestBody SysMenuDto menu) {
         return super.editStatus(menu);
     }
 
-    /**
-     * 菜单批量删除
-     */
     @Override
     @DeleteMapping("/batch/{idList}")
+    @Operation(summary = "菜单批量删除")
     @PreAuthorize("@ss.hasAuthority(@Auth.SYS_MENU_DEL)")
     @Log(title = "菜单管理", businessType = BusinessType.DELETE)
     public AjaxResult batchRemove(@PathVariable List<Long> idList) {
