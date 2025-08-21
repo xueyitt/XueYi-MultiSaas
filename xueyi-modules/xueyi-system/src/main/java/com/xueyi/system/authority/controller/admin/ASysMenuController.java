@@ -2,7 +2,7 @@ package com.xueyi.system.authority.controller.admin;
 
 import com.xueyi.common.core.utils.TreeUtil;
 import com.xueyi.common.core.utils.core.CollUtil;
-import com.xueyi.common.core.utils.core.ObjectUtil;
+import com.xueyi.common.core.utils.core.StrUtil;
 import com.xueyi.common.core.web.result.AjaxResult;
 import com.xueyi.common.core.web.validate.V_A;
 import com.xueyi.common.core.web.validate.V_E;
@@ -15,7 +15,8 @@ import com.xueyi.system.api.authority.domain.dto.SysMenuDto;
 import com.xueyi.system.api.authority.domain.query.SysMenuQuery;
 import com.xueyi.system.api.model.DataScope;
 import com.xueyi.system.authority.controller.base.BSysMenuController;
-import com.xueyi.system.utils.MRouteUtils;
+import com.xueyi.system.utils.V2.MRouteUtils;
+import com.xueyi.system.utils.V5.RouteUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.annotation.Resource;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -35,9 +36,10 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
- * 系统服务 | 权限模块 | 菜单管理 | 管理端 业务处理
+ * 系统服务|权限模块|菜单管理|管理端 业务处理
  *
  * @author xueyi
  */
@@ -51,28 +53,47 @@ public class ASysMenuController extends BSysMenuController {
 
     @GetMapping("/getRouters")
     @Operation(summary = "获取路由信息")
-    public AjaxResult getMultiRouters(@RequestParam Long moduleId) {
-        Map<String, Object> menuMap = tokenService.getMenuRoute();
-        String moduleKey = moduleId.toString();
-        if (ObjectUtil.isNull(menuMap) || ObjectUtil.isNull(menuMap.get(moduleKey))) {
-            DataScope dataScope = SecurityUserUtils.getDataScope();
-            if (ObjectUtil.isNull(menuMap)) {
-                menuMap = new HashMap<>();
-            }
-            if (CollUtil.isNotEmpty(dataScope.getMenuIds())) {
-                List<SysMenuDto> menus = baseService.getRoutes(moduleId, dataScope.getMenuIds());
-                menuMap.put(moduleKey, MRouteUtils.buildMenus(TreeUtil.buildTree(menus)));
-            } else {
-                menuMap.put(moduleKey, new ArrayList<>());
-            }
-            tokenService.setMenuRoute(menuMap);
-        }
-        return success(menuMap.get(moduleKey));
+    public AjaxResult getMultiRouters(@RequestParam Long moduleId, @RequestParam(required = false) String version) {
+        String cacheKey = StrUtil.format("{}-{}", moduleId, version);
+        Map<String, Object> menuMap = Optional.ofNullable(tokenService.getMenuRoute()).orElseGet(HashMap::new);
+        Object routeTree = Optional.ofNullable(menuMap.get(cacheKey))
+                .orElseGet(() -> {
+                    DataScope dataScope = SecurityUserUtils.getDataScope();
+                    if (CollUtil.isNotEmpty(dataScope.getMenuIds())) {
+                        List<SysMenuDto> menus = baseService.getRoutes(moduleId, version, dataScope.getMenuIds());
+                        menuMap.put(cacheKey, MRouteUtils.buildMenus(TreeUtil.buildTree(menus)));
+                    } else {
+                        menuMap.put(cacheKey, new ArrayList<>());
+                    }
+                    tokenService.setMenuRoute(menuMap);
+                    return menuMap.get(cacheKey);
+                });
+        return success(routeTree);
+    }
+
+    @GetMapping("/getV5Routers")
+    @Operation(summary = "获取路由信息")
+    public AjaxResult getRouters(@RequestParam Long moduleId, @RequestParam(required = false) String version) {
+        String cacheKey = StrUtil.format("{}-{}", moduleId, version);
+        Map<String, Object> menuMap = Optional.ofNullable(tokenService.getMenuRoute()).orElseGet(HashMap::new);
+        Object routeTree = Optional.ofNullable(menuMap.get(cacheKey))
+                .orElseGet(() -> {
+                    DataScope dataScope = SecurityUserUtils.getDataScope();
+                    if (CollUtil.isNotEmpty(dataScope.getMenuIds())) {
+                        List<SysMenuDto> menus = baseService.getRoutes(moduleId, version, dataScope.getMenuIds());
+                        menuMap.put(cacheKey, RouteUtil.buildMenus(TreeUtil.buildTree(menus)));
+                    } else {
+                        menuMap.put(cacheKey, new ArrayList<>());
+                    }
+                    tokenService.setMenuRoute(menuMap);
+                    return menuMap.get(cacheKey);
+                });
+        return success(routeTree);
     }
 
     @Override
     @GetMapping("/list")
-    @Operation(summary = "查询菜单列表")
+    @Operation(summary = "获取菜单列表")
     @PreAuthorize("@ss.hasAuthority(@Auth.SYS_MENU_LIST)")
     public AjaxResult list(SysMenuQuery menu) {
         return super.list(menu);
@@ -80,7 +101,7 @@ public class ASysMenuController extends BSysMenuController {
 
     @Override
     @GetMapping(value = "/{id}")
-    @Operation(summary = "查询菜单详细")
+    @Operation(summary = "获取菜单详细")
     @PreAuthorize("@ss.hasAuthority(@Auth.SYS_MENU_SINGLE)")
     public AjaxResult getInfo(@PathVariable Serializable id) {
         return success(baseService.selectInfoById(id));
@@ -114,8 +135,8 @@ public class ASysMenuController extends BSysMenuController {
     }
 
     @Override
-    @DeleteMapping("/batch/{idList}")
     @Operation(summary = "菜单批量删除")
+    @DeleteMapping("/batch/{idList}")
     @PreAuthorize("@ss.hasAuthority(@Auth.SYS_MENU_DEL)")
     @Log(title = "菜单管理", businessType = BusinessType.DELETE)
     public AjaxResult batchRemove(@PathVariable List<Long> idList) {

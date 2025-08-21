@@ -21,8 +21,11 @@ import com.xueyi.system.api.organize.domain.dto.SysUserDto;
 import com.xueyi.system.authority.domain.dto.SysAuthGroupDto;
 import com.xueyi.system.authority.service.ISysAuthGroupService;
 import com.xueyi.system.authority.service.ISysLoginService;
+import com.xueyi.system.utils.V2.MRouteUtils;
+import com.xueyi.system.utils.V5.RouteUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.annotation.Resource;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -31,12 +34,11 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * 管理端登录 | 内部调用 业务处理
+ * 管理端登录|内部调用 业务处理
  *
  * @author xueyi
  */
@@ -52,23 +54,24 @@ public class ISysAdminLoginController extends BasisController implements RemoteA
     private ISysAuthGroupService authGroupService;
 
     @Override
+    @GetMapping
     @Operation(summary = "获取登录信息")
     public R<LoginUser> getLoginAdminInfoInner(@RequestParam String enterpriseName, @RequestParam String userName, @RequestParam String password) {
         SysEnterpriseDto enterprise = loginService.loginByEnterpriseName(enterpriseName);
-        // 不存在直接返回空数据 | 与网络调用错误区分
+        // 不存在直接返回空数据|与网络调用错误区分
         if (ObjectUtil.isNull(enterprise)) {
             return R.ok(null, "企业账号不存在");
         }
         SecurityContextHolder.setEnterpriseId(enterprise.getId().toString());
         SecurityContextHolder.setIsLessor(enterprise.getIsLessor());
         SysSource source = SourceUtil.getSourceCache(enterprise.getStrategyId());
-        // 不存在直接返回空数据 | 与网络调用错误区分
+        // 不存在直接返回空数据|与网络调用错误区分
         if (ObjectUtil.isNull(source)) {
             return R.ok(null, "数据源不存在");
         }
         SecurityContextHolder.setSourceName(source.getMaster());
         SysUserDto user = loginService.loginByUser(userName, password);
-        // 不存在直接返回空数据 | 与网络调用错误区分
+        // 不存在直接返回空数据|与网络调用错误区分
         if (ObjectUtil.isNull(user)) {
             return R.ok(null, "用户账号不存在");
         }
@@ -104,14 +107,14 @@ public class ISysAdminLoginController extends BasisController implements RemoteA
         Set<String> permissions = loginService.getMenuPermission(menuList, enterprise.getIsLessor(), user.getUserType());
         dataScope.setPermissions(permissions);
 
-        // 路由路径集合
-        Map<String, String> routeMap = loginService.getMenuRouteMap(menuList);
         LoginUser loginUser = new LoginUser();
         loginUser.initEnterprise(enterprise);
         loginUser.initUser(user);
         loginUser.initSource(source);
         loginUser.setScope(dataScope);
-        loginUser.setRouteURL(routeMap);
+        // 路由路径集合
+        loginUser.setRouteURL(MRouteUtils.buildMenuRouteMap(menuList));
+        loginUser.setModuleRouteURL(RouteUtil.buildMenuRouteMap(menuList));
         return R.ok(loginUser);
     }
 }
