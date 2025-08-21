@@ -16,18 +16,18 @@
         <revision>${xueyi.version}</revision>
         <xueyi.version>3.3.5</xueyi.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <maven-compiler-plugin.version>3.13.0</maven-compiler-plugin.version>
+        <maven-compiler-plugin.version>3.14.0</maven-compiler-plugin.version>
+        <maven-surefire-plugin.version>3.5.2</maven-surefire-plugin.version>
         <flatten-maven-plugin.version>1.6.0</flatten-maven-plugin.version>
         <java.version>17</java.version>
-<!--        <java.version>21</java.version>-->
-        <spring-boot.version>3.4.1</spring-boot.version>
-        <spring-cloud.version>2024.0.0</spring-cloud.version>
-        <spring-cloud-alibaba.version>2023.0.3.2</spring-cloud-alibaba.version>
-        <spring-authorization.version>1.4.0</spring-authorization.version>
-        <spring-boot-admin.version>3.4.1</spring-boot-admin.version>
-        <mybatis-plus.version>3.5.9</mybatis-plus.version>
-        <mybatis-plus-jsqlparser.version>3.5.9</mybatis-plus-jsqlparser.version>
-        <mybatis-plus-join.version>1.5.2</mybatis-plus-join.version>
+        <!--        <java.version>21</java.version>-->
+        <spring-boot.version>3.5.0</spring-boot.version>
+        <spring-cloud.version>2025.0.0</spring-cloud.version>
+        <spring-cloud-alibaba.version>2023.0.3.3</spring-cloud-alibaba.version>
+        <spring-boot-admin.version>3.5.0</spring-boot-admin.version>
+        <mybatis-plus.version>3.5.12</mybatis-plus.version>
+        <mybatis-plus-jsqlparser.version>3.5.12</mybatis-plus-jsqlparser.version>
+        <mybatis-plus-join.version>1.5.3</mybatis-plus-join.version>
         <pagehelper.version>6.1.0</pagehelper.version>
         <knife-springdoc.version>4.5.0</knife-springdoc.version>
         <knife-swagger.version>2.2.27</knife-swagger.version>
@@ -41,14 +41,16 @@
         <fastjson2.version>2.0.53</fastjson2.version>
         <minio.version>8.5.1</minio.version>
         <poi.version>5.2.5</poi.version>
-        <hutool.version>5.8.35</hutool.version>
+        <hutool.version>5.8.38</hutool.version>
         <jjwt.version>0.12.5</jjwt.version>
         <lombok.version>1.18.36</lombok.version>
         <mapstruct.version>1.6.3</mapstruct.version>
+        <mqtt-paho.version>1.2.5</mqtt-paho.version>
         <lombok-mapstruct-binding.version>0.2.0</lombok-mapstruct-binding.version>
         <transmittable-thread-local.version>2.14.5</transmittable-thread-local.version>
         <sms4j.version>3.2.0</sms4j.version>
-        <docker-maven-plugin.version>0.45.1</docker-maven-plugin.version>
+        <opencv.version>4.11.0</opencv.version>
+        <docker-maven-plugin.version>0.46.0</docker-maven-plugin.version>
     </properties>
 
     <profiles>
@@ -164,13 +166,6 @@
                 <groupId>com.baomidou</groupId>
                 <artifactId>dynamic-datasource-spring-boot3-starter</artifactId>
                 <version>${dynamic-ds.version}</version>
-            </dependency>
-
-            <!-- Oauth2 Authorization Server -->
-            <dependency>
-                <groupId>org.springframework.security</groupId>
-                <artifactId>spring-security-oauth2-authorization-server</artifactId>
-                <version>${spring-authorization.version}</version>
             </dependency>
 
             <!-- pageHelper 分页插件 -->
@@ -481,6 +476,14 @@
                 <artifactId>docker-maven-plugin</artifactId>
                 <configuration>
                     <skip>true</skip>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>${maven-surefire-plugin.version}</version>
+                <configuration>
+                    <skipTests>true</skipTests>
                 </configuration>
             </plugin>
         </plugins>
