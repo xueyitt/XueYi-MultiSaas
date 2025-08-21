@@ -179,7 +179,7 @@ public final class CorrelateIndirectHandle extends CorrelateBaseHandle {
         List<M> mergeList = (List<M>) SpringUtil.getBean(ormIndirect.getMergeMapper()).selectListByField(sqlField);
         if (CollUtil.isNotEmpty(mergeList)) {
             Set<Object> mergeIds = mergeList.stream().map(M::getId).collect(Collectors.toSet());
-            return SpringUtil.getBean(ormIndirect.getMergeMapper()).deleteBatchIds(mergeIds);
+            return SpringUtil.getBean(ormIndirect.getMergeMapper()).deleteByIds(mergeIds);
         }
         return NumberUtil.Zero;
     }
@@ -198,7 +198,7 @@ public final class CorrelateIndirectHandle extends CorrelateBaseHandle {
         List<M> mergeList = (List<M>) SpringUtil.getBean(ormIndirect.getMergeMapper()).selectListByField(sqlField);
         if (CollUtil.isNotEmpty(mergeList)) {
             Set<Object> mergeIds = mergeList.stream().map(M::getId).collect(Collectors.toSet());
-            return SpringUtil.getBean(ormIndirect.getMergeMapper()).deleteBatchIds(mergeIds);
+            return SpringUtil.getBean(ormIndirect.getMergeMapper()).deleteByIds(mergeIds);
         }
         return NumberUtil.Zero;
     }
@@ -415,7 +415,7 @@ public final class CorrelateIndirectHandle extends CorrelateBaseHandle {
             }
             if (CollUtil.isNotEmpty(mergeList)) {
                 Set<Object> mergeIds = mergeList.stream().map(BasisEntity::getId).collect(Collectors.toSet());
-                rows += SpringUtil.getBean(ormIndirect.getMergeMapper()).deleteBatchIds(mergeIds);
+                rows += SpringUtil.getBean(ormIndirect.getMergeMapper()).deleteByIds(mergeIds);
             }
         }
         // 2.判断是否执行新增

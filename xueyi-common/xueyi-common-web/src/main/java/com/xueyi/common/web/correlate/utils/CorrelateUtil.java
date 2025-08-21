@@ -73,6 +73,20 @@ public final class CorrelateUtil {
     /**
      * 子数据映射关联 | 查询（批量）
      *
+     * @param dtoList       数据对象集合
+     * @param correlateEnum 关联枚举
+     * @return 数据对象集合
+     */
+    public static <D extends BaseEntity, Coll extends Collection<D>, C extends Enum<? extends Enum<?>> & CorrelateService> Coll subCorrelates(Coll dtoList, C correlateEnum) {
+        startCorrelates(correlateEnum);
+        getCorrelates().stream().filter(relation -> ObjectUtil.equals(CorrelateConstants.SubOperate.SELECT, relation.getOperateType()))
+                .forEach(relation -> subCorrelates(dtoList, relation));
+        return dtoList;
+    }
+
+    /**
+     * 子数据映射关联 | 查询（批量）
+     *
      * @param dtoList 数据对象集合
      * @return 数据对象集合
      */
@@ -555,7 +569,7 @@ public final class CorrelateUtil {
      * @return 从属关联关系定义对象集合
      */
     public static <Correlate extends BaseCorrelate> List<Correlate> getCorrelates() {
-        List<Correlate> relations = (List<Correlate>) Optional.ofNullable(THREAD_LOCAL.get()).map(Deque::poll).orElse(new ArrayList<>());
+        List<Correlate> relations = (List<Correlate>) Optional.ofNullable(THREAD_LOCAL.get()).map(Deque::poll).orElseGet(ArrayList::new);
         return CollUtil.isNotEmpty(relations) ? relations : new ArrayList<>();
     }
 

@@ -61,12 +61,16 @@ public final class CorrelateRemoteHandle extends CorrelateBaseHandle {
             return;
         }
         // 子查询进行数据关联操作
-        R<List<S>> subListR = SpringUtil.getBean(ormRemote.getRemoteService()).selectListByIdsInner(findInSet);
-        resultFail(subListR);
+        List<S> remoteList = CollUtil.selectListToBatch(findInSet, (codeList) -> {
+            R<List<S>> subListR = SpringUtil.getBean(ormRemote.getRemoteService()).selectListByIdsInner(codeList);
+            resultFail(subListR);
+            return subListR.getData();
+        });
+
         if (ObjectUtil.isNotNull(dto)) {
-            setSubField(dto, subListR.getData(), ormRemote.getSubDataRow(), ormRemote.getMergeType(), ormRemote.getMainKeyField(), ormRemote.getSlaveKeyField(), ormRemote.getSubInfoField());
+            setSubField(dto, remoteList, ormRemote.getSubDataRow(), ormRemote.getMergeType(), ormRemote.getMainKeyField(), ormRemote.getSlaveKeyField(), ormRemote.getSubInfoField());
         } else if (CollUtil.isNotEmpty(dtoList)) {
-            setSubField(dtoList, subListR.getData(), ormRemote.getSubDataRow(), ormRemote.getMergeType(), ormRemote.getMainKeyField(), ormRemote.getSlaveKeyField(), ormRemote.getSubInfoField());
+            setSubField(dtoList, remoteList, ormRemote.getSubDataRow(), ormRemote.getMergeType(), ormRemote.getMainKeyField(), ormRemote.getSlaveKeyField(), ormRemote.getSubInfoField());
         }
     }
 

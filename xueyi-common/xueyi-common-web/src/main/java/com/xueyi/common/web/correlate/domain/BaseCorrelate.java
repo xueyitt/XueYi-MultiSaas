@@ -46,7 +46,7 @@ public sealed class BaseCorrelate<CorrelateORM extends BaseCorrelate.ORM> implem
      * @author xueyi
      */
     @Data
-    public sealed static class ORM implements Serializable permits Direct.ORM, Indirect.ORM, Remote.ORM {
+    public sealed static class ORM<T> implements Serializable permits Direct.ORM, Indirect.ORM, Remote.ORM {
 
         @Serial
         private static final long serialVersionUID = 1L;

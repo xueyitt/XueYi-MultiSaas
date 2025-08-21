@@ -100,7 +100,7 @@ public final class Direct<D extends BaseEntity, S extends BaseEntity> extends Ba
     public Direct(CorrelateConstants.SubOperate operateType, Class<? extends IBaseService> slaveService, SFunction<D, ?> mainIdFun, SFunction<S, ?> slaveIdFun, SFunction<D, ?> subInfoFun, List<CopyFun<D, S>> copyInfoFun, List<? extends BaseCorrelate> relations) {
         initDirect(operateType, slaveService, mainIdFun, slaveIdFun);
         setSubInfoFun(subInfoFun);
-        setCopyInfoFun(operateType, copyInfoFun);
+        setCopyInfoFun(copyInfoFun);
         this.relations = relations;
     }
 
@@ -124,8 +124,9 @@ public final class Direct<D extends BaseEntity, S extends BaseEntity> extends Ba
      *
      * @param subInfoFun 从数据关联从对象
      */
-    private void setSubInfoFun(SFunction<D, ?> subInfoFun) {
+    public Direct setSubInfoFun(SFunction<D, ?> subInfoFun) {
         this.orm.setSubInfoField(CorrelateUtil.getField(subInfoFun));
+        return this;
     }
 
     /**
@@ -133,8 +134,8 @@ public final class Direct<D extends BaseEntity, S extends BaseEntity> extends Ba
      *
      * @param copyInfoFun 数据复制关联对象
      */
-    private void setCopyInfoFun(CorrelateConstants.SubOperate operateType, List<CopyFun<D, S>> copyInfoFun) {
-        if (ObjectUtil.notEqual(CorrelateConstants.SubOperate.ADD, operateType) && ObjectUtil.notEqual(CorrelateConstants.SubOperate.EDIT, operateType)) {
+    public Direct setCopyInfoFun(List<CopyFun<D, S>> copyInfoFun) {
+        if (ObjectUtil.notEqual(CorrelateConstants.SubOperate.ADD, this.operateType) && ObjectUtil.notEqual(CorrelateConstants.SubOperate.EDIT, this.operateType)) {
             throw new UtilException("仅允许新增/修改方法使用！");
         }
         if (CollUtil.isNotEmpty(copyInfoFun)) {
@@ -146,6 +147,7 @@ public final class Direct<D extends BaseEntity, S extends BaseEntity> extends Ba
             }).collect(Collectors.toList());
             this.orm.setCopyFields(copyFields);
         }
+        return this;
     }
 
     /**
@@ -172,7 +174,7 @@ public final class Direct<D extends BaseEntity, S extends BaseEntity> extends Ba
      */
     @Data
     @EqualsAndHashCode(callSuper = true)
-    public final static class ORM extends BaseCorrelate.ORM {
+    public final static class ORM extends BaseCorrelate.ORM<ORM> {
 
         @Serial
         private static final long serialVersionUID = 1L;

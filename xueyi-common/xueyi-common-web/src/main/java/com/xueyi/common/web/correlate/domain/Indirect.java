@@ -185,7 +185,7 @@ public final class Indirect<D extends BaseEntity, M extends BasisEntity, S exten
      */
     @Data
     @EqualsAndHashCode(callSuper = true)
-    public final static class ORM extends BaseCorrelate.ORM {
+    public final static class ORM extends BaseCorrelate.ORM<ORM> {
 
         @Serial
         private static final long serialVersionUID = 1L;

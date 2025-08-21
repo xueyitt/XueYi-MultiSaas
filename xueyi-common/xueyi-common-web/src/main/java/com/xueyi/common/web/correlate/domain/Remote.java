@@ -111,7 +111,7 @@ public final class Remote<D extends BaseEntity, S extends BaseEntity> extends Ba
      */
     @Data
     @EqualsAndHashCode(callSuper = true)
-    public final static class ORM extends BaseCorrelate.ORM {
+    public final static class ORM extends BaseCorrelate.ORM<ORM> {
 
         @Serial
         private static final long serialVersionUID = 1L;
