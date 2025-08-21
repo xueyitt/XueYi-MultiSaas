@@ -45,4 +45,8 @@ spring:
       - optional:nacos:application-${spring.profiles.active}.yml?refreshEnabled=true
       - optional:nacos:application-secret-${spring.profiles.active}.yml?refreshEnabled=true
       - optional:nacos:application-datasource-${spring.profiles.active}.yml?refreshEnabled=true
+      # rabbitMQ连接配置（释放并引入xueyi-common-mq-rabbit即启用）
+#      - optional:nacos:application-mq-rabbit-${spring.profiles.active}.yml?refreshEnabled=true
+      # mqtt连接配置（释放并引入xueyi-common-mq-mqtt即启用）
+#      - optional:nacos:application-mq-mqtt-${spring.profiles.active}.yml?refreshEnabled=true
       - optional:nacos:${spring.application.name}-${spring.profiles.active}.yml?refreshEnabled=true
