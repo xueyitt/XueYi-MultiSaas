@@ -36,6 +36,9 @@ public class AjaxResult extends HashMap<String, Object> {
     /** 图片地址 */
     public static final String URL_TAG = "url";
 
+    /** 图片地址 */
+    public static final String ORIGIN_FILE_NAME = "originFileName";
+
     /**
      * 初始化一个新创建的 AjaxResult 对象
      *
@@ -45,6 +48,10 @@ public class AjaxResult extends HashMap<String, Object> {
     public AjaxResult(int code, String msg) {
         super.put(CODE_TAG, code);
         super.put(MSG_TAG, msg);
+    }
+
+    public AjaxResult(String code) {
+        super.put(CODE_TAG, code);
     }
 
     /**
@@ -71,13 +78,17 @@ public class AjaxResult extends HashMap<String, Object> {
      * @param type 返回类型
      * @param msg  返回内容
      * @param url  返回地址
+     * @param originFileName  原始文件名
      */
-    public AjaxResult(int code, String type, String msg, String url) {
+    public AjaxResult(int code, String type, String msg, String url, String originFileName) {
         super.put(CODE_TAG, code);
         super.put(TYPE_TAG, type);
         super.put(MSG_TAG, msg);
         if (StrUtil.isNotEmpty(url)) {
             super.put(URL_TAG, url);
+        }
+        if (StrUtil.isNotEmpty(originFileName)) {
+            super.put(ORIGIN_FILE_NAME, originFileName);
         }
     }
 
@@ -127,8 +138,8 @@ public class AjaxResult extends HashMap<String, Object> {
      * @param url 数据对象
      * @return 成功消息
      */
-    public static AjaxResult success(String msg, String url) {
-        return new AjaxResult(HttpConstants.Status.SUCCESS.getCode(), HttpConstants.ResultType.SUCCESS.getCode(), msg, url);
+    public static AjaxResult success(String msg, String url, String originFileName) {
+        return new AjaxResult(HttpConstants.Status.SUCCESS.getCode(), HttpConstants.ResultType.SUCCESS.getCode(), msg, url, originFileName);
     }
 
     /**
