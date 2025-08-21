@@ -10,6 +10,7 @@ import com.xueyi.common.core.utils.core.ObjectUtil;
 import com.xueyi.common.core.utils.core.StrUtil;
 import com.xueyi.common.mq.rabbit.config.properties.RabbitExchangeProperties;
 import jakarta.annotation.Resource;
+import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.support.converter.Jackson2JsonMessageConverter;
 import org.springframework.amqp.support.converter.MessageConverter;
@@ -18,6 +19,9 @@ import org.springframework.boot.autoconfigure.amqp.RabbitProperties;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.context.annotation.Bean;
 
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -45,8 +49,10 @@ public class RabbitMQConfiguration {
      * 注：修改rabbitMQConnectionFactory需要同步修改MQ_RABBIT_INIT_METHOD的方法名
      */
     @Bean
+    @SneakyThrows
     public String rabbitMQConnectionFactory() {
         Optional.ofNullable(rabbitExchangeProperties).map(RabbitExchangeProperties::getExchangeInfos).filter(CollUtil::isNotEmpty).ifPresent(list -> {
+            log.info("RabbitMQ连接初始化开始...");
             // 创建连接工厂
             ConnectionFactory factory = new ConnectionFactory();
             list.forEach(item -> {
@@ -84,9 +90,21 @@ public class RabbitMQConfiguration {
                                 String queueName = StrUtil.format("{}{}", evnName, queueInfo.getName());
                                 Map<String, Object> arguments = MapUtil.isNotEmpty(queueInfo.getParams()) ? queueInfo.getParams() : null;
                                 channel.queueDeclare(queueName, queueInfo.getDurable(), queueInfo.getExclusive(), queueInfo.getAutoDelete(), arguments);
+                                List<String> routingKeyList = Optional.ofNullable(queueInfo.getRoutingKeyList()).orElseGet(ArrayList::new);
+                                if(ObjectUtil.isNotNull(queueInfo.getRoutingKey())) {
+                                    routingKeyList.add(queueInfo.getRoutingKey());
+                                }
                                 // 将Queue绑定到Exchange
-                                String routingKeyName = StrUtil.format("{}{}", evnName, queueInfo.getRoutingKey());
-                                channel.queueBind(queueName, exchangeName, routingKeyName);
+                                if (CollUtil.isNotEmpty(routingKeyList)) {
+                                    routingKeyList.forEach(routingKeyItem -> {
+                                        String routingKeyNameItem = StrUtil.format("{}{}", evnName, routingKeyItem);
+                                        try {
+                                            channel.queueBind(queueName, exchangeName, routingKeyNameItem);
+                                        } catch (IOException e) {
+                                            log.error("RabbitMQ子连接创建失败, 队列名称: {}, 路由规则: {}, 原因：{}\n", queueName, routingKeyNameItem, e.getMessage(), e);
+                                        }
+                                    });
+                                }
                             } catch (Exception e) {
                                 log.error("RabbitMQ连接创建失败，原因：{}\n", e.getMessage(), e);
                             }
@@ -96,6 +114,7 @@ public class RabbitMQConfiguration {
                     log.error("RabbitMQ连接创建失败，原因：{}\n", e.getMessage(), e);
                 }
             });
+            log.info("RabbitMQ连接初始化完成");
         });
         return StrUtil.EMPTY;
     }

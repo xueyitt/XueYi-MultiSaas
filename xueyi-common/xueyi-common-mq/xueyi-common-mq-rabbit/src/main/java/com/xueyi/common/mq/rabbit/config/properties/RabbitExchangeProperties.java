@@ -78,6 +78,9 @@ public class RabbitExchangeProperties {
             /** 路由键 */
             private String routingKey;
 
+            /** 路由键集合 */
+            private List<String> routingKeyList;
+
             /** 队列名称 */
             private String name;
 

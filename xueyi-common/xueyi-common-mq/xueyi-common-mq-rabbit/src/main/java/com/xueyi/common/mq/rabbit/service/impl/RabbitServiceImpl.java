@@ -1,8 +1,11 @@
 package com.xueyi.common.mq.rabbit.service.impl;
 
 import com.xueyi.common.core.constant.basic.EvnConstants;
+import com.xueyi.common.core.utils.core.CollUtil;
+import com.xueyi.common.core.utils.core.ObjectUtil;
 import com.xueyi.common.core.utils.core.StrUtil;
 import com.xueyi.common.mq.rabbit.config.properties.RabbitExchangeProperties;
+import com.xueyi.common.mq.rabbit.domain.MqMsgInfo;
 import com.xueyi.common.mq.rabbit.service.RabbitService;
 import jakarta.annotation.Resource;
 import lombok.Getter;
@@ -11,6 +14,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.context.annotation.Bean;
 import org.springframework.stereotype.Component;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.TimeUnit;
 
 /**
  * RabbitMQ消息 工具类
@@ -56,15 +63,38 @@ public class RabbitServiceImpl implements RabbitService {
 
     @Override
     @SneakyThrows
-    public void convertAndSendDelayed(String exchangeName, String routingKey, Object object, long delayInSeconds, long expirationSeconds) {
-        log.info("发送延时消息：交换机名称：{}，路由键：{}，消息内容：{}，延时时间：{}秒", getEvnPrefix(exchangeName), getEvnPrefix(routingKey), object, delayInSeconds);
+    public void convertAndSendDelayed(String exchangeName, String routingKey, Object object, long delayInTime, long expirationSeconds, TimeUnit timeUnit) {
+        // 将delayInTime转换为毫秒
+        long delayInMillis = Optional.ofNullable(timeUnit)
+                .map(unit -> unit.toMillis(delayInTime))
+                .orElse(delayInTime);
+        log.info("发送延时消息：交换机名称：{}，路由键：{}，消息内容：{}，延时时间：{}秒", getEvnPrefix(exchangeName), getEvnPrefix(routingKey), object, delayInTime/1000);
         rabbitTemplate.convertAndSend(getEvnPrefix(exchangeName), getEvnPrefix(routingKey), object,
                 message -> {
                     // 设置延时时间（毫秒）
-                    message.getMessageProperties().setDelayLong(delayInSeconds * 1000);
+                    message.getMessageProperties().setDelayLong(delayInMillis);
                     // 设置消息持续时间（毫秒）
                     message.getMessageProperties().setExpiration(String.valueOf(expirationSeconds * 1000));
                     return message;
                 });
+    }
+
+    @Override
+    @SneakyThrows
+    public void sendMsg(MqMsgInfo mqMsgInfo) {
+        Optional.ofNullable(mqMsgInfo).ifPresent(info -> {
+            if (ObjectUtil.isNotNull(info.getDelayTime()) && info.getDelayTime() > 0) {
+                convertAndSendDelayed(info.getExchangeName(), info.getRoutingKey(), info.getMsgInfo(), info.getDelayTime(), 300, ObjectUtil.getObjOrNullElse(info.getTimeUnit(),TimeUnit.SECONDS));
+            } else {
+                convertAndSend(info.getExchangeName(), info.getRoutingKey(), info.getMsgInfo());
+            }
+        });
+    }
+
+    @Override
+    @SneakyThrows
+    public void batchSendMsg(List<MqMsgInfo> mqMsgInfoList) {
+        Optional.ofNullable(mqMsgInfoList).filter(CollUtil::isNotEmpty).ifPresent(list ->
+                list.forEach(this::sendMsg));
     }
 }

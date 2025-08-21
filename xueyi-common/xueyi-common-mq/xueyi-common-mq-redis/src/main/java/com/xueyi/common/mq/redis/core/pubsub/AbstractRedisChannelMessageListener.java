@@ -43,6 +43,8 @@ public abstract class AbstractRedisChannelMessageListener<T extends AbstractRedi
 
     /**
      * 获得 Sub 订阅的 Redis Channel 通道
+     *
+     * @return channel
      */
     public final String getChannel() {
         return channel;
