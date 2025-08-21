@@ -2,6 +2,7 @@ com.xueyi.system.api.organize.feign.factory.RemoteDeptFallbackFactory
 com.xueyi.system.api.organize.feign.factory.RemotePostFallbackFactory
 com.xueyi.system.api.organize.feign.factory.RemoteUserFallbackFactory
 com.xueyi.system.api.authority.feign.factory.RemoteAdminLoginFallbackFactory
+com.xueyi.system.api.authority.feign.factory.RemoteExternalLoginFallbackFactory
 com.xueyi.system.api.authority.feign.factory.RemoteMenuFallbackFactory
 com.xueyi.system.api.authority.feign.factory.RemoteClientFallbackFactory
 com.xueyi.system.api.dict.feign.factory.RemoteConfigFallbackFactory

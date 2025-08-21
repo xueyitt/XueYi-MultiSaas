@@ -62,7 +62,7 @@ public class DataScope implements Serializable {
     private Set<Long> userScope;
 
     public boolean isLessor() {
-        return StrUtil.equals(SecurityConstants.TenantType.ADMIN.getCode(), isLessor);
+        return SecurityConstants.TenantType.isLessor(isLessor);
     }
 
     public boolean isAdmin() {

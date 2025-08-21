@@ -24,8 +24,11 @@ public class LoginUser extends BaseLoginUser<SysUserDto> {
     /** 数据权限 */
     private DataScope scope;
 
-    /** 路由路径映射列表 */
+    /** 路由路径映射列表|适用于V2 */
     private Map<String, String> routeURL;
+
+    /** 模块路由路径映射列表 */
+    private Map<String, ModuleRouteURLVo> moduleRouteURL;
 
     /** 账户类型 */
     private SecurityConstants.AccountType accountType = SecurityConstants.AccountType.ADMIN;
@@ -39,7 +42,7 @@ public class LoginUser extends BaseLoginUser<SysUserDto> {
         setUserType(user.getUserType());
         setPassword(user.getPassword());
     }
-
+    
     /** 初始化权限范围 */
     public DataScope getDataScope() {
         scope.setEnterpriseId(enterpriseId);
@@ -52,6 +55,6 @@ public class LoginUser extends BaseLoginUser<SysUserDto> {
     /** 初始化路由路径映射列表 */
     public void initRouteURL() {
         routeURL = null;
+        moduleRouteURL = null;
     }
-
 }
