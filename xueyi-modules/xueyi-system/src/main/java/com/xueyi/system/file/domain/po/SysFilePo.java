@@ -1,9 +1,8 @@
 package com.xueyi.system.file.domain.po;
 
-import com.xueyi.common.core.web.tenant.base.TBaseEntity;
-import com.xueyi.system.file.domain.dto.SysFileDto;
-import com.xueyi.common.core.annotation.Excel;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.xueyi.common.core.annotation.Excel;
+import com.xueyi.common.core.web.tenant.base.TBaseEntity;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -12,7 +11,7 @@ import java.io.Serial;
 import static com.xueyi.common.core.constant.basic.EntityConstants.REMARK;
 
 /**
- * 系统服务 | 素材模块 | 文件 持久化对象
+ * 系统服务|素材模块|文件 持久化对象
  *
  * @author xueyi
  */

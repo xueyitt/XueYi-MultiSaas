@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 import java.util.List;
 
 /**
- * 系统服务 | 组织模块 | 组织 合成通用结构对象
+ * 系统服务|组织模块|组织 合成通用结构对象
  *
  * @author xueyi
  */
@@ -43,18 +43,18 @@ public class SysOrganizeTree {
     public SysOrganizeTree(SysDeptDto dept) {
         this.id = dept.getId();
         this.parentId = dept.getParentId();
-        this.label = "部门 | " + dept.getName();
+        this.label = "部门|" + dept.getName();
         this.status = dept.getStatus();
         this.type = OrganizeConstants.OrganizeType.DEPT.getCode();
     }
 
     /**
-     * 岗位转换 | 岗位的父级设置为部门
+     * 岗位转换|岗位的父级设置为部门
      */
     public SysOrganizeTree(SysPostDto post) {
         this.id = post.getId();
         this.parentId = post.getDeptId();
-        this.label = "岗位 | " + post.getName();
+        this.label = "岗位|" + post.getName();
         this.status = post.getStatus();
         this.type = OrganizeConstants.OrganizeType.POST.getCode();
     }

@@ -37,7 +37,7 @@ public class SysAuthTree extends BasisEntity {
     /** 状态 */
     private String status;
 
-    /** 类型（0 模块 1 菜单） */
+    /** 类型（0|模块 1|菜单） */
     private String type;
 
     /** 子部门/岗位 */

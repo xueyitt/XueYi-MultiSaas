@@ -14,7 +14,7 @@ import java.util.List;
 import static com.xueyi.common.core.constant.basic.SecurityConstants.CREATE_BY;
 
 /**
- * 系统服务 | 消息模块 | 通知公告管理 服务层处理
+ * 系统服务|消息模块|通知公告管理 服务层处理
  *
  * @author xueyi
  */
@@ -22,7 +22,7 @@ import static com.xueyi.common.core.constant.basic.SecurityConstants.CREATE_BY;
 public class SysNoticeServiceImpl extends BaseServiceImpl<SysNoticeQuery, SysNoticeDto, SysNoticeCorrelate, ISysNoticeManager> implements ISysNoticeService {
 
     /**
-     * 查询通知公告对象列表 | 数据权限
+     * 查询通知公告对象列表|数据权限
      *
      * @param notice 通知公告对象
      * @return 通知公告对象集合

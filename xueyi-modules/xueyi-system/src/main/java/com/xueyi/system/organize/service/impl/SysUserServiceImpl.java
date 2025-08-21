@@ -24,7 +24,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 系统服务 | 组织模块 | 用户管理 服务层处理
+ * 系统服务|组织模块|用户管理 服务层处理
  *
  * @author xueyi
  */
@@ -46,7 +46,17 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserQuery, SysUserDto
     }
 
     /**
-     * 用户登录校验 | 查询用户信息
+     * 登录校验|登录超级管理员用户
+     *
+     * @return 用户对象
+     */
+    @Override
+    public SysUserDto loginByAdminUser() {
+        return baseManager.loginByAdminUser();
+    }
+
+    /**
+     * 用户登录校验|查询用户信息
      *
      * @param userName 用户账号
      * @param password 密码
@@ -58,7 +68,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserQuery, SysUserDto
     }
 
     /**
-     * 根据Id查询用户信息对象 | 含角色组
+     * 根据Id查询用户信息对象|含角色组
      *
      * @param id Id
      * @return 用户信息对象
@@ -81,7 +91,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserQuery, SysUserDto
     }
 
     /**
-     * 新增用户 | 内部调用
+     * 新增用户|内部调用
      *
      * @param user 用户对象
      * @return 结果
@@ -93,7 +103,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserQuery, SysUserDto
     }
 
     /**
-     * 查询用户对象列表 | 数据权限 | 附加数据
+     * 查询用户对象列表|数据权限|附加数据
      *
      * @param user 用户对象
      * @return 用户对象集合
@@ -184,7 +194,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserQuery, SysUserDto
      *
      * @param id       Id
      * @param userName 用户账号
-     * @return 结果 | true/false 唯一/不唯一
+     * @return 结果|true/false 唯一/不唯一
      */
     @Override
     public boolean checkUserNameUnique(Serializable id, String userName) {
@@ -196,7 +206,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserQuery, SysUserDto
      *
      * @param id    用户Id
      * @param phone 手机号码
-     * @return 结果 | true/false 唯一/不唯一
+     * @return 结果|true/false 唯一/不唯一
      */
     @Override
     public boolean checkPhoneUnique(Long id, String phone) {
@@ -208,7 +218,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserQuery, SysUserDto
      *
      * @param id    用户Id
      * @param email email
-     * @return 结果 | true/false 唯一/不唯一
+     * @return 结果|true/false 唯一/不唯一
      */
     @Override
     public boolean checkEmailUnique(Long id, String email) {
@@ -219,7 +229,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserQuery, SysUserDto
      * 校验用户是否允许操作
      *
      * @param id 用户Id
-     * @return 结果 | true/false 允许/禁止
+     * @return 结果|true/false 允许/禁止
      */
     @Override
     public boolean checkUserAllowed(Long id) {

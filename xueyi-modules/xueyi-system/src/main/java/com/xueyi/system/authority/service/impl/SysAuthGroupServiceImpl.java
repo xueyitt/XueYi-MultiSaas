@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 系统服务 | 权限模块 | 企业权限组管理 服务层处理
+ * 系统服务|权限模块|企业权限组管理 服务层处理
  *
  * @author xueyi
  */
@@ -34,10 +34,10 @@ public class SysAuthGroupServiceImpl extends BaseServiceImpl<SysAuthGroupQuery, 
     }
 
     /**
-     * 查询系统服务 | 权限模块 | 企业权限组对象列表 | 数据权限
+     * 查询系统服务|权限模块|企业权限组对象列表|数据权限
      *
-     * @param authGroup 系统服务 | 权限模块 | 企业权限组对象
-     * @return 系统服务 | 权限模块 | 企业权限组对象集合
+     * @param authGroup 系统服务|权限模块|企业权限组对象
+     * @return 系统服务|权限模块|企业权限组对象集合
      */
     @Override
     //@DataScope(userAlias = "createBy", mapperScope = {"SysAuthGroupMapper"})

@@ -13,7 +13,7 @@ import com.xueyi.system.monitor.mapper.SysOperateLogMapper;
 import org.springframework.stereotype.Component;
 
 /**
- * 系统服务 | 监控模块 | 操作日志管理 数据封装层处理
+ * 系统服务|监控模块|操作日志管理 数据封装层处理
  *
  * @author xueyi
  */
@@ -29,16 +29,16 @@ public class SysOperateLogManagerImpl extends BaseManagerImpl<SysOperateLogQuery
     }
 
     /**
-     * 查询条件构造 | 列表查询
+     * 查询条件构造|列表查询
      *
-     * @param operateLog 数据查询对象
+     * @param query 数据查询对象
      */
     @Override
-    protected LambdaQueryWrapper<SysOperateLogPo> selectListQuery(SysOperateLogQuery operateLog) {
-        return Wrappers.<SysOperateLogPo>query(operateLog).lambda()
+    protected LambdaQueryWrapper<SysOperateLogPo> selectListQuery(SysOperateLogQuery query) {
+        return super.selectListQuery(query)
                 .func(i -> {
-                    if (ObjectUtil.isAllNotEmpty(operateLog.getOperateTimeStart(), operateLog.getOperateTimeEnd())) {
-                        i.between(SysOperateLogPo::getOperateTime, operateLog.getOperateTimeStart(), operateLog.getOperateTimeEnd());
+                    if (ObjectUtil.isAllNotEmpty(query.getOperateTimeStart(), query.getOperateTimeEnd())) {
+                        i.between(SysOperateLogPo::getOperateTime, query.getOperateTimeStart(), query.getOperateTimeEnd());
                     }
                 });
     }

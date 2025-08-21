@@ -22,40 +22,40 @@ import static com.xueyi.common.web.correlate.contant.CorrelateConstants.SubOpera
 import static com.xueyi.common.web.correlate.contant.CorrelateConstants.SubOperate.SELECT;
 
 /**
- * 系统服务 | 权限模块 | 企业权限组 关联映射
+ * 系统服务|权限模块|企业权限组 关联映射
  */
 @Getter
 @AllArgsConstructor
 public enum SysAuthGroupCorrelate implements CorrelateService {
 
-    INFO_LIST("默认列表|（企业权限组-菜单关联 | 企业权限组-模块关联）", new ArrayList<>() {{
-        // 企业权限组 | 企业权限组-菜单关联
+    INFO_LIST("默认列表|（企业权限组-菜单关联|企业权限组-模块关联）", new ArrayList<>() {{
+        // 企业权限组|企业权限组-菜单关联
         add(new Indirect<>(SELECT, SysAuthGroupMenuMergeMapper.class, SysAuthGroupMenuMerge::getAuthGroupId, SysAuthGroupMenuMerge::getMenuId, SysAuthGroupDto::getId, SysAuthGroupDto::getMenuIds));
-        // 企业权限组 | 企业权限组-模块关联
+        // 企业权限组|企业权限组-模块关联
         add(new Indirect<>(SELECT, SysAuthGroupModuleMergeMapper.class, SysAuthGroupModuleMerge::getAuthGroupId, SysAuthGroupModuleMerge::getModuleId, SysAuthGroupDto::getId, SysAuthGroupDto::getModuleIds));
     }}),
-    BASE_ADD("默认新增|（企业权限组-菜单关联 | 企业权限组-模块关联）", new ArrayList<>() {{
-        // 企业权限组 | 企业权限组-菜单关联
+    BASE_ADD("默认新增|（企业权限组-菜单关联|企业权限组-模块关联）", new ArrayList<>() {{
+        // 企业权限组|企业权限组-菜单关联
         add(new Indirect<>(ADD, SysAuthGroupMenuMergeMapper.class, SysAuthGroupMenuMerge::getAuthGroupId, SysAuthGroupMenuMerge::getMenuId, SysAuthGroupDto::getId, SysAuthGroupDto::getMenuIds));
-        // 企业权限组 | 企业权限组-模块关联
+        // 企业权限组|企业权限组-模块关联
         add(new Indirect<>(ADD, SysAuthGroupModuleMergeMapper.class, SysAuthGroupModuleMerge::getAuthGroupId, SysAuthGroupModuleMerge::getModuleId, SysAuthGroupDto::getId, SysAuthGroupDto::getModuleIds));
     }}),
-    BASE_EDIT("默认修改|（企业权限组-菜单关联 | 企业权限组-模块关联）", new ArrayList<>() {{
-        // 企业权限组 | 企业权限组-菜单关联
+    BASE_EDIT("默认修改|（企业权限组-菜单关联|企业权限组-模块关联）", new ArrayList<>() {{
+        // 企业权限组|企业权限组-菜单关联
         add(new Indirect<>(SELECT, SysAuthGroupMenuMergeMapper.class, SysAuthGroupMenuMerge::getAuthGroupId, SysAuthGroupMenuMerge::getMenuId, SysAuthGroupDto::getId, SysAuthGroupDto::getMenuIds));
-        // 企业权限组 | 企业权限组-模块关联
+        // 企业权限组|企业权限组-模块关联
         add(new Indirect<>(SELECT, SysAuthGroupModuleMergeMapper.class, SysAuthGroupModuleMerge::getAuthGroupId, SysAuthGroupModuleMerge::getModuleId, SysAuthGroupDto::getId, SysAuthGroupDto::getModuleIds));
-        // 企业权限组 | 企业权限组-菜单关联
+        // 企业权限组|企业权限组-菜单关联
         add(new Indirect<>(EDIT, SysAuthGroupMenuMergeMapper.class, SysAuthGroupMenuMerge::getAuthGroupId, SysAuthGroupMenuMerge::getMenuId, SysAuthGroupDto::getId, SysAuthGroupDto::getMenuIds));
-        // 企业权限组 | 企业权限组-模块关联
+        // 企业权限组|企业权限组-模块关联
         add(new Indirect<>(EDIT, SysAuthGroupModuleMergeMapper.class, SysAuthGroupModuleMerge::getAuthGroupId, SysAuthGroupModuleMerge::getModuleId, SysAuthGroupDto::getId, SysAuthGroupDto::getModuleIds));
     }}),
-    BASE_DEL("默认删除|（企业权限组-菜单关联 | 企业权限组-模块关联 | 企业-企业权限组关联）", new ArrayList<>() {{
-        // 企业权限组 | 企业权限组-菜单关联
+    BASE_DEL("默认删除|（企业权限组-菜单关联|企业权限组-模块关联|企业-企业权限组关联）", new ArrayList<>() {{
+        // 企业权限组|企业权限组-菜单关联
         add(new Indirect<>(DELETE, SysAuthGroupMenuMergeMapper.class, SysAuthGroupMenuMerge::getAuthGroupId, SysAuthGroupDto::getId));
-        // 企业权限组 | 企业权限组-模块关联
+        // 企业权限组|企业权限组-模块关联
         add(new Indirect<>(DELETE, SysAuthGroupModuleMergeMapper.class, SysAuthGroupModuleMerge::getAuthGroupId, SysAuthGroupDto::getId));
-        // 企业权限组 | 企业-企业权限组关联
+        // 企业权限组|企业-企业权限组关联
         add(new Indirect<>(DELETE, SysTenantAuthGroupMergeMapper.class, SysTenantAuthGroupMerge::getAuthGroupId, SysAuthGroupDto::getId));
     }});
 

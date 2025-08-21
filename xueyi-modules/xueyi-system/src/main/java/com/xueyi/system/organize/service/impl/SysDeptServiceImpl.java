@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 系统服务 | 组织模块 | 部门管理 服务层处理
+ * 系统服务|组织模块|部门管理 服务层处理
  *
  * @author xueyi
  */
@@ -37,7 +37,7 @@ public class SysDeptServiceImpl extends TreeServiceImpl<SysDeptQuery, SysDeptDto
     }
 
     /**
-     * 根据Id查询部门信息对象 | 含角色组
+     * 根据Id查询部门信息对象|含角色组
      *
      * @param id Id
      * @return 部门信息对象
@@ -60,7 +60,7 @@ public class SysDeptServiceImpl extends TreeServiceImpl<SysDeptQuery, SysDeptDto
     }
 
     /**
-     * 新增部门 | 内部调用
+     * 新增部门|内部调用
      *
      * @param dept 部门对象
      * @return 结果
@@ -72,7 +72,7 @@ public class SysDeptServiceImpl extends TreeServiceImpl<SysDeptQuery, SysDeptDto
     }
 
     /**
-     * 查询部门对象列表 | 数据权限 | 附加数据
+     * 查询部门对象列表|数据权限|附加数据
      *
      * @param dept 部门对象
      * @return 部门对象集合

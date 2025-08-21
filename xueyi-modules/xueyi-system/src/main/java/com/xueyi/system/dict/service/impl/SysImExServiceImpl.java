@@ -43,11 +43,11 @@ public class SysImExServiceImpl extends BaseServiceImpl<SysImExQuery, SysImExDto
     /** 缓存定义 */
     @Override
     public CacheModel getCacheModel() {
-        return new CacheModel(ConfigConstants.CacheType.SYS_IM_EX_KEY.getCode(), ConfigConstants.CacheType.SYS_IM_EX_KEY.getIsTenant());
+        return new CacheModel(ConfigConstants.CacheType.SYS_IM_EX_KEY);
     }
 
     /**
-     * 查询数据对象列表 | 数据权限 | 附加数据
+     * 查询数据对象列表|数据权限|附加数据
      *
      * @param query 数据查询对象
      * @return 数据对象集合
@@ -118,7 +118,7 @@ public class SysImExServiceImpl extends BaseServiceImpl<SysImExQuery, SysImExDto
      *
      * @param id   配置Id
      * @param code 配置编码
-     * @return 结果 | true/false 唯一/不唯一
+     * @return 结果|true/false 唯一/不唯一
      */
     @Override
     @TenantIgnore
@@ -232,7 +232,7 @@ public class SysImExServiceImpl extends BaseServiceImpl<SysImExQuery, SysImExDto
      */
     @Override
     public void clearCache() {
-        Collection<String> keys = redisService.keys(RedisConstants.CacheKey.IM_EX_KEY.getCacheName(StrUtil.ASTERISK));
+        Collection<String> keys = redisService.keys(ConfigConstants.CacheKey.IM_EX_KEY.getCacheName(StrUtil.ASTERISK));
         if (CollUtil.isNotEmpty(keys)) {
             redisService.deleteObject(keys);
         }
@@ -242,7 +242,7 @@ public class SysImExServiceImpl extends BaseServiceImpl<SysImExQuery, SysImExDto
      * 缓存更新
      *
      * @param operate       服务层 - 操作类型
-     * @param operateCache  缓存操作类型
+     * @param cacheOperateType  缓存操作类型
      * @param dto           数据对象
      * @param dtoList       数据对象集合
      * @param cacheKey      缓存编码
@@ -251,14 +251,14 @@ public class SysImExServiceImpl extends BaseServiceImpl<SysImExQuery, SysImExDto
      * @param cacheValueFun 缓存值定义方法
      */
     @Override
-    public void refreshCache(OperateConstants.ServiceType operate, RedisConstants.OperateType operateCache, SysImExDto dto, Collection<SysImExDto> dtoList,
+    public void refreshCache(OperateConstants.ServiceType operate, RedisConstants.OperateType cacheOperateType, SysImExDto dto, Collection<SysImExDto> dtoList,
                              String cacheKey, Boolean isTenant, Function<? super SysImExDto, String> cacheKeyFun, Function<? super SysImExDto, Object> cacheValueFun) {
         // 默认缓存管理方法
-        super.refreshCache(operate, operateCache, dto, dtoList, cacheKey, isTenant, SysImExDto::getCode, cacheValueFun);
+        super.refreshCache(operate, cacheOperateType, dto, dtoList, cacheKey, isTenant, SysImExDto::getCode, cacheValueFun);
         // 路由缓存管理方法
         if (SecurityUtils.isCommonTenant()) {
             ConfigConstants.CacheType routeCacheKey = ConfigConstants.CacheType.ROUTE_IM_EX_KEY;
-            super.refreshCache(operate, operateCache, dto, dtoList, routeCacheKey.getCode(), routeCacheKey.getIsTenant(), SysImExDto::getCode, Function.identity());
+            super.refreshCache(operate, cacheOperateType, dto, dtoList, routeCacheKey.getCode(), routeCacheKey.getIsTenant(), SysImExDto::getCode, Function.identity());
         }
     }
 }

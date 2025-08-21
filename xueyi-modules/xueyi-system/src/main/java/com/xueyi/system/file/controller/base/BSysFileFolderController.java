@@ -6,7 +6,7 @@ import com.xueyi.system.file.domain.query.SysFileFolderQuery;
 import com.xueyi.system.file.service.ISysFileFolderService;
 
 /**
- * 系统服务 | 素材模块 | 文件分类管理 | 通用 业务处理
+ * 系统服务|素材模块|文件分类管理|通用 业务处理
  *
  * @author xueyi
  */

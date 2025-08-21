@@ -13,7 +13,7 @@ import com.xueyi.system.authority.service.ISysMenuService;
 import java.util.List;
 
 /**
- * 系统服务 | 权限模块 | 菜单管理 | 通用 业务处理
+ * 系统服务|权限模块|菜单管理|通用 业务处理
  *
  * @author xueyi
  */
@@ -42,7 +42,7 @@ public class BSysMenuController extends TreeController<SysMenuQuery, SysMenuDto,
     }
 
     /**
-     * 树型 树死循环逻辑校验 | 父节点不能为自己或自己的子节点
+     * 树型 树死循环逻辑校验|父节点不能为自己或自己的子节点
      *
      * @param dto 待修改数据对象
      */

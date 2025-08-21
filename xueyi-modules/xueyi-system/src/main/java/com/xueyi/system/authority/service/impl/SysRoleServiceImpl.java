@@ -18,7 +18,7 @@ import java.util.Map;
 import static com.xueyi.common.core.constant.basic.SecurityConstants.CREATE_BY;
 
 /**
- * 系统服务 | 权限模块 | 角色管理 服务层处理
+ * 系统服务|权限模块|角色管理 服务层处理
  *
  * @author xueyi
  */
@@ -37,7 +37,7 @@ public class SysRoleServiceImpl extends BaseServiceImpl<SysRoleQuery, SysRoleDto
     }
 
     /**
-     * 查询角色对象列表 | 数据权限 | 附加数据
+     * 查询角色对象列表|数据权限|附加数据
      *
      * @param role 角色对象
      * @return 角色对象集合
@@ -49,7 +49,7 @@ public class SysRoleServiceImpl extends BaseServiceImpl<SysRoleQuery, SysRoleDto
     }
 
     /**
-     * 根据Id查询角色信息对象 | 含功能权限
+     * 根据Id查询角色信息对象|含功能权限
      *
      * @param id Id
      * @return 角色信息对象
@@ -60,7 +60,7 @@ public class SysRoleServiceImpl extends BaseServiceImpl<SysRoleQuery, SysRoleDto
     }
 
     /**
-     * 根据Id查询角色信息对象 | 含数据权限
+     * 根据Id查询角色信息对象|含数据权限
      *
      * @param id Id
      * @return 角色信息对象

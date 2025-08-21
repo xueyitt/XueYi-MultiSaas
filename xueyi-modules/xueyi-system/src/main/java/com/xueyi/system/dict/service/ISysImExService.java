@@ -34,7 +34,7 @@ public interface ISysImExService extends IBaseService<SysImExQuery, SysImExDto> 
      *
      * @param id   配置Id
      * @param code 配置编码
-     * @return 结果 | true/false 唯一/不唯一
+     * @return 结果|true/false 唯一/不唯一
      */
     boolean checkCodeUnique(Long id, String code);
 }

@@ -4,7 +4,7 @@ import com.xueyi.system.api.model.LoginUser;
 import com.xueyi.system.monitor.domain.dto.SysUserOnline;
 
 /**
- * 系统服务 | 监控模块 | 在线用户监控 服务层
+ * 系统服务|监控模块|在线用户监控 服务层
  *
  * @author xueyi
  */

@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 import java.io.Serial;
 
 /**
- * 系统服务 | 组织模块 | 组织-角色关联（角色绑定） 持久化对象
+ * 系统服务|组织模块|组织-角色关联（角色绑定） 持久化对象
  *
  * @author xueyi
  */

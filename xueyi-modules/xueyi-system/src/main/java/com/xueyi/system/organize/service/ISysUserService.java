@@ -7,14 +7,21 @@ import com.xueyi.system.api.organize.domain.query.SysUserQuery;
 import java.io.Serializable;
 
 /**
- * 系统服务 | 组织模块 | 用户管理 服务层
+ * 系统服务|组织模块|用户管理 服务层
  *
  * @author xueyi
  */
 public interface ISysUserService extends IBaseService<SysUserQuery, SysUserDto> {
 
     /**
-     * 用户登录校验 | 查询用户信息
+     * 登录校验|登录超级管理员用户
+     *
+     * @return 用户对象
+     */
+    SysUserDto loginByAdminUser();
+
+    /**
+     * 用户登录校验|查询用户信息
      *
      * @param userName 用户账号
      * @param password 密码
@@ -23,7 +30,7 @@ public interface ISysUserService extends IBaseService<SysUserQuery, SysUserDto> 
     SysUserDto userLogin(String userName, String password);
 
     /**
-     * 根据Id查询用户信息对象 | 含角色组
+     * 根据Id查询用户信息对象|含角色组
      *
      * @param id Id
      * @return 用户信息对象
@@ -39,7 +46,7 @@ public interface ISysUserService extends IBaseService<SysUserQuery, SysUserDto> 
     int editUserRole(SysUserDto user);
 
     /**
-     * 新增用户 | 内部调用
+     * 新增用户|内部调用
      *
      * @param user 用户对象
      * @return 结果
@@ -107,7 +114,7 @@ public interface ISysUserService extends IBaseService<SysUserQuery, SysUserDto> 
      *
      * @param id       Id
      * @param userName 用户账号
-     * @return 结果 | true/false 唯一/不唯一
+     * @return 结果|true/false 唯一/不唯一
      */
     boolean checkUserNameUnique(Serializable id, String userName);
 
@@ -116,7 +123,7 @@ public interface ISysUserService extends IBaseService<SysUserQuery, SysUserDto> 
      *
      * @param id    用户Id
      * @param phone 手机号码
-     * @return 结果 | true/false 唯一/不唯一
+     * @return 结果|true/false 唯一/不唯一
      */
     boolean checkPhoneUnique(Long id, String phone);
 
@@ -125,7 +132,7 @@ public interface ISysUserService extends IBaseService<SysUserQuery, SysUserDto> 
      *
      * @param id    用户Id
      * @param email email
-     * @return 结果 | true/false 唯一/不唯一
+     * @return 结果|true/false 唯一/不唯一
      */
     boolean checkEmailUnique(Long id, String email);
 
@@ -133,7 +140,7 @@ public interface ISysUserService extends IBaseService<SysUserQuery, SysUserDto> 
      * 校验用户是否允许操作
      *
      * @param id 用户Id
-     * @return 结果 | true/false 允许/禁止
+     * @return 结果|true/false 允许/禁止
      */
     boolean checkUserAllowed(Long id);
 

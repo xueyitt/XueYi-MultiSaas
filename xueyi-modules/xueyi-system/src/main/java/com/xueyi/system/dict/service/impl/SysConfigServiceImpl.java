@@ -33,7 +33,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * 系统服务 | 字典模块 | 参数管理 服务层实现
+ * 系统服务|字典模块|参数管理 服务层实现
  *
  * @author xueyi
  */
@@ -43,11 +43,11 @@ public class SysConfigServiceImpl extends BaseServiceImpl<SysConfigQuery, SysCon
     /** 缓存定义 */
     @Override
     public CacheModel getCacheModel() {
-        return new CacheModel(ConfigConstants.CacheType.SYS_CONFIG_KEY.getCode(), ConfigConstants.CacheType.SYS_CONFIG_KEY.getIsTenant());
+        return new CacheModel(ConfigConstants.CacheType.SYS_CONFIG_KEY);
     }
 
     /**
-     * 查询数据对象列表 | 数据权限 | 附加数据
+     * 查询数据对象列表|数据权限|附加数据
      *
      * @param query 数据查询对象
      * @return 数据对象集合
@@ -118,7 +118,7 @@ public class SysConfigServiceImpl extends BaseServiceImpl<SysConfigQuery, SysCon
      *
      * @param id         参数Id
      * @param configCode 参数编码
-     * @return 结果 | true/false 唯一/不唯一
+     * @return 结果|true/false 唯一/不唯一
      */
     @Override
     @TenantIgnore
@@ -130,7 +130,7 @@ public class SysConfigServiceImpl extends BaseServiceImpl<SysConfigQuery, SysCon
      * 校验是否为内置参数
      *
      * @param id 参数Id
-     * @return 结果 | true/false 是/否
+     * @return 结果|true/false 是/否
      */
     @Override
     public boolean checkIsBuiltIn(Long id) {
@@ -243,7 +243,7 @@ public class SysConfigServiceImpl extends BaseServiceImpl<SysConfigQuery, SysCon
      */
     @Override
     public void clearCache() {
-        Collection<String> keys = redisService.keys(RedisConstants.CacheKey.CONFIG_KEY.getCacheName(StrUtil.ASTERISK));
+        Collection<String> keys = redisService.keys(ConfigConstants.CacheKey.CONFIG_KEY.getCacheName(StrUtil.ASTERISK));
         if (CollUtil.isNotEmpty(keys)) {
             redisService.deleteObject(keys);
         }
@@ -253,7 +253,7 @@ public class SysConfigServiceImpl extends BaseServiceImpl<SysConfigQuery, SysCon
      * 缓存更新
      *
      * @param operate       服务层 - 操作类型
-     * @param operateCache  缓存操作类型
+     * @param cacheOperateType  缓存操作类型
      * @param dto           数据对象
      * @param dtoList       数据对象集合
      * @param cacheKey      缓存编码
@@ -262,14 +262,14 @@ public class SysConfigServiceImpl extends BaseServiceImpl<SysConfigQuery, SysCon
      * @param cacheValueFun 缓存值定义方法
      */
     @Override
-    public void refreshCache(OperateConstants.ServiceType operate, RedisConstants.OperateType operateCache, SysConfigDto dto, Collection<SysConfigDto> dtoList,
+    public void refreshCache(OperateConstants.ServiceType operate, RedisConstants.OperateType cacheOperateType, SysConfigDto dto, Collection<SysConfigDto> dtoList,
                              String cacheKey, Boolean isTenant, Function<? super SysConfigDto, String> cacheKeyFun, Function<? super SysConfigDto, Object> cacheValueFun) {
         // 默认缓存管理方法
-        super.refreshCache(operate, operateCache, dto, dtoList, cacheKey, isTenant, SysConfigDto::getCode, SysConfigDto::getValue);
+        super.refreshCache(operate, cacheOperateType, dto, dtoList, cacheKey, isTenant, SysConfigDto::getCode, SysConfigDto::getValue);
         // 路由缓存管理方法
         if (SecurityUtils.isCommonTenant()) {
             ConfigConstants.CacheType routeCacheKey = ConfigConstants.CacheType.ROUTE_CONFIG_KEY;
-            super.refreshCache(operate, operateCache, dto, dtoList, routeCacheKey.getCode(), routeCacheKey.getIsTenant(), SysConfigDto::getCode, Function.identity());
+            super.refreshCache(operate, cacheOperateType, dto, dtoList, routeCacheKey.getCode(), routeCacheKey.getIsTenant(), SysConfigDto::getCode, Function.identity());
         }
     }
 }

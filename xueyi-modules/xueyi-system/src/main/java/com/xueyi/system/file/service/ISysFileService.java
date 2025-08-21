@@ -5,7 +5,7 @@ import com.xueyi.system.file.domain.dto.SysFileDto;
 import com.xueyi.system.file.domain.query.SysFileQuery;
 
 /**
- * 系统服务 | 素材模块 | 文件管理 服务层
+ * 系统服务|素材模块|文件管理 服务层
  *
  * @author xueyi
  */

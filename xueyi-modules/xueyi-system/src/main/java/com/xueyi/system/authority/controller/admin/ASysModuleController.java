@@ -14,7 +14,7 @@ import com.xueyi.system.api.authority.domain.dto.SysModuleDto;
 import com.xueyi.system.api.authority.domain.query.SysModuleQuery;
 import com.xueyi.system.api.model.DataScope;
 import com.xueyi.system.authority.controller.base.BSysModuleController;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.annotation.Resource;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -32,7 +32,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * 系统服务 | 权限模块 | 模块管理 | 管理端 业务处理
+ * 系统服务|权限模块|模块管理|管理端 业务处理
  *
  * @author xueyi
  */
@@ -41,7 +41,7 @@ import java.util.stream.Collectors;
 @RequestMapping("/admin/module")
 public class ASysModuleController extends BSysModuleController {
 
-    @Autowired
+    @Resource
     private TokenUserService tokenService;
 
     /**
@@ -54,7 +54,8 @@ public class ASysModuleController extends BSysModuleController {
             DataScope dataScope = tokenService.getDataScope();
             if (CollUtil.isNotEmpty(dataScope.getModuleIds())) {
                 List<SysModuleDto> moduleList = baseService.selectListByIds(dataScope.getModuleIds());
-                moduleRoute = moduleList.stream().filter(item -> ObjectUtil.equals(DictConstants.DicShowHide.SHOW.getCode(), item.getHideModule()))
+                moduleRoute = moduleList.stream()
+                        .filter(item -> ObjectUtil.equals(DictConstants.DicShowHide.SHOW.getCode(), item.getHideModule()))
                         .collect(Collectors.toList());
             } else {
                 moduleRoute = new ArrayList<>();

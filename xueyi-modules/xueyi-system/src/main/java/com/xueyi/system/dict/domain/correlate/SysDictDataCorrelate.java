@@ -8,7 +8,7 @@ import lombok.Getter;
 import java.util.List;
 
 /**
- * 系统服务 | 字典模块 | 字典数据 关联映射
+ * 系统服务|字典模块|字典数据 关联映射
  *
  * @author xueyi
  */

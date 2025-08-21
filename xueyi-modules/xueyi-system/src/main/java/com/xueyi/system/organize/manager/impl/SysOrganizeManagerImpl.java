@@ -25,7 +25,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * 系统服务 | 组织模块 | 组织管理 数据封装层处理
+ * 系统服务|组织模块|组织管理 数据封装层处理
  *
  * @author xueyi
  */
@@ -48,7 +48,7 @@ public class SysOrganizeManagerImpl implements ISysOrganizeManager {
     private SysRolePostMergeMapper rolePostMergeMapper;
 
     /**
-     * 登录校验 | 根据角色Ids获取关联部门
+     * 登录校验|根据角色Ids获取关联部门
      *
      * @param roleIds 角色Ids
      * @return 部门Id集合
@@ -64,7 +64,7 @@ public class SysOrganizeManagerImpl implements ISysOrganizeManager {
     }
 
     /**
-     * 登录校验 | 根据角色Ids获取关联岗位
+     * 登录校验|根据角色Ids获取关联岗位
      *
      * @param roleIds 角色Ids
      * @return 岗位Id集合
@@ -80,7 +80,7 @@ public class SysOrganizeManagerImpl implements ISysOrganizeManager {
     }
 
     /**
-     * 登录校验 | 根据岗位Ids获取归属用户Ids集合
+     * 登录校验|根据岗位Ids获取归属用户Ids集合
      *
      * @param postIds 岗位Ids
      * @return 用户Ids集合

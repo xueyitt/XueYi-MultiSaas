@@ -26,7 +26,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * 系统服务 | 权限模块 | 模块管理 服务层处理
+ * 系统服务|权限模块|模块管理 服务层处理
  *
  * @author xueyi
  */
@@ -44,7 +44,7 @@ public class SysModuleServiceImpl extends BaseServiceImpl<SysModuleQuery, SysMod
     }
 
     /**
-     * 查询模块对象列表 | 数据权限 | 附加数据
+     * 查询模块对象列表|数据权限|附加数据
      *
      * @param module 模块对象
      * @return 模块对象集合

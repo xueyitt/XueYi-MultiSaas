@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 系统服务 | 组织模块 | 岗位管理 服务层处理
+ * 系统服务|组织模块|岗位管理 服务层处理
  *
  * @author xueyi
  */
@@ -39,7 +39,7 @@ public class SysPostServiceImpl extends BaseServiceImpl<SysPostQuery, SysPostDto
     }
 
     /**
-     * 用户登录校验 | 根据部门Ids获取归属岗位对象集合
+     * 用户登录校验|根据部门Ids获取归属岗位对象集合
      *
      * @param deptIds 部门Ids
      * @return 岗位对象集合
@@ -51,7 +51,7 @@ public class SysPostServiceImpl extends BaseServiceImpl<SysPostQuery, SysPostDto
 
 
     /**
-     * 根据Id查询岗位信息对象 | 含角色组
+     * 根据Id查询岗位信息对象|含角色组
      *
      * @param id Id
      * @return 岗位信息对象
@@ -74,7 +74,7 @@ public class SysPostServiceImpl extends BaseServiceImpl<SysPostQuery, SysPostDto
     }
 
     /**
-     * 新增岗位 | 内部调用
+     * 新增岗位|内部调用
      *
      * @param post 岗位对象
      * @return 结果
@@ -86,7 +86,7 @@ public class SysPostServiceImpl extends BaseServiceImpl<SysPostQuery, SysPostDto
     }
 
     /**
-     * 查询岗位对象列表 | 数据权限 | 附加数据
+     * 查询岗位对象列表|数据权限|附加数据
      *
      * @param post 岗位对象
      * @return 岗位对象集合

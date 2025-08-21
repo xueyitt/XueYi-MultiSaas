@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 导入导出配置管理 | 内部调用 业务处理
+ * 导入导出配置管理|内部调用 业务处理
  *
  * @author xueyi
  */
@@ -23,21 +23,21 @@ import org.springframework.web.bind.annotation.RestController;
 public class ISysImExController extends BSysImExController {
 
     @GetMapping(value = "/sync")
-    @Operation(summary = "同步配置缓存 | 租户数据")
+    @Operation(summary = "同步配置缓存|租户数据")
     public R<Boolean> syncCacheInner() {
         return R.ok(baseService.syncCache());
     }
 
     @Override
     @GetMapping("/refresh")
-    @Operation(summary = "刷新配置缓存 | 租户数据")
+    @Operation(summary = "刷新配置缓存|租户数据")
     @Log(title = "配置管理", businessType = BusinessType.REFRESH)
     public R<Boolean> refreshCacheInner() {
         return super.refreshCacheInner();
     }
 
     @GetMapping("/common/refresh")
-    @Operation(summary = "刷新配置缓存 | 默认数据")
+    @Operation(summary = "刷新配置缓存|默认数据")
     @Log(title = "导入导出配置管理", businessType = BusinessType.REFRESH)
     public R<Boolean> refreshCommonCacheInner() {
         SecurityContextHolder.setEnterpriseId(SecurityConstants.COMMON_TENANT_ID.toString());

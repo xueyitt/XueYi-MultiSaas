@@ -8,7 +8,7 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * 系统服务 | 字典模块 | 字典数据管理 数据封装层
+ * 系统服务|字典模块|字典数据管理 数据封装层
  *
  * @author xueyi
  */

@@ -18,7 +18,7 @@ import static com.xueyi.common.web.correlate.contant.CorrelateConstants.SubOpera
 import static com.xueyi.common.web.correlate.contant.CorrelateConstants.SubOperate.SELECT;
 
 /**
- * 系统服务 | 字典模块 | 字典类型 关联映射
+ * 系统服务|字典模块|字典类型 关联映射
  *
  * @author xueyi
  */
@@ -27,15 +27,15 @@ import static com.xueyi.common.web.correlate.contant.CorrelateConstants.SubOpera
 public enum SysDictTypeCorrelate implements CorrelateService {
 
     EN_INFO_SELECT("企业查询|（企业信息）", new ArrayList<>() {{
-        // 字典类型 | 企业信息
+        // 字典类型|企业信息
         add(new Direct<>(SELECT, ISysEnterpriseService.class, SysDictTypeDto::getTenantId, SysEnterpriseDto::getId, SysDictTypeDto::getEnterpriseInfo));
     }}),
     CACHE_REFRESH("缓存|（字典数据）", new ArrayList<>() {{
-        // 字典类型 | 字典数据
+        // 字典类型|字典数据
         add(new Direct<>(SELECT, ISysDictDataService.class, SysDictTypeDto::getCode, SysDictDataDto::getCode, SysDictTypeDto::getSubList));
     }}),
     BASE_DEL("默认删除|（字典数据）", new ArrayList<>() {{
-        // 字典类型 | 字典数据
+        // 字典类型|字典数据
         add(new Direct<>(DELETE, ISysDictDataService.class, SysDictTypeDto::getCode, SysDictDataDto::getCode));
     }});
 

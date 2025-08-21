@@ -16,7 +16,7 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * 系统服务 | 组织模块 | 用户管理 | 内部调用 业务处理
+ * 系统服务|组织模块|用户管理|内部调用 业务处理
  *
  * @author xueyi
  */
@@ -50,7 +50,7 @@ public class ISysUserController extends BSysUserController {
     }
 
     /**
-     * 新增用户 | 内部调用
+     * 新增用户|内部调用
      */
     @PostMapping("/add")
     public R<SysUserDto> addInner(@RequestBody SysUserDto user) {

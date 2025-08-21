@@ -1,13 +1,13 @@
 package com.xueyi.system.file.mapper;
 
-import com.xueyi.system.file.domain.query.SysFileFolderQuery;
+import com.xueyi.common.datasource.annotation.Isolate;
+import com.xueyi.common.web.entity.mapper.TreeMapper;
 import com.xueyi.system.file.domain.dto.SysFileFolderDto;
 import com.xueyi.system.file.domain.po.SysFileFolderPo;
-import com.xueyi.common.web.entity.mapper.TreeMapper;
-import com.xueyi.common.datasource.annotation.Isolate;
+import com.xueyi.system.file.domain.query.SysFileFolderQuery;
 
 /**
- * 系统服务 | 素材模块 | 文件分类管理 数据层
+ * 系统服务|素材模块|文件分类管理 数据层
  *
  * @author xueyi
  */

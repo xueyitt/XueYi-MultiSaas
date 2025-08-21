@@ -16,7 +16,7 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * 系统服务 | 组织模块 | 岗位管理 数据封装层处理
+ * 系统服务|组织模块|岗位管理 数据封装层处理
  *
  * @author xueyi
  */
@@ -24,7 +24,7 @@ import java.util.List;
 public class SysPostManagerImpl extends BaseManagerImpl<SysPostQuery, SysPostDto, SysPostPo, SysPostMapper, SysPostConverter> implements ISysPostManager {
 
     /**
-     * 用户登录校验 | 根据部门Ids获取归属岗位对象集合
+     * 用户登录校验|根据部门Ids获取归属岗位对象集合
      *
      * @param deptIds 部门Ids
      * @return 岗位对象集合

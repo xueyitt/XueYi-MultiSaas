@@ -24,7 +24,7 @@ import java.io.Serializable;
 import java.util.List;
 
 /**
- * 系统服务 | 素材模块 | 文件管理 | 管理端 业务处理
+ * 系统服务|素材模块|文件管理|管理端 业务处理
  *
  * @author xueyi
  */
@@ -59,7 +59,7 @@ public class ASysFileController extends BSysFileController {
     @Override
     @PostMapping
     @PreAuthorize("@ss.hasAuthority(@Auth.SYS_FILE_ADD)")
-    @Log(title = "系统服务 | 素材模块 | 文件管理", businessType = BusinessType.INSERT)
+    @Log(title = "系统服务|素材模块|文件管理", businessType = BusinessType.INSERT)
     public AjaxResult add(@Validated({V_A.class}) @RequestBody SysFileDto file) {
         return super.add(file);
     }
@@ -70,7 +70,7 @@ public class ASysFileController extends BSysFileController {
     @Override
     @PutMapping
     @PreAuthorize("@ss.hasAuthority(@Auth.SYS_FILE_EDIT)")
-    @Log(title = "系统服务 | 素材模块 | 文件管理", businessType = BusinessType.UPDATE)
+    @Log(title = "系统服务|素材模块|文件管理", businessType = BusinessType.UPDATE)
     public AjaxResult edit(@Validated({V_E.class}) @RequestBody SysFileDto file) {
         return super.edit(file);
     }
@@ -81,7 +81,7 @@ public class ASysFileController extends BSysFileController {
     @Override
     @DeleteMapping("/batch/{idList}")
     @PreAuthorize("@ss.hasAuthority(@Auth.SYS_FILE_DEL)")
-    @Log(title = "系统服务 | 素材模块 | 文件管理", businessType = BusinessType.DELETE)
+    @Log(title = "系统服务|素材模块|文件管理", businessType = BusinessType.DELETE)
     public AjaxResult batchRemove(@PathVariable List<Long> idList) {
         return super.batchRemove(idList);
     }

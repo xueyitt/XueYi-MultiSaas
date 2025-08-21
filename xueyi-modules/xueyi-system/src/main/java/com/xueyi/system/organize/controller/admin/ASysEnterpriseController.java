@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 系统服务 | 组织模块 | 企业管理 | 管理端 业务处理
+ * 系统服务|组织模块|企业管理|管理端 业务处理
  *
  * @author xueyi
  */

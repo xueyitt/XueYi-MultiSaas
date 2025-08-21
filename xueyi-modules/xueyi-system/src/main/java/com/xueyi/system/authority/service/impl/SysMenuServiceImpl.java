@@ -1,8 +1,10 @@
 package com.xueyi.system.authority.service.impl;
 
+import com.alibaba.fastjson2.JSONObject;
 import com.baomidou.dynamic.datasource.annotation.DSTransactional;
 import com.xueyi.common.core.constant.basic.BaseConstants;
 import com.xueyi.common.core.constant.basic.OperateConstants;
+import com.xueyi.common.core.constant.basic.SecurityConstants;
 import com.xueyi.common.core.constant.basic.TenantConstants;
 import com.xueyi.common.core.context.SecurityContextHolder;
 import com.xueyi.common.core.exception.ServiceException;
@@ -10,9 +12,11 @@ import com.xueyi.common.core.utils.core.CollUtil;
 import com.xueyi.common.core.utils.core.IdUtil;
 import com.xueyi.common.core.utils.core.ObjectUtil;
 import com.xueyi.common.core.utils.core.StrUtil;
+import com.xueyi.common.core.utils.core.URLUtil;
 import com.xueyi.common.security.utils.SecurityUserUtils;
 import com.xueyi.common.web.correlate.contant.CorrelateConstants;
 import com.xueyi.common.web.entity.service.impl.TreeServiceImpl;
+import com.xueyi.system.api.authority.constant.AuthorityConstants;
 import com.xueyi.system.api.authority.domain.dto.SysMenuDto;
 import com.xueyi.system.api.authority.domain.dto.SysModuleDto;
 import com.xueyi.system.api.authority.domain.query.SysMenuQuery;
@@ -32,7 +36,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * 系统服务 | 权限模块 | 菜单管理 服务层处理
+ * 系统服务|权限模块|菜单管理 服务层处理
  *
  * @author xueyi
  */
@@ -53,7 +57,7 @@ public class SysMenuServiceImpl extends TreeServiceImpl<SysMenuQuery, SysMenuDto
     }
 
     /**
-     * 查询菜单对象列表 | 数据权限 | 附加数据
+     * 查询菜单对象列表|数据权限|附加数据
      *
      * @param menu 菜单对象
      * @return 菜单对象集合
@@ -70,12 +74,6 @@ public class SysMenuServiceImpl extends TreeServiceImpl<SysMenuQuery, SysMenuDto
         }, isAdminTenant);
     }
 
-    /**
-     * 根据Id查询菜单信息
-     *
-     * @param id Id
-     * @return 菜单数据对象
-     */
     @Override
     public SysMenuDto selectInfoById(Serializable id) {
         boolean isAdminTenant = SecurityUserUtils.isAdminTenant();
@@ -87,38 +85,28 @@ public class SysMenuServiceImpl extends TreeServiceImpl<SysMenuQuery, SysMenuDto
         }, isAdminTenant);
     }
 
-    /**
-     * 根据模块Id查询菜单路由
-     *
-     * @param moduleId 模块Id
-     * @param menuIds  菜单Ids
-     * @return 菜单列表
-     */
     @Override
-    public List<SysMenuDto> getRoutes(Long moduleId, Collection<Long> menuIds) {
-        return baseManager.getRoutes(moduleId, menuIds);
+    public List<SysMenuDto> getRoutes(Long moduleId, String version, Collection<Long> menuIds) {
+        JSONObject params = new JSONObject();
+        params.put(SecurityConstants.ENTERPRISE_ID, SecurityUserUtils.getEnterpriseId());
+        params.put(SecurityConstants.ENTERPRISE_NAME, SecurityUserUtils.getEnterpriseName());
+        List<SysMenuDto> menuList = CollUtil.selectListToBatch(menuIds,
+                batchIds -> baseManager.getRoutes(moduleId, version, batchIds));
+        // 处理菜单变量字段
+        menuList.stream().filter(menu -> AuthorityConstants.MenuType.isMenu(menu.getMenuType()))
+                .filter(menu -> StrUtil.isNotBlank(menu.getFrameSrc()))
+                .forEach(menu -> {
+                    String newFrameSrc = URLUtil.replaceTemplateVariables(menu.getFrameSrc(), params);
+                    menu.setFrameSrc(newFrameSrc);
+                });
+        return menuList;
     }
 
-    /**
-     * 获取企业有权限且状态正常的菜单
-     *
-     * @param authGroupIds 企业权限组Id集合
-     * @param roleIds      角色Id集合
-     * @param isLessor     租户标识
-     * @param userType     用户标识
-     * @return 菜单对象集合
-     */
     @Override
     public List<SysMenuDto> selectEnterpriseList(Set<Long> authGroupIds, Set<Long> roleIds, String isLessor, String userType) {
         return baseManager.selectEnterpriseList(authGroupIds, roleIds, isLessor, userType);
     }
 
-    /**
-     * 新增菜单对象
-     *
-     * @param menu 菜单对象
-     * @return 结果
-     */
     @Override
     @DSTransactional
     public int insert(SysMenuDto menu) {
@@ -126,12 +114,13 @@ public class SysMenuServiceImpl extends TreeServiceImpl<SysMenuQuery, SysMenuDto
         return super.insert(menu);
     }
 
-    /**
-     * 新增菜单对象（批量）
-     *
-     * @param menuList 菜单对象集合
-     * @return 结果
-     */
+
+    public static void main(String[] args) {
+        for (int i = 0; i < 10; i++) {
+            System.out.println(IdUtil.simpleUUID());
+        }
+    }
+
     @Override
     @DSTransactional
     public int insertBatch(Collection<SysMenuDto> menuList) {

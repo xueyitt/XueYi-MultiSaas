@@ -18,7 +18,8 @@ import com.xueyi.file.api.feign.RemoteFileService;
 import com.xueyi.system.api.model.LoginUser;
 import com.xueyi.system.api.organize.domain.dto.SysUserDto;
 import com.xueyi.system.organize.service.ISysUserService;
-import org.springframework.beans.factory.annotation.Autowired;
+import io.swagger.v3.oas.annotations.Operation;
+import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -32,7 +33,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.Arrays;
 
 /**
- * 系统服务 | 组织模块 | 个人信息管理 | 管理端 业务处理
+ * 系统服务|组织模块|个人信息管理|管理端 业务处理
  *
  * @author xueyi
  */
@@ -41,29 +42,25 @@ import java.util.Arrays;
 @RequestMapping("/admin/user/profile")
 public class ASysProfileController extends BasisController {
 
-    @Autowired
-    private TokenUserService tokenService;
-
-    @Autowired
-    private RemoteFileService remoteFileService;
-
-    @Autowired
+    @Resource
     private ISysUserService userService;
 
-    /**
-     * 个人信息
-     */
+    @Resource
+    private TokenUserService tokenService;
+
+    @Resource
+    private RemoteFileService remoteFileService;
+
     @GetMapping
+    @Operation(summary = "个人信息")
     public AjaxResult profile() {
-        SysUserDto user = SecurityUserUtils.getUser();
-        userService.userDesensitized(user);
-        return success(user);
+        SysUserDto userInfo = SecurityUserUtils.getUser();
+        userService.userDesensitized(userInfo);
+        return success(userInfo);
     }
 
-    /**
-     * 修改用户
-     */
     @PutMapping
+    @Operation(summary = "修改用户信息")
     @Log(title = "个人信息管理 - 基本信息修改", businessType = BusinessType.UPDATE)
     public AjaxResult editProfile(@Validated({V_CUS.class}) @RequestBody SysUserDto user) {
         LoginUser loginUser = SecurityUserUtils.getLoginUser();
@@ -78,10 +75,8 @@ public class ASysProfileController extends BasisController {
         return error("修改个人信息异常，请联系管理员！");
     }
 
-    /**
-     * 修改账号
-     */
     @PutMapping("/userName")
+    @Operation(summary = "修改用户账号信息")
     @Log(title = "个人信息管理 - 修改账号", businessType = BusinessType.UPDATE)
     public AjaxResult editUserName(String userName) {
         LoginUser loginUser = SecurityUserUtils.getLoginUser();
@@ -99,10 +94,8 @@ public class ASysProfileController extends BasisController {
         return error("更绑邮箱异常，请联系管理员！");
     }
 
-    /**
-     * 更绑邮箱
-     */
     @PutMapping("/email")
+    @Operation(summary = "更绑邮箱")
     @Log(title = "个人信息管理 - 更绑邮箱", businessType = BusinessType.UPDATE)
     public AjaxResult editEmail(String email) {
         LoginUser loginUser = SecurityUserUtils.getLoginUser();
@@ -119,10 +112,8 @@ public class ASysProfileController extends BasisController {
         return error("更绑邮箱异常，请联系管理员！");
     }
 
-    /**
-     * 更绑手机号
-     */
     @PutMapping("/phone")
+    @Operation(summary = "更绑手机号")
     @Log(title = "个人信息管理 - 更绑手机号", businessType = BusinessType.UPDATE)
     public AjaxResult editPhone(String phone) {
         LoginUser loginUser = SecurityUserUtils.getLoginUser();
@@ -140,10 +131,8 @@ public class ASysProfileController extends BasisController {
         return error("更绑手机号异常，请联系管理员！");
     }
 
-    /**
-     * 修改密码
-     */
     @PutMapping("/password")
+    @Operation(summary = "修改密码")
     @Log(title = "个人信息管理 - 重置密码", businessType = BusinessType.UPDATE)
     public AjaxResult editPassword(String oldPassword, String newPassword) {
         LoginUser loginUser = SecurityUserUtils.getLoginUser();
@@ -159,10 +148,8 @@ public class ASysProfileController extends BasisController {
         return error("修改密码异常，请联系管理员！");
     }
 
-    /**
-     * 头像上传
-     */
     @PostMapping("/avatar")
+    @Operation(summary = "头像上传")
     @Log(title = "个人信息管理 - 修改头像", businessType = BusinessType.UPDATE)
     public AjaxResult editAvatar(@RequestParam("file") MultipartFile file) {
         if (!file.isEmpty()) {

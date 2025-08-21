@@ -7,7 +7,7 @@ import lombok.EqualsAndHashCode;
 import java.io.Serial;
 
 /**
- * 系统服务 | 消息模块 | 通知公告 数据查询对象
+ * 系统服务|消息模块|通知公告 数据查询对象
  *
  * @author xueyi
  */

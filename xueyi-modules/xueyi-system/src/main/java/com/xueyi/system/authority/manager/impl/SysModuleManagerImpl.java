@@ -3,12 +3,12 @@ package com.xueyi.system.authority.manager.impl;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.xueyi.common.core.constant.basic.BaseConstants;
 import com.xueyi.common.core.constant.basic.DictConstants;
+import com.xueyi.common.core.constant.basic.SecurityConstants;
 import com.xueyi.common.core.utils.core.CollUtil;
 import com.xueyi.common.web.entity.manager.impl.BaseManagerImpl;
 import com.xueyi.system.api.authority.domain.dto.SysModuleDto;
 import com.xueyi.system.api.authority.domain.po.SysModulePo;
 import com.xueyi.system.api.authority.domain.query.SysModuleQuery;
-import com.xueyi.system.api.organize.domain.dto.SysEnterpriseDto;
 import com.xueyi.system.api.organize.domain.dto.SysUserDto;
 import com.xueyi.system.authority.domain.merge.SysAuthGroupModuleMerge;
 import com.xueyi.system.authority.domain.merge.SysRoleModuleMerge;
@@ -17,7 +17,7 @@ import com.xueyi.system.authority.manager.ISysModuleManager;
 import com.xueyi.system.authority.mapper.SysModuleMapper;
 import com.xueyi.system.authority.mapper.merge.SysAuthGroupModuleMergeMapper;
 import com.xueyi.system.authority.mapper.merge.SysRoleModuleMergeMapper;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -27,17 +27,17 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * 系统服务 | 权限模块 | 模块管理 数据封装层处理
+ * 系统服务|权限模块|模块管理 数据封装层处理
  *
  * @author xueyi
  */
 @Component
 public class SysModuleManagerImpl extends BaseManagerImpl<SysModuleQuery, SysModuleDto, SysModulePo, SysModuleMapper, SysModuleConverter> implements ISysModuleManager {
 
-    @Autowired
+    @Resource
     private SysRoleModuleMergeMapper roleModuleMergeMapper;
 
-    @Autowired
+    @Resource
     private SysAuthGroupModuleMergeMapper authGroupModuleMergeMapper;
 
     /**
@@ -66,12 +66,12 @@ public class SysModuleManagerImpl extends BaseManagerImpl<SysModuleQuery, SysMod
     public List<SysModuleDto> selectEnterpriseList(Set<Long> authGroupIds, Set<Long> roleIds, String isLessor, String userType) {
         List<SysModulePo> moduleList;
         // 租管租户 && 超级管理员
-        if (SysEnterpriseDto.isLessor(isLessor) && SysUserDto.isAdmin(userType)) {
+        if (SecurityConstants.TenantType.isLessor(isLessor) && SysUserDto.isAdmin(userType)) {
             moduleList = baseMapper.selectList(Wrappers.<SysModulePo>lambdaQuery()
                     .eq(SysModulePo::getStatus, BaseConstants.Status.NORMAL.getCode()));
         } else {
             Set<Long> authGroupModuleIds;
-            if (SysEnterpriseDto.isNotLessor(isLessor)) {
+            if (SecurityConstants.TenantType.isNotLessor(isLessor)) {
                 if (CollUtil.isEmpty(authGroupIds)) {
                     return new ArrayList<>();
                 }
@@ -103,7 +103,7 @@ public class SysModuleManagerImpl extends BaseManagerImpl<SysModuleQuery, SysMod
                 }
                 Set<Long> roleModuleIds = roleModuleMerges.stream().map(SysRoleModuleMerge::getModuleId).collect(Collectors.toSet());
                 // 租管租户 && 普通用户
-                if (SysEnterpriseDto.isLessor(isLessor)) {
+                if (SecurityConstants.TenantType.isLessor(isLessor)) {
                     moduleList = baseMapper.selectList(Wrappers.<SysModulePo>lambdaQuery()
                             .eq(SysModulePo::getStatus, BaseConstants.Status.NORMAL.getCode())
                             .in(SysModulePo::getId, roleModuleIds));

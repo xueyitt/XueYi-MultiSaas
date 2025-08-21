@@ -8,7 +8,7 @@ import lombok.Getter;
 import java.util.List;
 
 /**
- * 系统服务 | 监控模块 | 操作日志 关联映射
+ * 系统服务|监控模块|操作日志 关联映射
  *
  * @author xueyi
  */

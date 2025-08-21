@@ -6,7 +6,7 @@ import com.xueyi.system.api.authority.domain.query.SysClientQuery;
 import com.xueyi.system.authority.service.ISysClientService;
 
 /**
- * 系统服务 | 权限模块 | 客户端管理 | 通用 业务处理
+ * 系统服务|权限模块|客户端管理|通用 业务处理
  *
  * @author xueyi
  */

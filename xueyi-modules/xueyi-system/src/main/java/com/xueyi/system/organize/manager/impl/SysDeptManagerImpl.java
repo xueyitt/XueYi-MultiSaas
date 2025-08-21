@@ -10,7 +10,7 @@ import com.xueyi.system.organize.mapper.SysDeptMapper;
 import org.springframework.stereotype.Component;
 
 /**
- * 系统服务 | 组织模块 | 部门管理 数据封装层处理
+ * 系统服务|组织模块|部门管理 数据封装层处理
  *
  * @author xueyi
  */

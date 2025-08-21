@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 系统服务 | 监控模块 | 访问日志管理 | 内部调用 业务处理
+ * 系统服务|监控模块|访问日志管理|内部调用 业务处理
  *
  * @author xueyi
  */
@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class ISysLoginLogController extends BSysLoginLogController {
 
     /**
-     * 新增访问日志 | 内部调用
+     * 新增访问日志|内部调用
      */
     @PostMapping
     public R<Boolean> addInner(@RequestBody SysLoginLogDto loginInfo) {

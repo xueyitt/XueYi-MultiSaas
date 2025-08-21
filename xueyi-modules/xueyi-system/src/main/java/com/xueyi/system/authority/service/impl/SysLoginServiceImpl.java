@@ -2,7 +2,6 @@ package com.xueyi.system.authority.service.impl;
 
 import com.xueyi.common.core.constant.basic.BaseConstants;
 import com.xueyi.common.core.constant.basic.SecurityConstants;
-import com.xueyi.common.core.utils.TreeUtil;
 import com.xueyi.common.core.utils.core.CollUtil;
 import com.xueyi.common.core.utils.core.StrUtil;
 import com.xueyi.common.core.utils.ip.IpUtil;
@@ -23,19 +22,18 @@ import com.xueyi.system.organize.service.ISysEnterpriseService;
 import com.xueyi.system.organize.service.ISysOrganizeService;
 import com.xueyi.system.organize.service.ISysPostService;
 import com.xueyi.system.organize.service.ISysUserService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.cloud.context.config.annotation.RefreshScope;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
 import java.net.InetAddress;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import static com.xueyi.common.core.constant.basic.SecurityConstants.*;
+import static com.xueyi.common.core.constant.basic.SecurityConstants.PERMISSION_ADMIN;
+import static com.xueyi.common.core.constant.basic.SecurityConstants.ROLE_ADMIN;
+import static com.xueyi.common.core.constant.basic.SecurityConstants.ROLE_ADMINISTRATOR;
 
 /**
  * 登录管理 服务层处理
@@ -43,32 +41,31 @@ import static com.xueyi.common.core.constant.basic.SecurityConstants.*;
  * @author xueyi
  */
 @Service
-@RefreshScope
 public class SysLoginServiceImpl implements ISysLoginService {
 
-    @Autowired
-    ISysEnterpriseService enterpriseService;
+    @Resource
+    private ISysEnterpriseService enterpriseService;
 
-    @Autowired
-    ISysDeptService deptService;
+    @Resource
+    private ISysDeptService deptService;
 
-    @Autowired
-    ISysPostService postService;
+    @Resource
+    private ISysPostService postService;
 
-    @Autowired
-    ISysUserService userService;
+    @Resource
+    private ISysUserService userService;
 
-    @Autowired
-    ISysModuleService moduleService;
+    @Resource
+    private ISysModuleService moduleService;
 
-    @Autowired
-    ISysMenuService menuService;
+    @Resource
+    private ISysMenuService menuService;
 
-    @Autowired
+    @Resource
     private ISysOrganizeService organizeService;
 
     /**
-     * 登录校验 | 根据企业账号查询企业信息
+     * 登录校验|根据企业账号查询企业信息
      *
      * @param enterpriseName 企业账号
      * @return 企业对象
@@ -79,7 +76,17 @@ public class SysLoginServiceImpl implements ISysLoginService {
     }
 
     /**
-     * 登录校验 | 根据用户账号查询用户信息
+     * 登录校验|登录超级管理员用户
+     *
+     * @return 用户对象
+     */
+    @Override
+    public SysUserDto loginByAdminUser() {
+        return userService.loginByAdminUser();
+    }
+
+    /**
+     * 登录校验|根据用户账号查询用户信息
      *
      * @param userName 用户账号
      * @param password 密码
@@ -91,7 +98,7 @@ public class SysLoginServiceImpl implements ISysLoginService {
     }
 
     /**
-     * 登录校验 | 获取角色数据权限
+     * 登录校验|获取角色数据权限
      *
      * @param roleList 角色信息集合
      * @param isLessor 租户标识
@@ -99,29 +106,23 @@ public class SysLoginServiceImpl implements ISysLoginService {
      * @return 角色权限信息
      */
     @Override
-    public Set<String> getRolePermission(
-            List<SysRoleDto> roleList, String isLessor, String userType) {
+    public Set<String> getRolePermission(List<SysRoleDto> roleList, String isLessor, String userType) {
         Set<String> roles = new HashSet<>();
         // 租管租户拥有租管标识权限
-        if (SysEnterpriseDto.isLessor(isLessor)) {
+        if (SecurityConstants.TenantType.isLessor(isLessor)) {
             roles.add(ROLE_ADMINISTRATOR);
         }
         // 超管用户拥有超管标识权限
         if (SysUserDto.isAdmin(userType)) {
             roles.add(ROLE_ADMIN);
         } else {
-            roles.addAll(
-                    roleList.stream()
-                            .filter(item -> BaseConstants.Status.isNormal(item.getStatus()))
-                            .map(SysRoleDto::getRoleKey)
-                            .filter(StrUtil::isNotBlank)
-                            .collect(Collectors.toSet()));
+            roles.addAll(roleList.stream().filter(item -> BaseConstants.Status.isNormal(item.getStatus())).map(SysRoleDto::getRoleKey).filter(StrUtil::isNotBlank).collect(Collectors.toSet()));
         }
         return roles;
     }
 
     /**
-     * 登录校验 | 获取权限模块列表
+     * 登录校验|获取权限模块列表
      *
      * @param authGroupIds 企业权限组Id集合
      * @param roleIds      角色Id集合
@@ -130,13 +131,12 @@ public class SysLoginServiceImpl implements ISysLoginService {
      * @return 模块信息对象集合
      */
     @Override
-    public List<SysModuleDto> getModuleList(
-            Set<Long> authGroupIds, Set<Long> roleIds, String isLessor, String userType) {
+    public List<SysModuleDto> getModuleList(Set<Long> authGroupIds, Set<Long> roleIds, String isLessor, String userType) {
         return moduleService.selectEnterpriseList(authGroupIds, roleIds, isLessor, userType);
     }
 
     /**
-     * 登录校验 | 获取权限菜单列表
+     * 登录校验|获取权限菜单列表
      *
      * @param authGroupIds 企业权限组Id集合
      * @param roleIds      角色Id集合
@@ -145,13 +145,12 @@ public class SysLoginServiceImpl implements ISysLoginService {
      * @return 菜单信息对象集合
      */
     @Override
-    public List<SysMenuDto> getMenuList(
-            Set<Long> authGroupIds, Set<Long> roleIds, String isLessor, String userType) {
+    public List<SysMenuDto> getMenuList(Set<Long> authGroupIds, Set<Long> roleIds, String isLessor, String userType) {
         return menuService.selectEnterpriseList(authGroupIds, roleIds, isLessor, userType);
     }
 
     /**
-     * 登录校验 | 获取菜单数据权限
+     * 登录校验|获取菜单数据权限
      *
      * @param menuList 菜单信息对象集合
      * @param isLessor 租户标识
@@ -159,11 +158,10 @@ public class SysLoginServiceImpl implements ISysLoginService {
      * @return 菜单权限信息集合
      */
     @Override
-    public Set<String> getMenuPermission(
-            List<SysMenuDto> menuList, String isLessor, String userType) {
+    public Set<String> getMenuPermission(List<SysMenuDto> menuList, String isLessor, String userType) {
         Set<String> perms = new HashSet<>();
         // 租管租户的超管用户拥有所有权限
-        if (SysEnterpriseDto.isLessor(isLessor) && SysUserDto.isAdmin(userType)) {
+        if (SecurityConstants.TenantType.isLessor(isLessor) && SysUserDto.isAdmin(userType)) {
             perms.add(PERMISSION_ADMIN);
         } else {
             // 菜单组合权限表示集合
@@ -176,7 +174,7 @@ public class SysLoginServiceImpl implements ISysLoginService {
     }
 
     /**
-     * 登录校验 | 获取数据数据权限
+     * 登录校验|获取数据数据权限
      *
      * @param roleList 角色信息集合
      * @param user     用户对象
@@ -198,10 +196,7 @@ public class SysLoginServiceImpl implements ISysLoginService {
             }
         }
         // 3.组建权限集
-        Set<Long> deptScope = new HashSet<>(),
-                postScope = new HashSet<>(),
-                userScope = new HashSet<>(),
-                customRoleId = new HashSet<>();
+        Set<Long> deptScope = new HashSet<>(), postScope = new HashSet<>(), userScope = new HashSet<>(), customRoleId = new HashSet<>();
         int isCustom = 0, isDept = 0, isDeptAndChild = 0, isPost = 0, isSelf = 0;
         for (SysRoleDto role : roleList) {
             switch (SecurityConstants.DataScope.getByCode(role.getDataScope())) {
@@ -211,31 +206,24 @@ public class SysLoginServiceImpl implements ISysLoginService {
                 }
                 case DEPT -> {
                     if (isDept++ == 0)
-                        deptScope.addAll(
-                                user.getPosts().stream()
-                                        .map(post -> post.getDept().getId())
-                                        .collect(Collectors.toSet()));
+                        deptScope.addAll(user.getPosts().stream().map(post -> post.getDept().getId()).collect(Collectors.toSet()));
                 }
                 case DEPT_AND_CHILD -> {
                     if (isDeptAndChild++ == 0) {
-                        Set<Long> deptIds =
-                                user.getPosts().stream()
-                                        .map(post -> post.getDept().getId())
-                                        .collect(Collectors.toSet());
+                        Set<Long> deptIds = user.getPosts().stream().map(post -> post.getDept().getId()).collect(Collectors.toSet());
                         if (CollUtil.isNotEmpty(deptIds)) {
                             List<SysDeptDto> deptList = deptService.selectChildListByIds(deptIds);
-                            deptScope.addAll(
-                                    deptList.stream().map(SysDeptDto::getId).collect(Collectors.toSet()));
+                            deptScope.addAll(deptList.stream().map(SysDeptDto::getId).collect(Collectors.toSet()));
                         }
                     }
                 }
                 case POST -> {
                     if (isPost++ == 0)
-                        postScope.addAll(
-                                user.getPosts().stream().map(SysPostDto::getId).collect(Collectors.toSet()));
+                        postScope.addAll(user.getPosts().stream().map(SysPostDto::getId).collect(Collectors.toSet()));
                 }
                 case SELF -> {
-                    if (isSelf++ == 0) userScope.add(user.getId());
+                    if (isSelf++ == 0)
+                        userScope.add(user.getId());
                 }
                 default -> {
                 }
@@ -270,20 +258,6 @@ public class SysLoginServiceImpl implements ISysLoginService {
         }
         scope.setDataScope(SecurityConstants.DataScope.NONE.getCode());
         return scope;
-    }
-
-    /**
-     * 登录校验 | 获取路由路径集合
-     *
-     * @param menuList 菜单信息对象集合
-     * @return 路由路径集合
-     */
-    @Override
-    public Map<String, String> getMenuRouteMap(List<SysMenuDto> menuList) {
-        return buildRoutePath(
-                menuList.stream()
-                        .filter(menu -> (menu.isDir() || menu.isMenu() || menu.isDetails()))
-                        .collect(Collectors.toList()));
     }
 
     /**
@@ -324,53 +298,5 @@ public class SysLoginServiceImpl implements ISysLoginService {
             }
         }
         return null;
-    }
-
-    /**
-     * 构建路由路径集合
-     *
-     * @param menus 菜单列表
-     * @return 路径集合
-     */
-    private Map<String, String> buildRoutePath(List<SysMenuDto> menus) {
-        Map<String, String> routeMap = new HashMap<>();
-        if (CollUtil.isEmpty(menus)) return new HashMap<>();
-        List<SysMenuDto> menuTree = TreeUtil.buildTree(menus);
-        SysMenuDto menu = new SysMenuDto();
-        menu.setFullPath(StrUtil.EMPTY);
-        menu.setChildren(menuTree);
-        menuTree.forEach(
-                sonChild -> {
-                    if (sonChild.isDetails())
-                        routeMap.put(sonChild.getName(), StrUtil.SLASH + sonChild.getPath());
-                });
-        recursionFn(menu, routeMap);
-        return routeMap;
-    }
-
-    /**
-     * 递归菜单树
-     *
-     * @param menu     菜单对象
-     * @param routeMap 路径集合
-     */
-    private void recursionFn(SysMenuDto menu, Map<String, String> routeMap) {
-        if (CollUtil.isNotEmpty(menu.getChildren())) {
-            menu.getChildren().forEach(sonChild -> {
-                sonChild.setFullPath(menu.getFullPath() + StrUtil.SLASH + sonChild.getPath());
-                if (!sonChild.isDetails())
-                    routeMap.put(sonChild.getName(), sonChild.getFullPath());
-                if (CollUtil.isNotEmpty(sonChild.getChildren())) {
-                    sonChild.getChildren().forEach(grandsonChild -> {
-                        if (grandsonChild.isDetails()) {
-                            String detailsSuffix = grandsonChild.getDetailsSuffix();
-                            grandsonChild.setFullPath(StrUtil.isNotEmpty(detailsSuffix) ? menu.getFullPath() + StrUtil.SLASH + detailsSuffix : menu.getFullPath());
-                            routeMap.put(grandsonChild.getName(), grandsonChild.getFullPath());
-                        }
-                    });
-                    recursionFn(sonChild, routeMap);
-                }
-            });
-        }
     }
 }

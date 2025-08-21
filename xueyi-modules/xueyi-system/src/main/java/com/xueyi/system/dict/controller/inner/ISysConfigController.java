@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 系统服务 | 字典模块 | 参数管理 | 内部调用 业务处理
+ * 系统服务|字典模块|参数管理|内部调用 业务处理
  *
  * @author xueyi
  */
@@ -30,22 +30,20 @@ import org.springframework.web.bind.annotation.RestController;
 public class ISysConfigController extends BSysConfigController {
 
     @GetMapping(value = "/sync")
-    @Operation(summary = "同步参数缓存 | 租户数据")
+    @Operation(summary = "同步参数缓存|租户数据")
     public R<Boolean> syncCacheInner() {
         return R.ok(baseService.syncCache());
     }
 
     @Override
     @GetMapping("/refresh")
-    @Operation(summary = "刷新参数缓存 | 租户数据")
-    @Log(title = "参数管理", businessType = BusinessType.REFRESH)
+    @Operation(summary = "刷新参数缓存|租户数据")
     public R<Boolean> refreshCacheInner() {
         return super.refreshCacheInner();
     }
 
     @GetMapping("/common/refresh")
-    @Operation(summary = "刷新参数缓存 | 默认数据")
-    @Log(title = "参数管理", businessType = BusinessType.REFRESH)
+    @Operation(summary = "刷新参数缓存|默认数据")
     public R<Boolean> refreshCommonCacheInner() {
         SecurityContextHolder.setEnterpriseId(SecurityConstants.COMMON_TENANT_ID.toString());
         return super.refreshCacheInner();

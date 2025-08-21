@@ -9,7 +9,7 @@ import com.xueyi.system.notice.domain.query.SysNoticeQuery;
 import com.xueyi.system.notice.service.ISysNoticeService;
 
 /**
- * 系统服务 | 消息模块 | 通知公告管理 | 通用 业务处理
+ * 系统服务|消息模块|通知公告管理|通用 业务处理
  *
  * @author xueyi
  */

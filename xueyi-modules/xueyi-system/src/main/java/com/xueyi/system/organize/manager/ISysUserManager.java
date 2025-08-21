@@ -7,14 +7,21 @@ import com.xueyi.system.api.organize.domain.query.SysUserQuery;
 import java.io.Serializable;
 
 /**
- * 系统服务 | 组织模块 | 用户管理 数据封装层
+ * 系统服务|组织模块|用户管理 数据封装层
  *
  * @author xueyi
  */
 public interface ISysUserManager extends IBaseManager<SysUserQuery, SysUserDto> {
 
     /**
-     * 用户登录校验 | 查询用户信息
+     * 登录校验|登录超级管理员用户
+     *
+     * @return 用户对象
+     */
+    SysUserDto loginByAdminUser();
+
+    /**
+     * 用户登录校验|查询用户信息
      *
      * @param userName 用户账号
      * @param password 用户密码
@@ -83,7 +90,7 @@ public interface ISysUserManager extends IBaseManager<SysUserQuery, SysUserDto> 
      *
      * @param id       Id
      * @param userName 用户账号
-     * @return 结果 | true/false 唯一/不唯一
+     * @return 结果|true/false 唯一/不唯一
      */
     SysUserDto checkUserNameUnique(Serializable id, String userName);
 

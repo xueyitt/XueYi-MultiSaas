@@ -27,7 +27,7 @@ import com.xueyi.system.dict.domain.correlate.SysDictTypeCorrelate;
 import com.xueyi.system.dict.manager.ISysDictTypeManager;
 import com.xueyi.system.dict.service.ISysDictDataService;
 import com.xueyi.system.dict.service.ISysDictTypeService;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
 import java.io.Serializable;
@@ -42,20 +42,20 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * 系统服务 | 字典模块 | 字典类型管理 业务层处理
+ * 系统服务|字典模块|字典类型管理 业务层处理
  *
  * @author xueyi
  */
 @Service
 public class SysDictTypeServiceImpl extends BaseServiceImpl<SysDictTypeQuery, SysDictTypeDto, SysDictTypeCorrelate, ISysDictTypeManager> implements ISysDictTypeService {
 
-    @Autowired
+    @Resource
     private ISysDictDataService dictDataService;
 
     /** 缓存定义 */
     @Override
     public CacheModel getCacheModel() {
-        return new CacheModel(ConfigConstants.CacheType.SYS_DICT_KEY.getCode(), ConfigConstants.CacheType.SYS_DICT_KEY.getIsTenant());
+        return new CacheModel(ConfigConstants.CacheType.SYS_DICT_KEY);
     }
 
     /**
@@ -70,7 +70,7 @@ public class SysDictTypeServiceImpl extends BaseServiceImpl<SysDictTypeQuery, Sy
     }
 
     /**
-     * 查询数据对象列表 | 数据权限 | 附加数据
+     * 查询数据对象列表|数据权限|附加数据
      *
      * @param query 数据查询对象
      * @return 数据对象集合
@@ -92,7 +92,7 @@ public class SysDictTypeServiceImpl extends BaseServiceImpl<SysDictTypeQuery, Sy
     }
 
     /**
-     * 根据Id查询单条数据对象 | 全局
+     * 根据Id查询单条数据对象|全局
      *
      * @param id Id
      * @return 数据对象
@@ -169,7 +169,7 @@ public class SysDictTypeServiceImpl extends BaseServiceImpl<SysDictTypeQuery, Sy
      *
      * @param Id       字典类型Id
      * @param dictCode 字典类型编码
-     * @return 结果 | true/false 唯一/不唯一
+     * @return 结果|true/false 唯一/不唯一
      */
     @Override
     @TenantIgnore
@@ -283,7 +283,7 @@ public class SysDictTypeServiceImpl extends BaseServiceImpl<SysDictTypeQuery, Sy
      */
     @Override
     public void clearCache() {
-        Collection<String> keys = redisService.keys(RedisConstants.CacheKey.DICT_KEY.getCacheName(StrUtil.ASTERISK));
+        Collection<String> keys = redisService.keys(ConfigConstants.CacheKey.DICT_KEY.getCacheName(StrUtil.ASTERISK));
         if (CollUtil.isNotEmpty(keys)) {
             redisService.deleteObject(keys);
         }
@@ -293,7 +293,7 @@ public class SysDictTypeServiceImpl extends BaseServiceImpl<SysDictTypeQuery, Sy
      * 缓存更新
      *
      * @param operate       服务层 - 操作类型
-     * @param operateCache  缓存操作类型
+     * @param cacheOperateType  缓存操作类型
      * @param dto           数据对象
      * @param dtoList       数据对象集合
      * @param cacheKey      缓存编码
@@ -302,14 +302,14 @@ public class SysDictTypeServiceImpl extends BaseServiceImpl<SysDictTypeQuery, Sy
      * @param cacheValueFun 缓存值定义方法
      */
     @Override
-    public void refreshCache(OperateConstants.ServiceType operate, RedisConstants.OperateType operateCache, SysDictTypeDto dto, Collection<SysDictTypeDto> dtoList,
+    public void refreshCache(OperateConstants.ServiceType operate, RedisConstants.OperateType cacheOperateType, SysDictTypeDto dto, Collection<SysDictTypeDto> dtoList,
                              String cacheKey, Boolean isTenant, Function<? super SysDictTypeDto, String> cacheKeyFun, Function<? super SysDictTypeDto, Object> cacheValueFun) {
         // 默认缓存管理方法
-        super.refreshCache(operate, operateCache, dto, dtoList, cacheKey, isTenant, SysDictTypeDto::getCode, SysDictTypeDto::getSubList);
+        super.refreshCache(operate, cacheOperateType, dto, dtoList, cacheKey, isTenant, SysDictTypeDto::getCode, SysDictTypeDto::getSubList);
         // 路由缓存管理方法
         if (SecurityUtils.isCommonTenant()) {
             ConfigConstants.CacheType routeCacheKey = ConfigConstants.CacheType.ROUTE_DICT_KEY;
-            super.refreshCache(operate, operateCache, dto, dtoList, routeCacheKey.getCode(), routeCacheKey.getIsTenant(), SysDictTypeDto::getCode, Function.identity());
+            super.refreshCache(operate, cacheOperateType, dto, dtoList, routeCacheKey.getCode(), routeCacheKey.getIsTenant(), SysDictTypeDto::getCode, Function.identity());
         }
     }
 }

@@ -7,7 +7,7 @@ import com.xueyi.system.api.dict.domain.query.SysDictTypeQuery;
 import java.io.Serializable;
 
 /**
- * 系统服务 | 字典模块 | 字典类型管理 服务层
+ * 系统服务|字典模块|字典类型管理 服务层
  *
  * @author xueyi
  */
@@ -24,7 +24,7 @@ public interface ISysDictTypeService extends IBaseService<SysDictTypeQuery, SysD
     void clearCache();
 
     /**
-     * 根据Id查询单条数据对象 | 全局
+     * 根据Id查询单条数据对象|全局
      *
      * @param id Id
      * @return 数据对象
@@ -36,7 +36,7 @@ public interface ISysDictTypeService extends IBaseService<SysDictTypeQuery, SysD
      *
      * @param Id       字典类型Id
      * @param dictCode 字典类型编码
-     * @return 结果 | true/false 唯一/不唯一
+     * @return 结果|true/false 唯一/不唯一
      */
     boolean checkDictCodeUnique(Long Id, String dictCode);
 }

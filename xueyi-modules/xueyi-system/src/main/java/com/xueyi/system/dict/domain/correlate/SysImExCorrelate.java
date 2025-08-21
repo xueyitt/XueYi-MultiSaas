@@ -22,7 +22,7 @@ import static com.xueyi.common.web.correlate.contant.CorrelateConstants.SubOpera
 public enum SysImExCorrelate implements CorrelateService {
 
     EN_INFO_SELECT("企业查询|（企业信息）", new ArrayList<>() {{
-        // 导入导出配置 | 企业信息
+        // 导入导出配置|企业信息
         add(new Direct<>(SELECT, ISysEnterpriseService.class, SysConfigDto::getTenantId, SysEnterpriseDto::getId, SysConfigDto::getEnterpriseInfo));
     }});
 

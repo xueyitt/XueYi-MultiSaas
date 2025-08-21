@@ -2,6 +2,7 @@ package com.xueyi.system.organize.manager.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.xueyi.common.core.constant.basic.SecurityConstants;
 import com.xueyi.common.core.constant.basic.SqlConstants;
 import com.xueyi.common.core.utils.core.CollUtil;
 import com.xueyi.common.core.utils.core.ConvertUtil;
@@ -39,8 +40,10 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import static com.xueyi.common.core.constant.basic.SqlConstants.LIMIT_ONE;
+
 /**
- * 系统服务 | 组织模块 | 用户管理 数据封装层处理
+ * 系统服务|组织模块|用户管理 数据封装层处理
  *
  * @author xueyi
  */
@@ -72,7 +75,20 @@ public class SysUserManagerImpl extends BaseManagerImpl<SysUserQuery, SysUserDto
     SysRoleConverter roleConverter;
 
     /**
-     * 用户登录校验 | 查询用户信息
+     * 登录校验|登录超级管理员用户
+     *
+     * @return 用户对象
+     */
+    @Override
+    public SysUserDto loginByAdminUser() {
+        return mapperDto(baseMapper.selectOne(
+                Wrappers.<SysUserPo>lambdaQuery()
+                        .eq(SysUserPo::getUserType, SecurityConstants.UserType.ADMIN.getCode())
+                        .last(SqlConstants.LIMIT_ONE)));
+    }
+
+    /**
+     * 用户登录校验|查询用户信息
      *
      * @param userName 用户账号
      * @param password 用户密码
@@ -97,10 +113,10 @@ public class SysUserManagerImpl extends BaseManagerImpl<SysUserQuery, SysUserDto
         Set<Long> roleDeptIds = new HashSet<>();
         // if exist posts, must exist depts
         if (CollUtil.isNotEmpty(userPostMerges)) {
-            userDto.setPosts(postConverter.mapperDto(postMapper.selectBatchIds(postIds)));
+            userDto.setPosts(postConverter.mapperDto(postMapper.selectByIds(postIds)));
             if (CollUtil.isNotEmpty(userDto.getPosts())) {
                 Set<Long> deptIds = userDto.getPosts().stream().map(SysPostDto::getDeptId).collect(Collectors.toSet());
-                List<SysDeptDto> depts = deptConverter.mapperDto(deptMapper.selectBatchIds(deptIds));
+                List<SysDeptDto> depts = deptConverter.mapperDto(deptMapper.selectByIds(deptIds));
                 depts.forEach(item -> {
                     if (StrUtil.isNotBlank(item.getAncestors())) {
                         roleDeptIds.add(item.getId());
@@ -131,7 +147,7 @@ public class SysUserManagerImpl extends BaseManagerImpl<SysUserQuery, SysUserDto
                                 }
                             }));
             userDto.setRoles(CollUtil.isNotEmpty(organizeRoleMerges)
-                    ? roleConverter.mapperDto(roleMapper.selectBatchIds(organizeRoleMerges.stream().map(SysOrganizeRoleMerge::getRoleId).collect(Collectors.toList())))
+                    ? roleConverter.mapperDto(roleMapper.selectByIds(organizeRoleMerges.stream().map(SysOrganizeRoleMerge::getRoleId).collect(Collectors.toList())))
                     : new ArrayList<>());
         }
         return userDto;
@@ -236,7 +252,7 @@ public class SysUserManagerImpl extends BaseManagerImpl<SysUserQuery, SysUserDto
      *
      * @param id       Id
      * @param userName 用户账号
-     * @return 结果 | true/false 唯一/不唯一
+     * @return 结果|true/false 唯一/不唯一
      */
     @Override
     public SysUserDto checkUserNameUnique(Serializable id, String userName) {
@@ -244,7 +260,7 @@ public class SysUserManagerImpl extends BaseManagerImpl<SysUserQuery, SysUserDto
                 Wrappers.<SysUserPo>query().lambda()
                         .ne(SysUserPo::getId, id)
                         .eq(SysUserPo::getUserName, userName)
-                        .last(SqlConstants.LIMIT_ONE)));
+                        .last(LIMIT_ONE)));
     }
 
     /**
@@ -260,7 +276,7 @@ public class SysUserManagerImpl extends BaseManagerImpl<SysUserQuery, SysUserDto
                 Wrappers.<SysUserPo>query().lambda()
                         .ne(SysUserPo::getId, id)
                         .eq(SysUserPo::getUserName, userName)
-                        .last(SqlConstants.LIMIT_ONE)));
+                        .last(LIMIT_ONE)));
     }
 
     /**
@@ -276,7 +292,7 @@ public class SysUserManagerImpl extends BaseManagerImpl<SysUserQuery, SysUserDto
                 Wrappers.<SysUserPo>query().lambda()
                         .ne(SysUserPo::getId, id)
                         .eq(SysUserPo::getPhone, phone)
-                        .last(SqlConstants.LIMIT_ONE)));
+                        .last(LIMIT_ONE)));
     }
 
     /**
@@ -292,26 +308,26 @@ public class SysUserManagerImpl extends BaseManagerImpl<SysUserQuery, SysUserDto
                 Wrappers.<SysUserPo>query().lambda()
                         .ne(SysUserPo::getId, id)
                         .eq(SysUserPo::getEmail, email)
-                        .last(SqlConstants.LIMIT_ONE)));
+                        .last(LIMIT_ONE)));
     }
 
     /**
-     * 查询条件构造 | 列表查询
+     * 查询条件构造|列表查询
      *
      * @param query 数据查询对象
      * @return 条件构造器
      */
     @Override
     protected LambdaQueryWrapper<SysUserPo> selectListQuery(SysUserQuery query) {
-        return Wrappers.<SysUserPo>query(query).lambda()
+        return super.selectListQuery(query)
                 .func(i -> {
                     if (ObjectUtil.isNotNull(query.getPostId()))
-                        i.apply("id in ( select user_id from sys_user_post_merge where post_id = {0} )", query.getPostId());
+                        i.apply(" id in ( select user_id from sys_user_post_merge where post_id = {0} ) ", query.getPostId());
                 })
                 .func(i -> {
                     if (ObjectUtil.isNotNull(query.getDeptId())) {
-                        i.apply("id in ( select upm.user_id from sys_user_post_merge upm " +
-                                "left join sys_post p on upm.post_id = p.id where p.dept_id = {0} )", query.getDeptId());
+                        i.apply(" id in ( select upm.user_id from sys_user_post_merge upm " +
+                                " left join sys_post p on upm.post_id = p.id where p.dept_id = {0} ) ", query.getDeptId());
                     }
                 });
     }

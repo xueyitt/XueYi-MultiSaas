@@ -23,7 +23,7 @@ import static com.xueyi.common.web.correlate.contant.CorrelateConstants.SubOpera
 import static com.xueyi.common.web.correlate.contant.CorrelateConstants.SubOperate.SELECT;
 
 /**
- * 系统服务 | 权限模块 | 菜单 关联映射
+ * 系统服务|权限模块|菜单 关联映射
  *
  * @author xueyi
  */
@@ -32,17 +32,17 @@ import static com.xueyi.common.web.correlate.contant.CorrelateConstants.SubOpera
 public enum SysMenuCorrelate implements CorrelateService {
 
     EN_INFO_SELECT("企业查询|（企业信息）", new ArrayList<>() {{
-        // 菜单 | 企业信息
+        // 菜单|企业信息
         add(new Direct<>(SELECT, ISysEnterpriseService.class, SysMenuDto::getTenantId, SysEnterpriseDto::getId, SysMenuDto::getEnterpriseInfo));
     }}),
     INFO_LIST("默认列表|（模块）", new ArrayList<>() {{
-        // 菜单 | 模块
+        // 菜单|模块
         add(new Direct<>(SELECT, ISysModuleService.class, SysMenuDto::getModuleId, SysModuleDto::getId, SysMenuDto::getModule));
     }}),
-    BASE_DEL("默认删除|（角色-菜单关联 | 企业权限组-菜单关联）", new ArrayList<>() {{
-        // 菜单 | 角色-菜单关联
+    BASE_DEL("默认删除|（角色-菜单关联|企业权限组-菜单关联）", new ArrayList<>() {{
+        // 菜单|角色-菜单关联
         add(new Indirect<>(DELETE, SysRoleMenuMergeMapper.class, SysRoleMenuMerge::getMenuId, SysMenuDto::getId));
-        // 模块 | 企业权限组-菜单关联
+        // 模块|企业权限组-菜单关联
         add(new Indirect<>(DELETE, SysAuthGroupMenuMergeMapper.class, SysAuthGroupMenuMerge::getMenuId, SysMenuDto::getId));
     }});
 

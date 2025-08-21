@@ -13,8 +13,9 @@ import com.xueyi.system.api.model.LoginUser;
 import com.xueyi.system.api.organize.domain.dto.SysUserDto;
 import com.xueyi.system.api.organize.domain.query.SysUserQuery;
 import com.xueyi.system.organize.controller.base.BSysUserController;
+import io.swagger.v3.oas.annotations.Operation;
+import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -32,7 +33,7 @@ import java.util.HashMap;
 import java.util.List;
 
 /**
- * 系统服务 | 组织模块 | 用户管理 | 管理端 业务处理
+ * 系统服务|组织模块|用户管理|管理端 业务处理
  *
  * @author xueyi
  */
@@ -41,15 +42,11 @@ import java.util.List;
 @RequestMapping("/admin/user")
 public class ASysUserController extends BSysUserController {
 
-    @Autowired
+    @Resource
     private TokenUserService tokenService;
 
-    /**
-     * 获取用户信息
-     *
-     * @return 用户信息
-     */
     @GetMapping("/getInfo")
+    @Operation(summary = "获取用户信息")
     public AjaxResult getInfo() {
         LoginUser loginUser = tokenService.getLoginUser();
         baseService.userDesensitized(loginUser.getUser());
@@ -60,14 +57,13 @@ public class ASysUserController extends BSysUserController {
         map.put("roles", dataScope.getRoles());
         map.put("permissions", dataScope.getPermissions());
         map.put("routes", tokenService.getRouteURL());
+        map.put("moduleRoutes", tokenService.getModuleRouteURL());
         return success(map);
     }
 
-    /**
-     * 查询用户列表
-     */
     @Override
     @GetMapping("/list")
+    @Operation(summary = "查询用户列表")
     @PreAuthorize("@ss.hasAuthority(@Auth.SYS_USER_LIST)")
     public AjaxResult list(SysUserQuery user) {
         startPage();
@@ -76,83 +72,67 @@ public class ASysUserController extends BSysUserController {
         return getDataTable(list);
     }
 
-    /**
-     * 查询用户详细
-     */
     @Override
     @GetMapping(value = "/{id}")
+    @Operation(summary = "查询用户详细")
     @PreAuthorize("@ss.hasAuthority(@Auth.SYS_USER_SINGLE)")
     public AjaxResult getInfo(@PathVariable Serializable id) {
         return super.getInfo(id);
     }
 
-    /**
-     * 查询用户信息 | 含角色组
-     */
     @GetMapping(value = "/auth")
+    @Operation(summary = "查询用户信息|含角色组")
     @PreAuthorize("@ss.hasAuthority(@Auth.SYS_USER_AUTH)")
     public AjaxResult getRoleAuth(@RequestParam Long id) {
         return success(baseService.selectUserRoleById(id));
     }
 
-    /**
-     * 用户导出
-     */
     @Override
     @PostMapping("/export")
+    @Operation(summary = "用户导出")
     @PreAuthorize("@ss.hasAuthority(@Auth.SYS_USER_EXPORT)")
     @Log(title = "用户管理", businessType = BusinessType.EXPORT)
     public void export(HttpServletResponse response, SysUserQuery user) {
         super.export(response, user);
     }
 
-    /**
-     * 用户新增
-     */
     @Override
     @PostMapping
+    @Operation(summary = "用户新增")
     @PreAuthorize("@ss.hasAuthority(@Auth.SYS_USER_ADD)")
     @Log(title = "用户管理", businessType = BusinessType.INSERT)
     public AjaxResult add(@Validated({V_A.class}) @RequestBody SysUserDto user) {
         return super.add(user);
     }
 
-    /**
-     * 用户修改
-     */
     @Override
     @PutMapping
+    @Operation(summary = "用户修改")
     @PreAuthorize("@ss.hasAuthority(@Auth.SYS_USER_EDIT)")
     @Log(title = "用户管理", businessType = BusinessType.UPDATE)
     public AjaxResult edit(@Validated({V_E.class}) @RequestBody SysUserDto user) {
         return super.edit(user);
     }
 
-    /**
-     * 修改用户关联的角色Id集
-     */
     @PutMapping(value = "/auth")
+    @Operation(summary = "修改用户关联的角色Id集")
     @PreAuthorize("@ss.hasAuthority(@Auth.SYS_USER_AUTH)")
     public AjaxResult editRoleAuth(@RequestBody SysUserDto user) {
         baseService.editUserRole(user);
         return success();
     }
 
-    /**
-     * 用户修改状态
-     */
     @Override
     @PutMapping("/status")
+    @Operation(summary = "用户修改状态")
     @PreAuthorize("@ss.hasAnyAuthority(@Auth.SYS_USER_EDIT, @Auth.SYS_USER_ES)")
     @Log(title = "用户管理", businessType = BusinessType.UPDATE_STATUS)
     public AjaxResult editStatus(@RequestBody SysUserDto user) {
         return super.editStatus(user);
     }
 
-    /**
-     * 用户批量删除
-     */
     @Override
+    @Operation(summary = "用户批量删除")
     @DeleteMapping("/batch/{idList}")
     @PreAuthorize("@ss.hasAuthority(@Auth.SYS_USER_DEL)")
     @Log(title = "用户管理", businessType = BusinessType.DELETE)
@@ -160,10 +140,8 @@ public class ASysUserController extends BSysUserController {
         return super.batchRemove(idList);
     }
 
-    /**
-     * 重置密码
-     */
     @PutMapping("/resetPwd")
+    @Operation(summary = "重置密码")
     @PreAuthorize("@ss.hasAuthority(@Auth.SYS_USER_RES_PWD)")
     @Log(title = "用户管理", businessType = BusinessType.UPDATE)
     public AjaxResult resetPassword(@RequestBody SysUserDto user) {

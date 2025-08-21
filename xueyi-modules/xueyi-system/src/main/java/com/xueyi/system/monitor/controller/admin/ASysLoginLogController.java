@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * 系统服务 | 监控模块 | 访问日志管理 | 管理端 业务处理
+ * 系统服务|监控模块|访问日志管理|管理端 业务处理
  *
  * @author xueyi
  */

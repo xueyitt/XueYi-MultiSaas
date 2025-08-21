@@ -10,7 +10,7 @@ import com.xueyi.system.authority.mapper.SysAuthGroupMapper;
 import org.springframework.stereotype.Component;
 
 /**
- * 系统服务 | 权限模块 | 企业权限组管理 数据封装层处理
+ * 系统服务|权限模块|企业权限组管理 数据封装层处理
  *
  * @author xueyi
  */

@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * 系统服务 | 权限模块 | 菜单管理 服务层
+ * 系统服务|权限模块|菜单管理 服务层
  *
  * @author xueyi
  */
@@ -28,10 +28,11 @@ public interface ISysMenuService extends ITreeService<SysMenuQuery, SysMenuDto> 
      * 根据模块Id查询菜单路由
      *
      * @param moduleId 模块Id
+     * @param version  菜单版本号
      * @param menuIds  菜单Ids
      * @return 菜单列表
      */
-    List<SysMenuDto> getRoutes(Long moduleId, Collection<Long> menuIds);
+    List<SysMenuDto> getRoutes(Long moduleId, String version, Collection<Long> menuIds);
 
 
     /**

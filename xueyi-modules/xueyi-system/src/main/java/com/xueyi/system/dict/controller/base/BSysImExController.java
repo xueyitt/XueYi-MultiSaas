@@ -6,7 +6,7 @@ import com.xueyi.system.api.dict.domain.query.SysImExQuery;
 import com.xueyi.system.dict.service.ISysImExService;
 
 /**
- * 导入导出配置管理 | 通用 业务处理
+ * 导入导出配置管理|通用 业务处理
  *
  * @author xueyi
  */

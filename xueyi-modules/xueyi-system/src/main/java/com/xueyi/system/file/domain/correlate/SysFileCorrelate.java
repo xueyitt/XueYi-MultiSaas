@@ -8,7 +8,7 @@ import lombok.Getter;
 import java.util.List;
 
 /**
- * 系统服务 | 素材模块 | 文件 关联映射
+ * 系统服务|素材模块|文件 关联映射
  */
 @Getter
 @AllArgsConstructor

@@ -6,7 +6,7 @@ import com.xueyi.system.api.log.domain.query.SysLoginLogQuery;
 import com.xueyi.system.monitor.service.ISysLoginLogService;
 
 /**
- * 系统服务 | 监控模块 | 访问日志管理 | 通用 业务处理
+ * 系统服务|监控模块|访问日志管理|通用 业务处理
  *
  * @author xueyi
  */

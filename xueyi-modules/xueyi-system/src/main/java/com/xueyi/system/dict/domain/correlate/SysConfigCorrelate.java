@@ -15,7 +15,7 @@ import java.util.List;
 import static com.xueyi.common.web.correlate.contant.CorrelateConstants.SubOperate.SELECT;
 
 /**
- * 系统服务 | 字典模块 | 参数 关联映射
+ * 系统服务|字典模块|参数 关联映射
  *
  * @author xueyi
  */
@@ -24,7 +24,7 @@ import static com.xueyi.common.web.correlate.contant.CorrelateConstants.SubOpera
 public enum SysConfigCorrelate implements CorrelateService {
 
     EN_INFO_SELECT("企业查询|（企业信息）", new ArrayList<>() {{
-        // 字典类型 | 企业信息
+        // 字典类型|企业信息
         add(new Direct<>(SELECT, ISysEnterpriseService.class, SysConfigDto::getTenantId, SysEnterpriseDto::getId, SysConfigDto::getEnterpriseInfo));
     }});
 

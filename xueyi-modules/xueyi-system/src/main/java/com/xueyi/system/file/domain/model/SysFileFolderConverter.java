@@ -8,7 +8,7 @@ import org.mapstruct.Mapper;
 import org.mapstruct.MappingConstants;
 
 /**
- * 系统服务 | 素材模块 | 文件分类 对象映射器
+ * 系统服务|素材模块|文件分类 对象映射器
  *
  * @author xueyi
  */

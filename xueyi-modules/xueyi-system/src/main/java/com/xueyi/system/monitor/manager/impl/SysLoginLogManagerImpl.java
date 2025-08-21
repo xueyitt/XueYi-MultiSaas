@@ -13,7 +13,7 @@ import com.xueyi.system.monitor.mapper.SysLoginLogMapper;
 import org.springframework.stereotype.Component;
 
 /**
- * 系统服务 | 监控模块 | 访问日志管理 数据封装层处理
+ * 系统服务|监控模块|访问日志管理 数据封装层处理
  *
  * @author xueyi
  */
@@ -29,16 +29,16 @@ public class SysLoginLogManagerImpl extends BaseManagerImpl<SysLoginLogQuery, Sy
     }
 
     /**
-     * 查询条件构造 | 列表查询
+     * 查询条件构造|列表查询
      *
-     * @param loginLog 数据查询对象
+     * @param query 数据查询对象
      */
     @Override
-    protected LambdaQueryWrapper<SysLoginLogPo> selectListQuery(SysLoginLogQuery loginLog) {
-        return Wrappers.<SysLoginLogPo>query(loginLog).lambda()
+    protected LambdaQueryWrapper<SysLoginLogPo> selectListQuery(SysLoginLogQuery query) {
+        return super.selectListQuery(query)
                 .func(i -> {
-                    if (ObjectUtil.isAllNotEmpty(loginLog.getAccessTimeStart(), loginLog.getAccessTimeEnd())) {
-                        i.between(SysLoginLogPo::getAccessTime, loginLog.getAccessTimeStart(), loginLog.getAccessTimeEnd());
+                    if (ObjectUtil.isAllNotEmpty(query.getAccessTimeStart(), query.getAccessTimeEnd())) {
+                        i.between(SysLoginLogPo::getAccessTime, query.getAccessTimeStart(), query.getAccessTimeEnd());
                     }
                 });
     }

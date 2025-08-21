@@ -9,6 +9,7 @@ import com.xueyi.common.security.annotation.AdminAuth;
 import com.xueyi.system.api.authority.domain.dto.SysRoleDto;
 import com.xueyi.system.api.authority.domain.query.SysRoleQuery;
 import com.xueyi.system.authority.controller.base.BSysRoleController;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -25,7 +26,7 @@ import java.io.Serializable;
 import java.util.List;
 
 /**
- * 系统服务 | 权限模块 | 角色管理 | 管理端 业务处理
+ * 系统服务|权限模块|角色管理|管理端 业务处理
  *
  * @author xueyi
  */
@@ -34,70 +35,56 @@ import java.util.List;
 @RequestMapping("/admin/role")
 public class ASysRoleController extends BSysRoleController {
 
-    /**
-     * 查询角色列表
-     */
     @Override
     @GetMapping("/list")
+    @Operation(summary = "获取角色列表")
     @PreAuthorize("@ss.hasAnyAuthority(@Auth.SYS_ROLE_LIST, @Auth.SYS_DEPT_LIST, @Auth.SYS_POST_LIST, @Auth.SYS_USER_LIST)")
     public AjaxResult list(SysRoleQuery role) {
         return super.list(role);
     }
 
-    /**
-     * 查询角色详细
-     */
     @Override
     @GetMapping(value = "/{id}")
+    @Operation(summary = "获取角色详细")
     @PreAuthorize("@ss.hasAuthority(@Auth.SYS_ROLE_SINGLE)")
     public AjaxResult getInfo(@PathVariable Serializable id) {
         return super.getInfo(id);
     }
 
-    /**
-     * 获取角色功能权限 | 叶子节点
-     */
     @GetMapping("/auth")
+    @Operation(summary = "获取角色功能权限|叶子节点")
     @PreAuthorize("@ss.hasAuthority(@Auth.SYS_ROLE_AUTH)")
     public AjaxResult getRoleAuth(@RequestParam Long id) {
         return success(baseService.selectAuthById(id));
     }
 
-    /**
-     * 获取角色组织权限
-     */
     @GetMapping("/organize")
+    @Operation(summary = "获取角色组织权限")
     @PreAuthorize("@ss.hasAuthority(@Auth.SYS_ROLE_AUTH)")
     public AjaxResult getRoleOrganize(@RequestParam Long id) {
         return success(baseService.selectDataById(id));
     }
 
-    /**
-     * 角色新增
-     */
     @Override
     @PostMapping
+    @Operation(summary = "角色新增")
     @PreAuthorize("@ss.hasAuthority(@Auth.SYS_ROLE_ADD)")
     @Log(title = "角色管理", businessType = BusinessType.INSERT)
     public AjaxResult add(@Validated({V_A.class}) @RequestBody SysRoleDto role) {
         return super.add(role);
     }
 
-    /**
-     * 角色修改
-     */
     @Override
     @PutMapping
+    @Operation(summary = "角色修改")
     @PreAuthorize("@ss.hasAuthority(@Auth.SYS_ROLE_EDIT)")
     @Log(title = "角色管理", businessType = BusinessType.UPDATE)
     public AjaxResult edit(@Validated({V_E.class}) @RequestBody SysRoleDto role) {
         return super.edit(role);
     }
 
-    /**
-     * 角色修改功能权限
-     */
     @PutMapping("/auth")
+    @Operation(summary = "角色修改功能权限")
     @PreAuthorize("@ss.hasAuthority(@Auth.SYS_ROLE_AUTH)")
     @Log(title = "角色管理", businessType = BusinessType.AUTH)
     public AjaxResult editAuth(@RequestBody SysRoleDto role) {
@@ -105,10 +92,8 @@ public class ASysRoleController extends BSysRoleController {
         return success();
     }
 
-    /**
-     * 角色修改组织权限
-     */
     @PutMapping("/organize")
+    @Operation(summary = "角色修改组织权限")
     @PreAuthorize("@ss.hasAuthority(@Auth.SYS_ROLE_AUTH)")
     @Log(title = "角色管理", businessType = BusinessType.AUTH)
     public AjaxResult editOrganize(@RequestBody SysRoleDto role) {
@@ -116,22 +101,18 @@ public class ASysRoleController extends BSysRoleController {
         return success();
     }
 
-    /**
-     * 角色修改状态
-     */
     @Override
     @PutMapping("/status")
+    @Operation(summary = "角色修改状态")
     @PreAuthorize("@ss.hasAnyAuthority(@Auth.SYS_ROLE_EDIT, @Auth.SYS_ROLE_ES)")
     @Log(title = "角色管理", businessType = BusinessType.UPDATE_STATUS)
     public AjaxResult editStatus(@RequestBody SysRoleDto role) {
         return super.editStatus(role);
     }
 
-    /**
-     * 角色批量删除
-     */
     @Override
     @DeleteMapping("/batch/{idList}")
+    @Operation(summary = "角色批量删除")
     @PreAuthorize("@ss.hasAuthority(@Auth.SYS_ROLE_DEL)")
     @Log(title = "角色管理", businessType = BusinessType.DELETE)
     public AjaxResult batchRemove(@PathVariable List<Long> idList) {

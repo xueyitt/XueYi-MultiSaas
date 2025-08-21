@@ -29,7 +29,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * 系统服务 | 字典模块 | 字典数据管理 业务层处理
+ * 系统服务|字典模块|字典数据管理 业务层处理
  *
  * @author xueyi
  */
@@ -39,7 +39,7 @@ public class SysDictDataServiceImpl extends BaseServiceImpl<SysDictDataQuery, Sy
     /** 缓存定义 */
     @Override
     public CacheModel getCacheModel() {
-        return new CacheModel(ConfigConstants.CacheType.SYS_DICT_KEY.getCode(), ConfigConstants.CacheType.SYS_DICT_KEY.getIsTenant());
+        return new CacheModel(ConfigConstants.CacheType.SYS_DICT_KEY);
     }
 
     /**
@@ -150,7 +150,7 @@ public class SysDictDataServiceImpl extends BaseServiceImpl<SysDictDataQuery, Sy
      * 缓存更新
      *
      * @param operate       服务层 - 操作类型
-     * @param operateCache  缓存操作类型
+     * @param cacheOperateType  缓存操作类型
      * @param dto           数据对象
      * @param dtoList       数据对象集合
      * @param cacheKey      缓存编码
@@ -159,9 +159,9 @@ public class SysDictDataServiceImpl extends BaseServiceImpl<SysDictDataQuery, Sy
      * @param cacheValueFun 缓存值定义方法
      */
     @Override
-    public void refreshCache(OperateConstants.ServiceType operate, RedisConstants.OperateType operateCache, SysDictDataDto dto, Collection<SysDictDataDto> dtoList,
+    public void refreshCache(OperateConstants.ServiceType operate, RedisConstants.OperateType cacheOperateType, SysDictDataDto dto, Collection<SysDictDataDto> dtoList,
                              String cacheKey, Boolean isTenant, Function<? super SysDictDataDto, String> cacheKeyFun, Function<? super SysDictDataDto, Object> cacheValueFun) {
-        switch (operateCache) {
+        switch (cacheOperateType) {
             case REFRESH, REMOVE -> {
                 Collection<SysDictDataDto> list = operate.isBatch() ? dtoList : new ArrayList<>() {{
                     add(dto);

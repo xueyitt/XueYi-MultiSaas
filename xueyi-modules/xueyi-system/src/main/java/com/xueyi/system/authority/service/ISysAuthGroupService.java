@@ -7,7 +7,7 @@ import com.xueyi.system.authority.domain.query.SysAuthGroupQuery;
 import java.io.Serializable;
 
 /**
- * 系统服务 | 权限模块 | 企业权限组管理 服务层
+ * 系统服务|权限模块|企业权限组管理 服务层
  *
  * @author xueyi
  */

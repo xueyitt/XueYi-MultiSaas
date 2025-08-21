@@ -5,7 +5,7 @@ import com.xueyi.system.api.dict.domain.dto.SysDictTypeDto;
 import com.xueyi.system.api.dict.domain.query.SysDictTypeQuery;
 
 /**
- * 系统服务 | 字典模块 | 字典类型管理 数据封装层
+ * 系统服务|字典模块|字典类型管理 数据封装层
  *
  * @author xueyi
  */

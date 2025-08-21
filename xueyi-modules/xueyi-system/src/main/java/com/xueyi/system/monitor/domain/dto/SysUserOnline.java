@@ -3,7 +3,7 @@ package com.xueyi.system.monitor.domain.dto;
 import lombok.Data;
 
 /**
- * 系统服务 | 监控模块 | 在线用户监控
+ * 系统服务|监控模块|在线用户监控
  *
  * @author xueyi
  */

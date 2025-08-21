@@ -8,7 +8,6 @@ import com.xueyi.system.api.organize.domain.dto.SysEnterpriseDto;
 import com.xueyi.system.api.organize.domain.dto.SysUserDto;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 /**
@@ -19,7 +18,7 @@ import java.util.Set;
 public interface ISysLoginService {
 
     /**
-     * 登录校验 | 根据企业账号查询企业信息
+     * 登录校验|根据企业账号查询企业信息
      *
      * @param enterpriseName 企业账号
      * @return 企业对象
@@ -27,7 +26,14 @@ public interface ISysLoginService {
     SysEnterpriseDto loginByEnterpriseName(String enterpriseName);
 
     /**
-     * 登录校验 | 根据用户账号查询用户信息
+     * 登录校验|登录超级管理员用户
+     *
+     * @return 用户对象
+     */
+    SysUserDto loginByAdminUser();
+
+    /**
+     * 登录校验|根据用户账号查询用户信息
      *
      * @param userName 用户账号
      * @param password 密码
@@ -36,7 +42,7 @@ public interface ISysLoginService {
     SysUserDto loginByUser(String userName, String password);
 
     /**
-     * 登录校验 | 获取角色数据权限
+     * 登录校验|获取角色数据权限
      *
      * @param roleList 角色信息集合
      * @param isLessor 租户标识
@@ -46,7 +52,7 @@ public interface ISysLoginService {
     Set<String> getRolePermission(List<SysRoleDto> roleList, String isLessor, String userType);
 
     /**
-     * 登录校验 | 获取权限模块列表
+     * 登录校验|获取权限模块列表
      *
      * @param authGroupIds 企业权限组Id集合
      * @param roleIds      角色Id集合
@@ -57,7 +63,7 @@ public interface ISysLoginService {
     List<SysModuleDto> getModuleList(Set<Long> authGroupIds, Set<Long> roleIds, String isLessor, String userType);
 
     /**
-     * 登录校验 | 获取权限菜单列表
+     * 登录校验|获取权限菜单列表
      *
      * @param authGroupIds 企业权限组Id集合
      * @param roleIds      角色Id集合
@@ -68,7 +74,7 @@ public interface ISysLoginService {
     List<SysMenuDto> getMenuList(Set<Long> authGroupIds, Set<Long> roleIds, String isLessor, String userType);
 
     /**
-     * 登录校验 | 获取菜单数据权限
+     * 登录校验|获取菜单数据权限
      *
      * @param menuList 菜单信息对象集合
      * @param isLessor 租户标识
@@ -78,21 +84,13 @@ public interface ISysLoginService {
     Set<String> getMenuPermission(List<SysMenuDto> menuList, String isLessor, String userType);
 
     /**
-     * 登录校验 | 获取数据数据权限
+     * 登录校验|获取数据数据权限
      *
      * @param roleList 角色信息集合
      * @param user     用户对象
      * @return 数据权限对象
      */
     DataScope getDataScope(List<SysRoleDto> roleList, SysUserDto user);
-
-    /**
-     * 登录校验 | 获取路由路径集合
-     *
-     * @param menuList 菜单信息对象集合
-     * @return 路由路径集合
-     */
-    Map<String, String> getMenuRouteMap(List<SysMenuDto> menuList);
 
     /**
      * 通过域名获取租户信息

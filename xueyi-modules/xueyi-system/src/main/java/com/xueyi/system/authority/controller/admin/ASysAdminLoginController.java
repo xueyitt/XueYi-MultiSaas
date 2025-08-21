@@ -6,8 +6,8 @@ import com.xueyi.common.security.annotation.AdminAuth;
 import com.xueyi.common.web.entity.controller.BasisController;
 import com.xueyi.system.api.organize.domain.dto.SysEnterpriseDto;
 import com.xueyi.system.authority.service.ISysLoginService;
+import jakarta.annotation.Resource;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -18,7 +18,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * 管理端登录 | 内部调用 业务处理
+ * 管理端登录|内部调用 业务处理
  *
  * @author xueyi
  */
@@ -27,7 +27,7 @@ import java.util.Optional;
 @RequestMapping("/admin/login/admin")
 public class ASysAdminLoginController extends BasisController {
 
-    @Autowired
+    @Resource
     private ISysLoginService loginService;
 
     /**
