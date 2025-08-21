@@ -23,7 +23,7 @@ public class AuthenticationWechatMaConverter extends AuthenticationBaseConverter
      */
     @Override
     public boolean support(String grantType) {
-        return StrUtil.equals( SecurityConstants.GrantType.WECHAT_MA.getCode(), grantType);
+        return StrUtil.equals(SecurityConstants.GrantType.WECHAT_MA.getCode(), grantType);
     }
 
     /**

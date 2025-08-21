@@ -5,6 +5,8 @@ import com.xueyi.auth.handler.CustomTokenCustomizer;
 import com.xueyi.auth.handler.CustomTokenGenerator;
 import com.xueyi.auth.handler.FormIdentityLoginConfigurer;
 import com.xueyi.auth.service.impl.AuthenticationEventHandlerImpl;
+import com.xueyi.auth.support.H5Embed.AuthenticationH5EmbedConverter;
+import com.xueyi.auth.support.H5Embed.AuthenticationH5EmbedProvider;
 import com.xueyi.auth.support.password.AuthenticationPasswordConverter;
 import com.xueyi.auth.support.password.AuthenticationPasswordProvider;
 import com.xueyi.auth.support.tiktokMa.AuthenticationTiktokMaConverter;
@@ -115,6 +117,7 @@ public class AuthServerConfig {
      */
     private AuthenticationConverter accessTokenRequestConverter() {
         return new DelegatingAuthenticationConverter(Arrays.asList(
+                new AuthenticationH5EmbedConverter(),
                 new AuthenticationPasswordConverter(),
                 new AuthenticationWechatMaConverter(),
                 new AuthenticationTiktokMaConverter(),
@@ -145,5 +148,9 @@ public class AuthServerConfig {
         // 抖音小程序模式
         AuthenticationTiktokMaProvider authenticationTiktokMaProvider = new AuthenticationTiktokMaProvider(authenticationManager, authorizationService, oAuth2TokenGenerator());
         http.authenticationProvider(authenticationTiktokMaProvider);
+
+        // H5嵌入模式
+        AuthenticationH5EmbedProvider authenticationH5EmbedProvider = new AuthenticationH5EmbedProvider(authenticationManager, authorizationService, oAuth2TokenGenerator());
+        http.authenticationProvider(authenticationH5EmbedProvider);
     }
 }

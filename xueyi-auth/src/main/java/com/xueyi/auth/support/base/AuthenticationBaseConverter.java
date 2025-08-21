@@ -119,5 +119,4 @@ public abstract class AuthenticationBaseConverter<T extends AuthenticationBaseTo
         // 创建token
         return buildToken(clientPrincipal, requestedScopes, additionalParameters);
     }
-
 }

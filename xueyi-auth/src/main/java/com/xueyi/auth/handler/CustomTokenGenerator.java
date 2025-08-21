@@ -19,6 +19,7 @@ import org.springframework.security.oauth2.server.authorization.token.OAuth2Toke
 import org.springframework.util.Assert;
 import org.springframework.util.CollectionUtils;
 
+import java.io.Serial;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.Collections;
@@ -79,15 +80,15 @@ public class CustomTokenGenerator implements OAuth2TokenGenerator<OAuth2AccessTo
         }
 
         OAuth2TokenClaimsSet accessTokenClaimsSet = claimsBuilder.build();
-        return new CustomTokenGenerator.OAuth2AccessTokenClaims(OAuth2AccessToken.TokenType.BEARER, this.accessTokenGenerator.generateKey(), accessTokenClaimsSet.getIssuedAt(), accessTokenClaimsSet.getExpiresAt(), context.getAuthorizedScopes(), accessTokenClaimsSet.getClaims());
+        return new OAuth2AccessTokenClaims(OAuth2AccessToken.TokenType.BEARER, this.accessTokenGenerator.generateKey(), accessTokenClaimsSet.getIssuedAt(), accessTokenClaimsSet.getExpiresAt(), context.getAuthorizedScopes(), accessTokenClaimsSet.getClaims());
     }
 
     /**
-     * Sets the {@link org.springframework.security.oauth2.server.authorization.token.OAuth2TokenCustomizer} that customizes the
+     * Sets the {@link OAuth2TokenCustomizer} that customizes the
      * {@link OAuth2TokenClaimsContext#getClaims() claims} for the
      * {@link OAuth2AccessToken}.
      *
-     * @param accessTokenCustomizer the {@link org.springframework.security.oauth2.server.authorization.token.OAuth2TokenCustomizer} that customizes the
+     * @param accessTokenCustomizer the {@link OAuth2TokenCustomizer} that customizes the
      *                              claims for the {@code OAuth2AccessToken}
      */
     public void setAccessTokenCustomizer(OAuth2TokenCustomizer<OAuth2TokenClaimsContext> accessTokenCustomizer) {
@@ -96,6 +97,9 @@ public class CustomTokenGenerator implements OAuth2TokenGenerator<OAuth2AccessTo
     }
 
     private static final class OAuth2AccessTokenClaims extends OAuth2AccessToken implements ClaimAccessor {
+
+        @Serial
+        private static final long serialVersionUID = 1L;
 
         private final Map<String, Object> claims;
 

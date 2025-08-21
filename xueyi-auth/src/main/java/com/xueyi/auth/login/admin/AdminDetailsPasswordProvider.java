@@ -15,9 +15,9 @@ import com.xueyi.common.core.web.result.R;
 import com.xueyi.system.api.authority.feign.RemoteAdminLoginService;
 import com.xueyi.system.api.model.LoginUser;
 import com.xueyi.system.api.organize.constant.OrganizeConstants;
+import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.SneakyThrows;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -38,10 +38,10 @@ import java.util.Map;
 @Component
 public class AdminDetailsPasswordProvider implements IUserDetailsService {
 
-    @Autowired
+    @Resource
     private ISysLogService logService;
 
-    @Autowired
+    @Resource
     private RemoteAdminLoginService remoteLoginService;
 
     /**
@@ -144,7 +144,7 @@ public class AdminDetailsPasswordProvider implements IUserDetailsService {
      * @return 用户信息
      */
     @SneakyThrows
-    private LoginUser loadUser(String enterpriseName, String userName, String password) {
+    public LoginUser loadUser(String enterpriseName, String userName, String password) {
         // 查询登录信息
         R<LoginUser> loginInfoResult = remoteLoginService.getLoginAdminInfoInner(enterpriseName, userName, password);
         if (loginInfoResult.isFail()) {

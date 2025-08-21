@@ -68,7 +68,7 @@ public class AuthenticationEventHandlerImpl implements AuthenticationSuccessHand
         StringBuilder errorMsg = new StringBuilder();
         if (accountType != null && grantType != null) {
             switch (accountType) {
-                case ADMIN -> {
+                case ADMIN, MERCHANT -> {
                     switch (grantType) {
                         case PASSWORD -> {
                             String enterpriseName = request.getParameter(SecurityConstants.LoginParam.ENTERPRISE_NAME.getCode());

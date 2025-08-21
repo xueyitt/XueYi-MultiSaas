@@ -5,7 +5,6 @@ import com.xueyi.common.core.constant.basic.Constants;
 import com.xueyi.common.core.constant.basic.DictConstants;
 import com.xueyi.common.core.constant.basic.SecurityConstants;
 import com.xueyi.common.core.constant.basic.TenantConstants;
-import com.xueyi.common.core.utils.core.ObjectUtil;
 import com.xueyi.common.core.utils.core.StrUtil;
 import com.xueyi.common.core.utils.ip.IpUtil;
 import com.xueyi.common.core.utils.jwt.JwtUtil;
@@ -16,7 +15,6 @@ import com.xueyi.system.api.log.feign.RemoteLogService;
 import com.xueyi.system.api.model.LoginUser;
 import io.jsonwebtoken.Claims;
 import jakarta.annotation.Resource;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 /**
@@ -94,8 +92,9 @@ public class SysLogServiceImpl implements ISysLogService {
         String userName = JwtUtil.getUserName(claims);
         String nickName = JwtUtil.getNickName(claims);
 
-        if (ObjectUtil.equals(SecurityConstants.AccountType.ADMIN, accountType)) {
-            recordAdminLoginInfo(sourceName, enterpriseId, enterpriseName, userId, userName, nickName, status, message);
+        switch (accountType) {
+            case ADMIN ->
+                    recordAdminLoginInfo(sourceName, enterpriseId, enterpriseName, userId, userName, nickName, status, message);
         }
     }
 

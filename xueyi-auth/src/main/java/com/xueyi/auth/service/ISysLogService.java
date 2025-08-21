@@ -44,9 +44,9 @@ public interface ISysLogService {
     /**
      * 记录登录信息
      *
-     * @param claims  JWT密钥对
-     * @param status  状态
-     * @param message 消息内容
+     * @param claims      JWT密钥对
+     * @param status      状态
+     * @param message     消息内容
      */
     void recordLoginInfo(Claims claims, String status, String message);
 

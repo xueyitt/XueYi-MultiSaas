@@ -4,6 +4,7 @@ import com.xueyi.auth.support.base.AuthenticationBaseToken;
 import com.xueyi.common.core.constant.basic.SecurityConstants;
 import org.springframework.security.core.Authentication;
 
+import java.io.Serial;
 import java.util.Map;
 import java.util.Set;
 
@@ -13,6 +14,9 @@ import java.util.Set;
  * @author xueyi
  */
 public class AuthenticationWechatMaToken extends AuthenticationBaseToken {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
 
     public AuthenticationWechatMaToken(Authentication clientPrincipal, Set<String> scopes, Map<String, Object> additionalParameters) {
         super(SecurityConstants.GrantType.WECHAT_MA, clientPrincipal, scopes, additionalParameters);

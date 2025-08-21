@@ -22,8 +22,16 @@ public class SecretProperties implements BeanPostProcessor {
     @Getter
     private static String token;
 
+    /** 平台登录秘钥 */
+    @Getter
+    private static String platform;
+
     public void setToken(String token) {
         SecretProperties.token = token;
+    }
+
+    public void setPlatform(String platform) {
+        SecretProperties.platform = platform;
     }
 
     public void setGatewayUrl(String gatewayUrl) {
