@@ -9,6 +9,7 @@ import com.xueyi.common.security.annotation.ApiAuth;
 import com.xueyi.common.security.annotation.ExternalAuth;
 import com.xueyi.common.security.annotation.InnerAuth;
 import com.xueyi.common.security.annotation.MemberAuth;
+import com.xueyi.common.security.annotation.MerchantAuth;
 import com.xueyi.common.security.annotation.PlatformAuth;
 import lombok.Getter;
 import lombok.Setter;
@@ -109,6 +110,14 @@ public class PermitAllUrlProperties implements InitializingBean {
                     .ifPresent(inner -> anonymousFilter(info));
             Optional.ofNullable(AnnotationUtils.findAnnotation(handlerMethod.getMethod(), MemberAuth.class))
                     .filter(MemberAuth::isAnonymous)
+                    .ifPresent(inner -> anonymousFilter(info));
+
+            // 商户端认证
+            Optional.ofNullable(AnnotationUtils.findAnnotation(handlerMethod.getBeanType(), MerchantAuth.class))
+                    .filter(MerchantAuth::isAnonymous)
+                    .ifPresent(inner -> anonymousFilter(info));
+            Optional.ofNullable(AnnotationUtils.findAnnotation(handlerMethod.getMethod(), MerchantAuth.class))
+                    .filter(MerchantAuth::isAnonymous)
                     .ifPresent(inner -> anonymousFilter(info));
         });
     }

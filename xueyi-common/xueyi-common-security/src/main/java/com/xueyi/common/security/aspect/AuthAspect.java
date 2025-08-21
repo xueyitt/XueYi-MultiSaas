@@ -10,6 +10,7 @@ import com.xueyi.common.security.annotation.ApiAuth;
 import com.xueyi.common.security.annotation.ExternalAuth;
 import com.xueyi.common.security.annotation.InnerAuth;
 import com.xueyi.common.security.annotation.MemberAuth;
+import com.xueyi.common.security.annotation.MerchantAuth;
 import com.xueyi.common.security.annotation.PlatformAuth;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.SneakyThrows;
@@ -162,8 +163,39 @@ public class AuthAspect implements Ordered {
                 String enterpriseId = request.getHeader(SecurityConstants.BaseSecurity.ENTERPRISE_ID.getBaseCode());
                 String applicationId = request.getHeader(SecurityConstants.MemberSecurity.APPLICATION_ID.getBaseCode());
                 if ((StrUtil.hasBlank(enterpriseId, applicationId, accountType))) {
-                    log.warn("请求地址'{}'，没有设置用户信息", request.getRequestURI());
-                    throw new InnerAuthException("没有设置用户信息，不允许访问");
+                    log.warn("请求地址'{}'，没有设置平台信息", request.getRequestURI());
+                    throw new InnerAuthException("没有设置平台信息，不允许访问");
+                }
+            }
+        }
+        return point.proceed();
+    }
+
+    @Pointcut(value = "@within(com.xueyi.common.security.annotation.MerchantAuth) || @annotation(com.xueyi.common.security.annotation.MerchantAuth)")
+    public void merchantAuthCut() {
+    }
+
+    /**
+     * 商户端认证校验
+     */
+    @SneakyThrows
+    @Around("merchantAuthCut()")
+    public Object merchantAuthAround(ProceedingJoinPoint point) {
+        MerchantAuth merchantAuth = getAnnotation(point, MerchantAuth.class);
+        HttpServletRequest request = ServletUtil.getRequest();
+        Assert.notNull(request, "request cannot be null");
+        if (!merchantAuth.isAnonymous()) {
+            String accountType = request.getHeader(SecurityConstants.BaseSecurity.ACCOUNT_TYPE.getBaseCode());
+            if (StrUtil.notEquals(SecurityConstants.AccountType.MERCHANT.getCode(), accountType)) {
+                log.warn("请求地址'{}'，没有商户端访问权限", request.getRequestURI());
+                throw new InnerAuthException("没有商户端访问权限，不允许访问");
+            }
+            // 用户信息验证
+            if (ObjectUtil.isNotNull(merchantAuth) && merchantAuth.isUser()) {
+                String enterpriseId = request.getHeader(SecurityConstants.BaseSecurity.ENTERPRISE_ID.getBaseCode());
+                if ((StrUtil.hasBlank(enterpriseId, accountType))) {
+                    log.warn("请求地址'{}'，没有设置商户信息", request.getRequestURI());
+                    throw new InnerAuthException("没有设置商户信息，不允许访问");
                 }
             }
         }

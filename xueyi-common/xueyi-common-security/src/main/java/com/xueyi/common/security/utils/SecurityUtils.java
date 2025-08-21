@@ -212,7 +212,7 @@ public class SecurityUtils {
 
     /** 是否为超管租户 */
     public static boolean isAdminTenant() {
-        return StrUtil.equals(SecurityConstants.TenantType.ADMIN.getCode(), getIsLessor());
+        return SecurityConstants.TenantType.isLessor(getIsLessor());
     }
 
     /** 是否不为超管租户 */

@@ -24,9 +24,9 @@ import java.lang.annotation.Target;
 // 开启线程异步执行
 @EnableAsync
 @Target(ElementType.TYPE)
-@Retention(RetentionPolicy.RUNTIME)
 // 指定要扫描的Mapper类的包的路径
 @MapperScan("com.xueyi.**.mapper")
+@Retention(RetentionPolicy.RUNTIME)
 // 表示通过aop框架暴露该代理对象,AopContext能够访问
 @EnableAspectJAutoProxy(exposeProxy = true)
 // 自动加载类

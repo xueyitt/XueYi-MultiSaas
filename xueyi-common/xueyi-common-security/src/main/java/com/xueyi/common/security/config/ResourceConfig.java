@@ -10,6 +10,7 @@ import com.xueyi.common.security.handler.ResourceAuthenticationHandler;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
+import org.springframework.security.core.annotation.AnnotationTemplateExpressionDefaults;
 import org.springframework.security.oauth2.server.authorization.OAuth2AuthorizationService;
 import org.springframework.security.oauth2.server.resource.introspection.OpaqueTokenIntrospector;
 
@@ -67,5 +68,15 @@ public class ResourceConfig {
     @Bean
     public OpaqueTokenIntrospector opaqueTokenIntrospector(OAuth2AuthorizationService authorizationService) {
         return new OpaqueTokenHandler(authorizationService);
+    }
+
+    /**
+     * 支持自定义权限表达式
+     *
+     * @return {@link AnnotationTemplateExpressionDefaults }
+     */
+    @Bean
+    public AnnotationTemplateExpressionDefaults prePostTemplateDefaults() {
+        return new AnnotationTemplateExpressionDefaults();
     }
 }

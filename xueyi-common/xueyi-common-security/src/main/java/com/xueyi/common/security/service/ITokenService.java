@@ -89,17 +89,27 @@ public interface ITokenService<User, LoginUser extends BaseLoginUser<User>> exte
     }
 
     /**
+     * 构建JWT令牌
+     *
+     * @param loginUser 登录信息
+     * @return JWT加密串
+     */
+    default String buildJwtToken(LoginUser loginUser) {
+        Map<String, Object> claimsMap = buildToken(loginUser, new HashMap<>());
+        return JwtUtil.createToken(claimsMap);
+    }
+
+    /**
      * 创建令牌
      *
      * @param loginUser 登录信息
      * @return JWT令牌
      */
     default Map<String, Object> createToken(LoginUser loginUser) {
-        Map<String, Object> claimsMap = buildToken(loginUser, new HashMap<>());
         // 接口返回信息
         Map<String, Object> rspMap = new HashMap<>();
-        rspMap.put("access_token", JwtUtil.createToken(claimsMap));
-        rspMap.put("expires_in", getRefreshExpireTime());
+        rspMap.put(SecurityConstants.BaseSecurity.ACCESS_TOKEN.getCode(), buildJwtToken(loginUser));
+        rspMap.put(SecurityConstants.BaseSecurity.EXPIRES_IN.getCode(), getRefreshExpireTime());
         return rspMap;
     }
 
@@ -121,7 +131,7 @@ public interface ITokenService<User, LoginUser extends BaseLoginUser<User>> exte
      * @param loginMap      缓存存储信息
      */
     default void createTokenCache(OAuth2Authorization authorization, LoginUser loginUser, Map<String, Object> loginMap) {
-        RedisJavaService redisJavaService =    SpringUtil.getBean(RedisJavaService.class);
+        RedisJavaService redisJavaService = SpringUtil.getBean(RedisJavaService.class);
         if (ObjectUtil.isNotNull(loginUser.getAccessToken())) {
             redisJavaService.setCacheObject(loginUser.getAccessToken(), authorization, getAccessExpireTime(), TimeUnit.MINUTES);
         }

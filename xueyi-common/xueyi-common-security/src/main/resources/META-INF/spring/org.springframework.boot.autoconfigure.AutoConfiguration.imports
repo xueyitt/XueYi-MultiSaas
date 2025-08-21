@@ -1,5 +1,6 @@
 com.xueyi.common.security.config.WebMvcConfig
 com.xueyi.common.security.service.TokenUserService
+com.xueyi.common.security.service.TokenExternalService
 com.xueyi.common.security.aspect.AuthAspect
 com.xueyi.common.security.handler.GlobalExceptionHandler
 com.xueyi.common.security.handler.ClientRegisteredRepositoryHandler
