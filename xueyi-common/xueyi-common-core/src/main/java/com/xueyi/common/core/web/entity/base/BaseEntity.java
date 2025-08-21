@@ -7,6 +7,7 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableLogic;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.xueyi.common.core.web.entity.query.TimeRangeQuery;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -74,5 +75,13 @@ public class BaseEntity extends BasisEntity {
     /** 创建者 */
     @TableField(exist = false)
     protected String updateName;
+
+    /** 创建时间查询 */
+    @TableField(exist = false)
+    protected TimeRangeQuery createTimeQuery;
+
+    /** 更新时间查询 */
+    @TableField(exist = false)
+    protected TimeRangeQuery updateTimeQuery;
 
 }

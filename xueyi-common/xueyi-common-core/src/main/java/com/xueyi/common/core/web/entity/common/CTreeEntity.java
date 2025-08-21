@@ -23,7 +23,7 @@ public class CTreeEntity<D> extends TreeEntity<D> {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    /** 公共数据（Y是 N否） */
+    /** 公共数据（0是 1否） */
     @TableField(updateStrategy = FieldStrategy.NEVER)
     protected String isCommon;
 

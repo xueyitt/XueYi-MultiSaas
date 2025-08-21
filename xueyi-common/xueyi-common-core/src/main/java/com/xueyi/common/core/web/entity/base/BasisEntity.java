@@ -4,16 +4,15 @@ import com.baomidou.mybatisplus.annotation.OrderBy;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonInclude;
 import com.xueyi.common.core.constant.basic.BaseConstants;
 import com.xueyi.common.core.utils.core.ObjectUtil;
 import com.xueyi.common.core.web.validate.V_E;
+import com.xueyi.common.core.web.validate.V_ID;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 import java.io.Serial;
 import java.io.Serializable;
-import java.util.Map;
 
 /**
  * Basis 基类
@@ -29,7 +28,7 @@ public class BasisEntity implements Serializable {
     /** Id */
     @TableId
     @OrderBy
-    @NotNull(message = "id不能为空", groups = {V_E.class})
+    @NotNull(message = "id不能为空", groups = {V_E.class, V_ID.class})
     protected Long id;
 
     /** 显示顺序 */
@@ -46,14 +45,14 @@ public class BasisEntity implements Serializable {
     @TableField(exist = false)
     protected BaseConstants.Operate operate;
 
-    /** 请求参数 */
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    @TableField(exist = false)
-    protected Map<String, Object> params;
-
     /** 导出编码 */
     @TableField(exist = false)
     protected String exCode;
+
+    /** 数据限制条数 */
+    @JsonIgnore
+    @TableField(exist = false)
+    protected Integer limitNum;
 
     @JsonIgnore
     public String getIdStr() {

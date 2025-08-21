@@ -3,7 +3,7 @@ package com.xueyi.common.core.web.validate;
 import jakarta.validation.groups.Default;
 
 /**
- * 参数校验 | 新增 && 更新 && 默认
+ * 参数校验 | 新增 && 默认
  *
  * @author xueyi
  */
