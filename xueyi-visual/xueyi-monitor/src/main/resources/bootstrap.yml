@@ -1,6 +1,6 @@
 # Tomcat
 server:
-  port: 9100
+  port: ${SERVER_PORT:9100}
 
 # nacos info
 nacos:

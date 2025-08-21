@@ -19,6 +19,9 @@ import java.util.Map;
 @ConfigurationProperties(prefix = "xueyi.mq.rabbit")
 public class RabbitExchangeProperties {
 
+    /** 启动的时候是否开启rabbit */
+    private Boolean isOpen = Boolean.TRUE;
+
     /** 前缀标识 */
     private String prefix = StrUtil.EMPTY;
 

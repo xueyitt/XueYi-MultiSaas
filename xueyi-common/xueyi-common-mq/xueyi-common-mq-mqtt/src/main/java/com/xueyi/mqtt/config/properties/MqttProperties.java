@@ -57,7 +57,7 @@ public class MqttProperties {
     /** 是否断线重连 */
     private Boolean reconnect = Boolean.TRUE;
 
-    /** 启动的时候是否关闭mqtt */
+    /** 启动的时候是否开启mqtt */
     private Boolean isOpen = Boolean.TRUE;
 
     /** 连接方式 */
