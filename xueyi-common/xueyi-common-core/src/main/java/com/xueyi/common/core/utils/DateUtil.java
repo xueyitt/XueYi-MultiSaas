@@ -1,5 +1,6 @@
 package com.xueyi.common.core.utils;
 
+import com.xueyi.common.core.utils.core.ObjectUtil;
 import org.apache.commons.lang3.time.DateFormatUtils;
 
 import java.lang.management.ManagementFactory;
@@ -10,7 +11,12 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
+import java.util.Calendar;
 import java.util.Date;
+import java.util.GregorianCalendar;
+import java.util.List;
+import java.util.function.Function;
+import java.util.function.Supplier;
 
 /**
  * 时间工具类
@@ -157,7 +163,60 @@ public class DateUtil extends org.apache.commons.lang3.time.DateUtils {
      */
     public static Date toDate(LocalDate temporalAccessor) {
         LocalDateTime localDateTime = LocalDateTime.of(temporalAccessor, LocalTime.of(0, 0, 0));
-        ZonedDateTime zdt = localDateTime.atZone(ZoneId.systemDefault());
-        return Date.from(zdt.toInstant());
+        return toDate(localDateTime);
+    }
+
+    /**
+     * 获取指定日期的开始时间，即当天的 00:00:00.000
+     *
+     * @param date 输入日期对象
+     * @return 当天的开始时间（HH:mm:ss.SSS 为 0），如果输入为 null 则返回 null
+     */
+    public static Date getBeginDate(Date date) {
+        if (date == null) {
+            return null;
+        }
+        Calendar startCalendar = new GregorianCalendar();
+        startCalendar.setTime(date);
+        startCalendar.set(Calendar.HOUR_OF_DAY, 0);
+        startCalendar.set(Calendar.MINUTE, 0);
+        startCalendar.set(Calendar.SECOND, 0);
+        startCalendar.set(Calendar.MILLISECOND, 0);
+        return startCalendar.getTime();
+    }
+
+    /**
+     * 获取指定日期的结束时间，即当天的 23:59:59.000
+     *
+     * @param date 输入日期对象
+     * @return 当天的结束时间（HH:mm:ss.SSS 为 23:59:59），如果输入为 null 则返回 null
+     */
+    public static Date getEndDate(Date date) {
+        if (date == null) {
+            return null;
+        }
+        Calendar endCalendar = new GregorianCalendar();
+        endCalendar.setTime(date);
+        endCalendar.set(Calendar.HOUR_OF_DAY, 23);
+        endCalendar.set(Calendar.MINUTE, 59);
+        endCalendar.set(Calendar.SECOND, 59);
+        endCalendar.set(Calendar.MILLISECOND, 0);
+        return endCalendar.getTime();
+    }
+
+    /**
+     * 获取批次数据中最早的时间
+     *
+     * @param batchList   批次数据
+     * @param timeFunction 获取时间的函数
+     * @param emptyTimeFunc 当批次数据为空时返回默认时间的函数
+     * @return 最早的时间
+     */
+    public static <D> LocalDateTime getEarliestTime(List<D> batchList, Function<D, LocalDateTime> timeFunction, Supplier<LocalDateTime> emptyTimeFunc) {
+        return batchList.stream()
+                .map(timeFunction)
+                .filter(ObjectUtil::isNotNull)
+                .min(LocalDateTime::compareTo)
+                .orElseGet(emptyTimeFunc);
     }
 }

@@ -7,6 +7,8 @@ package com.xueyi.common.core.utils.core.pool;
  */
 public interface NumberPool {
 
+    int BATCH_SIZE = 100;
+
     int Ne_Thirty = -30;
     int Ne_Ten = -10;
     int Ne_One = -1;
@@ -25,5 +27,7 @@ public interface NumberPool {
     int Twenty = 20;
     int Thirty = 30;
     int ThreeHundred = 300;
+    int OneHundred = 100;
+    int TwoHundred = 200;
     int OneThousand = 1000;
 }

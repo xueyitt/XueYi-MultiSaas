@@ -15,10 +15,14 @@ public interface StrPool {
     String PARENTHESES = "()";
     String PARENTHESES_START = "(";
     String PARENTHESES_END = ")";
+    String PARENTHESES_START_CN = "（";
+    String PARENTHESES_END_CN = "）";
     String DELIM = "{}";
     String BRACKET = "[]";
     String SEMICOLON = ";";
     String EQUAL = "=";
     String AMPERSAND = "&";
     String ASTERISK = "*";
+    String LT = "<";
+    String GT = ">";
 }

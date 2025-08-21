@@ -63,7 +63,7 @@ public class ClassUtil extends cn.hutool.core.util.ClassUtil {
     }
 
     /**
-     * 判断是否非基本类型（包括包装类和原始类）或String
+     * 判断是否基本类型（包括包装类和原始类）或String
      *
      * @param clazz 类型
      * @return 是否非基本类型或String

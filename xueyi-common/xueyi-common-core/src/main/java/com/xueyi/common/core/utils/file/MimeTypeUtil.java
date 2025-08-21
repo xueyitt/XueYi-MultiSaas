@@ -33,6 +33,8 @@ public class MimeTypeUtil {
             "doc", "docx", "xls", "xlsx", "ppt", "pptx", "html", "htm", "txt",
             // 压缩文件
             "rar", "zip", "gz", "bz2",
+            // 音频格式
+            "swf", "flv", "mp3", "wav", "wma", "wmv", "mid", "avi", "mpg", "asf", "rm", "rmvb",
             // 视频格式
             "mp4", "avi", "rmvb",
             // pdf

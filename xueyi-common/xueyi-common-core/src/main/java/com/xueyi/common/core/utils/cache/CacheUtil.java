@@ -6,6 +6,7 @@ import com.xueyi.common.core.exception.ServiceException;
 import com.xueyi.common.core.exception.UtilException;
 import com.xueyi.common.core.utils.core.ObjectUtil;
 import com.xueyi.common.core.utils.core.StrUtil;
+import com.xueyi.common.core.web.entity.cache.ICusCacheService;
 
 /**
  * 缓存工具类
@@ -22,6 +23,19 @@ public class CacheUtil {
      */
     public static String getCusCacheKey(String code) {
         return getCusCacheKey(code, Boolean.FALSE, null);
+    }
+
+    /**
+     * 获取缓存键值 | 自定义
+     * <p>
+     * 根据自定义缓存服务对象获取其对应的缓存键值，适用于实现了 ICusCacheService 接口的缓存类型
+     * </p>
+     *
+     * @param cache 自定义缓存类型
+     * @return 缓存键值字符串
+     */
+    public static <Cache extends ICusCacheService> String getCusCacheKey(Cache cache) {
+        return getCusCacheKey(cache.getCode(), cache.getIsTenant());
     }
 
     /**

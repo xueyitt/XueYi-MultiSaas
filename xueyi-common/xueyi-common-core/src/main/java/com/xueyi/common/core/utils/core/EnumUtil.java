@@ -54,16 +54,24 @@ public class EnumUtil extends cn.hutool.core.util.EnumUtil {
      * @return 枚举对象
      */
     public static <E extends Enum<E>> E getByFieldName(Class<E> clazz, String fieldName, String code, boolean defaultNull) {
-        List<Object> codes = getFieldValues(clazz, fieldName);
-        int[] indexArray = ListUtil.indexOfAll(codes, code::equals);
-        if (ArrayUtil.isEmpty(indexArray))
+        if (StrUtil.isEmpty(code)) {
             if (defaultNull) {
                 return null;
             } else {
                 throw new UtilException("未匹配到枚举值！");
             }
-        else if (indexArray.length > NumberUtil.One)
+        }
+        List<Object> codes = getFieldValues(clazz, fieldName);
+        int[] indexArray = ListUtil.indexOfAll(codes, code::equals);
+        if (ArrayUtil.isEmpty(indexArray)) {
+            if (defaultNull) {
+                return null;
+            } else {
+                throw new UtilException("未匹配到枚举值！");
+            }
+        } else if (indexArray.length > NumberUtil.One) {
             throw new UtilException("匹配到多个枚举值！");
+        }
         return getEnumAt(clazz, indexArray[NumberUtil.Zero]);
     }
 }

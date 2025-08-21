@@ -4,6 +4,8 @@ import com.xueyi.common.core.utils.core.ArrayUtil;
 import com.xueyi.common.core.utils.core.StrUtil;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.SneakyThrows;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -13,6 +15,7 @@ import java.io.OutputStream;
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.function.Function;
 
 /**
  * 文件处理工具类
@@ -32,6 +35,47 @@ public class FileUtil extends cn.hutool.core.io.FileUtil {
     public static final char BACKSLASH = '\\';
 
     public static String FILENAME_PATTERN = "[a-zA-Z0-9_\\-\\|\\.\\u4e00-\\u9fa5]+";
+
+    /**
+     * 通用临时文件处理方法
+     *
+     * @param multipartFile MultipartFile对象
+     * @param fileProcessor 文件处理逻辑（作为参数传入的方法）
+     */
+    @SneakyThrows
+    public static <T> T processWithTempFile(MultipartFile multipartFile, Function<File, T> fileProcessor) {
+        File tempFile = null;
+        try {
+            // 将 MultipartFile 转换为临时 File
+            tempFile = convertMultipartFileToFile(multipartFile);
+            // 执行传入的文件处理逻辑并返回结果
+            return fileProcessor.apply(tempFile);
+        } finally {
+            // 使用完后清除临时文件
+            if (tempFile != null && tempFile.exists()) {
+                tempFile.delete();
+            }
+        }
+    }
+
+    /**
+     * 将 MultipartFile 转换为 File
+     *
+     * @param multipartFile Spring MultipartFile 对象
+     * @return 转换后的 File 对象
+     * @throws IOException 转换过程中可能抛出的异常
+     */
+    public static File convertMultipartFileToFile(MultipartFile multipartFile) throws IOException {
+        // 创建临时文件
+        String originalFilename = multipartFile.getOriginalFilename();
+        String tempFileName = "temp_" + System.currentTimeMillis() + "_" + originalFilename;
+        File tempFile = new File(System.getProperty("java.io.tmpdir"), tempFileName);
+
+        // 将 MultipartFile 写入临时文件
+        multipartFile.transferTo(tempFile);
+
+        return tempFile;
+    }
 
     /**
      * 输出指定文件的byte数组
