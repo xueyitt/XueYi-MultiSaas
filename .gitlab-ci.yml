@@ -56,6 +56,10 @@ before_script:
   - if [ -n "$CI_JDK_17_IMAGE" ]; then
     export JDK_IMAGE="${CI_JDK_17_IMAGE}";
     fi
+  # 初始化自定义变量
+  - if [ -n "$CI_NGINX_IMAGE" ]; then
+    export NGINX_IMAGE="${CI_NGINX_IMAGE}";
+    fi
 
 # 前端打包
 build-ui:
@@ -101,13 +105,8 @@ push-ui:
         DOCKER_HOST: ${CI_DOCKER_HOST}
       # 规则2：# 仅允许指定分支触发
     - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME
-  before_script:
-    # 初始化自定义变量
-    - if [ -n "$CI_NGINX_IMAGE" ]; then
-      export NGINX_IMAGE="${CI_NGINX_IMAGE}";
-      fi
-    - export IMAGE_NAME="${IMAGE_URL}/${IMAGE_NAME}:${IMAGE_TAG}"
   script:
+    - export IMAGE_NAME="${IMAGE_URL}/${IMAGE_NAME}:${IMAGE_TAG}"
     - echo "$CI_DOCKER_PASSWORD" | docker login -u "$CI_DOCKER_USERNAME" --password-stdin "$CI_IMAGE_REGISTRY"
     # BASE_IMAGE是替换项目中DockerFile默认的nginx镜像
     - docker build
@@ -121,9 +120,9 @@ push-ui:
 # 后台打包
 build-java:
   stage: build-java
-  image: $MAVEN_IMAGE  # maven 镜像
+  image: $MAVEN_IMAGE  # Node.js 镜像
   rules:
-    # 规则1：# 仅允许指定分支触发 && 使用自定义 maven 镜像
+    # 规则1：# 仅允许指定分支触发 && 使用自定义 Node.js 镜像
     - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME && $CI_MAVEN_IMAGE != null
       variables:
         MAVEN_IMAGE: ${CI_MAVEN_IMAGE}
