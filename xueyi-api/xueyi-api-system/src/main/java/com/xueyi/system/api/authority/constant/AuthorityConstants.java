@@ -32,6 +32,18 @@ public class AuthorityConstants {
 
     }
 
+    /** 路由字段名 */
+    @Getter
+    @AllArgsConstructor
+    public enum RouteField {
+
+        MODULE("module", "模块名");
+
+        private final String code;
+        private final String info;
+
+    }
+
     /** 菜单类型 */
     @Getter
     @AllArgsConstructor
@@ -47,6 +59,11 @@ public class AuthorityConstants {
 
         public static MenuType getByCode(String code) {
             return EnumUtil.getByCode(MenuType.class, code);
+        }
+
+        /** 是否菜单 */
+        public static boolean isMenu(String code) {
+            return MenuType.MENU.getCode().equals(code);
         }
 
     }

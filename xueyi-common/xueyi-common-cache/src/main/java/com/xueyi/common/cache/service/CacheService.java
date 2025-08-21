@@ -1,30 +1,42 @@
 package com.xueyi.common.cache.service;
 
-import cn.hutool.core.map.MapUtil;
 import com.xueyi.common.core.utils.cache.CacheUtil;
 import com.xueyi.common.core.utils.core.ObjectUtil;
+import com.xueyi.common.core.web.entity.cache.ICusCacheService;
+import com.xueyi.common.redis.constant.RedisConstants;
 import com.xueyi.common.redis.service.RedisService;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.io.Serializable;
+import java.util.Collection;
+import java.util.Optional;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
- * 缓存管理服务
+ * 自定义缓存管理服务
  *
  * @author xueyi
  **/
 @Component
 public class CacheService {
 
-    @Autowired
+    @Resource
     private RedisService redisService;
 
     /**
-     * 获取指定缓存数据对象 | 自定义
+     * 获取指定缓存数据对象
+     *
+     * @param cusCache 自定义缓存类型
+     * @return 数据对象
+     */
+    public <T, C extends ICusCacheService> T getCacheObject(C cusCache) {
+        return getCacheObject(cusCache.getCode(), cusCache.getIsTenant(), cusCache.getConsumer());
+    }
+
+    /**
+     * 获取指定缓存数据对象
      *
      * @param cacheCode 缓存编码
      * @param isTenant  租户级缓存
@@ -33,70 +45,50 @@ public class CacheService {
      */
     public <T> T getCacheObject(String cacheCode, Boolean isTenant, Supplier<Object> consumer) {
         String key = CacheUtil.getCusCacheKey(cacheCode, isTenant);
-        T object = redisService.getCacheObject(key);
-        if (ObjectUtil.isNull(object)) {
-            refreshCache(consumer);
+        T result = redisService.getCacheObject(key);
+        if (ObjectUtil.isNull(result)) {
+            refreshCache(cacheCode, null, consumer);
             return redisService.getCacheObject(key);
         }
-        return object;
+        return result;
     }
 
     /**
-     * 获取指定缓存数据对象 | 自定义
+     * 获取Hash中的数据
+     *
+     * @param cusCache 自定义缓存类型
+     * @param hKey     Hash键
+     * @return Hash中的对象
+     */
+    public <T, C extends ICusCacheService> T getCacheMapValue(C cusCache, Serializable hKey) {
+        return getCacheMapValue(cusCache.getCode(), hKey, cusCache.getIsTenant(), cusCache.getConsumer());
+    }
+
+    /**
+     * 获取Hash中的数据
      *
      * @param cacheCode 缓存编码
+     * @param hKey      Hash键
      * @param isTenant  租户级缓存
      * @param consumer  缓存更新方法
-     * @return 数据对象
+     * @return Hash中的对象
      */
-    public <T> Set<T> getCacheSet(String cacheCode, Boolean isTenant, Supplier<Object> consumer) {
-        String key = CacheUtil.getCusCacheKey(cacheCode, isTenant);
-        Set<T> cacheSet = redisService.getCacheSet(key);
-        if (ObjectUtil.isNull(cacheSet)) {
-            refreshCache(consumer);
-            return redisService.getCacheSet(key);
+    public <T> T getCacheMapValue(String cacheCode, Serializable hKey, Boolean isTenant, Supplier<Object> consumer) {
+        if (ObjectUtil.isNull(hKey)) {
+            return null;
         }
-        return cacheSet;
+        String hKeyStr = hKey.toString();
+        String key = CacheUtil.getCusCacheKey(cacheCode, isTenant);
+        T result = redisService.getCacheMapValue(key, hKeyStr);
+        if (ObjectUtil.isNull(result)) {
+            refreshCache(cacheCode, hKeyStr, consumer);
+            return redisService.getCacheMapValue(key, hKeyStr);
+        }
+        return result;
     }
 
     /**
-     * 获取指定缓存数据对象 | 自定义
-     *
-     * @param cacheCode 缓存编码
-     * @param isTenant  租户级缓存
-     * @param consumer  缓存更新方法
-     * @return 数据对象
-     */
-    public <T> List<T> getCacheList(String cacheCode, Boolean isTenant, Supplier<Object> consumer) {
-        String key = CacheUtil.getCusCacheKey(cacheCode, isTenant);
-        List<T> cacheSet = redisService.getCacheList(key);
-        if (ObjectUtil.isNull(cacheSet)) {
-            refreshCache(consumer);
-            return redisService.getCacheList(key);
-        }
-        return cacheSet;
-    }
-
-    /**
-     * 获取指定缓存数据对象 | 自定义
-     *
-     * @param cacheCode 缓存编码
-     * @param isTenant  租户级缓存
-     * @param consumer  缓存更新方法
-     * @return 数据对象
-     */
-    public <T> Map<String, T> getCacheMap(String cacheCode, Boolean isTenant, Supplier<Object> consumer) {
-        String key = CacheUtil.getCusCacheKey(cacheCode, isTenant);
-        Map<String, T> map = redisService.getCacheMap(key);
-        if (MapUtil.isEmpty(map)) {
-            refreshCache(consumer);
-            return redisService.getCacheMap(key);
-        }
-        return map;
-    }
-
-    /**
-     * 获取指定缓存数据对象 | 自定义
+     * 获取指定缓存数据对象
      *
      * @param cacheCode 缓存编码
      * @param isTenant  租户级缓存
@@ -104,22 +96,41 @@ public class CacheService {
      * @param code      缓存编码
      * @return 数据对象
      */
+    @Deprecated(since = "3.5.0")
     public <T> T getCacheObject(String cacheCode, Boolean isTenant, Supplier<Object> consumer, String code) {
-        String key = CacheUtil.getCusCacheKey(cacheCode, isTenant);
-        T object = redisService.getCacheMapValue(key, code);
-        if (ObjectUtil.isNull(object)) {
-            refreshCache(consumer);
-            return redisService.getCacheMapValue(key, code);
-        }
-        return object;
+        return getCacheMapValue(cacheCode, code, isTenant, consumer);
     }
 
     /**
-     * 更新指定类型的缓存对象 | 自定义
+     * 同步缓存数据
      *
-     * @param consumer 缓存更新方法
+     * @param cacheOperateType 缓存操作类型（REFRESH_ALL: 刷新全部, REFRESH: 刷新部分, REMOVE: 删除部分）
+     * @param cacheKeyName     缓存键名
+     * @param dataList         数据列表
+     * @param cacheKeyFun      缓存键函数，用于从数据对象中提取键
+     * @param cacheValueFun    缓存值函数，用于从数据对象中提取值
+     * @param <D>              数据类型
      */
-    public void refreshCache(Supplier<Object> consumer) {
-        consumer.get();
+    public <D> void syncCacheData(RedisConstants.OperateType cacheOperateType, String cacheKeyName, Collection<D> dataList, Function<? super D, String> cacheKeyFun, Function<? super D, Object> cacheValueFun) {
+        switch (cacheOperateType) {
+            case REFRESH_ALL -> {
+                redisService.deleteObject(cacheKeyName);
+                redisService.refreshMapCache(cacheKeyName, dataList, cacheKeyFun, cacheValueFun);
+            }
+            case REFRESH -> redisService.refreshMapCache(cacheKeyName, dataList, cacheKeyFun, cacheValueFun);
+            case REMOVE -> redisService.refreshMapCache(cacheKeyName, dataList, cacheKeyFun);
+        }
+    }
+
+    /**
+     * 更新指定类型的全量缓存
+     *
+     * @param cacheCode 缓存编码
+     * @param hKey      Hash键
+     * @param consumer  缓存更新方法
+     */
+    private void refreshCache(String cacheCode, String hKey, Supplier<Object> consumer) {
+        Optional.ofNullable(consumer)
+                .ifPresent(Supplier::get);
     }
 }

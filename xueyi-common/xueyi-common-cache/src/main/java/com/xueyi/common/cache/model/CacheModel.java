@@ -1,6 +1,7 @@
 package com.xueyi.common.cache.model;
 
 import com.xueyi.common.core.utils.cache.CacheUtil;
+import com.xueyi.common.core.web.entity.cache.ICusCacheService;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -27,6 +28,10 @@ public class CacheModel implements Serializable {
 
     public CacheModel(String code) {
         this.code = code;
+    }
+
+    public <Cache extends ICusCacheService> CacheModel(Cache cache) {
+        this(cache.getCode(), cache.getIsTenant());
     }
 
     public CacheModel(String code, Boolean isTenant) {

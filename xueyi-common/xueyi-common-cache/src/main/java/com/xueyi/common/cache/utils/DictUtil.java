@@ -70,23 +70,20 @@ public class DictUtil {
      */
     @SuppressWarnings(value = {"unchecked"})
     public static <T> T getConfigCache(String code, Class<?> clazz, Object defaultValue) {
-        ConfigConstants.CacheType cacheType = ConfigConstants.CacheType.ROUTE_CONFIG_KEY;
-        SysConfigDto config = getCacheService().getCacheObject(cacheType.getCode(), cacheType.getIsTenant(), cacheType.getConsumer(), code);
+        SysConfigDto config = getCacheService().getCacheMapValue(ConfigConstants.CacheType.ROUTE_CONFIG_KEY, code);
         if (ObjectUtil.isNull(config)) {
             return (T) defaultValue;
         }
         String value;
         if (StrUtil.equals(DictConstants.DicCacheType.TENANT.getCode(), config.getCacheType())) {
-            ConfigConstants.CacheType tenantCacheType = ConfigConstants.CacheType.SYS_CONFIG_KEY;
-            value = getCacheService().getCacheObject(tenantCacheType.getCode(), tenantCacheType.getIsTenant(), tenantCacheType.getConsumer(), code);
+            value = getCacheService().getCacheMapValue(ConfigConstants.CacheType.SYS_CONFIG_KEY, code);
             if (ObjectUtil.isNull(value)) {
                 SpringUtil.getBean(RemoteConfigService.class).syncCacheInner();
-                value = getCacheService().getCacheObject(tenantCacheType.getCode(), tenantCacheType.getIsTenant(), tenantCacheType.getConsumer(), code);
+                value = getCacheService().getCacheMapValue(ConfigConstants.CacheType.SYS_CONFIG_KEY, code);
             }
         } else {
-            ConfigConstants.CacheType commonCacheType = ConfigConstants.CacheType.TE_CONFIG_KEY;
             value = SecurityContextHolder.setEnterpriseIdFun(SecurityConstants.COMMON_TENANT_ID, () ->
-                    getCacheService().getCacheObject(commonCacheType.getCode(), commonCacheType.getIsTenant(), commonCacheType.getConsumer(), code));
+                    getCacheService().getCacheMapValue(ConfigConstants.CacheType.TE_CONFIG_KEY, code));
         }
         Object obj = ClassUtil.equals(Object.class, clazz)
                 ? value
@@ -117,23 +114,20 @@ public class DictUtil {
      * @return 字典数据列表
      */
     public static List<SysDictDataDto> getDictCache(String code) {
-        ConfigConstants.CacheType cacheType = ConfigConstants.CacheType.ROUTE_DICT_KEY;
-        SysDictTypeDto type = getCacheService().getCacheObject(cacheType.getCode(), cacheType.getIsTenant(), cacheType.getConsumer(), code);
+        SysDictTypeDto type = getCacheService().getCacheMapValue(ConfigConstants.CacheType.ROUTE_DICT_KEY, code);
         if (ObjectUtil.isNull(type)) {
             return null;
         }
         List<SysDictDataDto> dictList;
         if (StrUtil.equals(DictConstants.DicCacheType.TENANT.getCode(), type.getCacheType())) {
-            ConfigConstants.CacheType tenantCacheType = ConfigConstants.CacheType.SYS_DICT_KEY;
-            dictList = getCacheService().getCacheObject(tenantCacheType.getCode(), tenantCacheType.getIsTenant(), tenantCacheType.getConsumer(), code);
+            dictList = getCacheService().getCacheMapValue(ConfigConstants.CacheType.SYS_DICT_KEY, code);
             if (ObjectUtil.isNull(dictList)) {
                 SpringUtil.getBean(RemoteDictService.class).syncCacheInner();
-                dictList = getCacheService().getCacheObject(tenantCacheType.getCode(), tenantCacheType.getIsTenant(), tenantCacheType.getConsumer(), code);
+                dictList = getCacheService().getCacheMapValue(ConfigConstants.CacheType.SYS_DICT_KEY, code);
             }
         } else {
-            ConfigConstants.CacheType commonCacheType = ConfigConstants.CacheType.TE_DICT_KEY;
             dictList = SecurityContextHolder.setEnterpriseIdFun(SecurityConstants.COMMON_TENANT_ID, () ->
-                    getCacheService().getCacheObject(commonCacheType.getCode(), commonCacheType.getIsTenant(), commonCacheType.getConsumer(), code));
+                    getCacheService().getCacheMapValue(ConfigConstants.CacheType.TE_DICT_KEY, code));
         }
         return dictList;
     }
@@ -145,23 +139,20 @@ public class DictUtil {
      * @return 配置数据
      */
     public static SysImExDto getExCache(String exCode) {
-        ConfigConstants.CacheType cacheType = ConfigConstants.CacheType.ROUTE_IM_EX_KEY;
-        SysImExDto exInfo = getCacheService().getCacheObject(cacheType.getCode(), cacheType.getIsTenant(), cacheType.getConsumer(), exCode);
+        SysImExDto exInfo = getCacheService().getCacheMapValue(ConfigConstants.CacheType.ROUTE_IM_EX_KEY, exCode);
         if (ObjectUtil.isNull(exInfo)) {
             return null;
         }
         SysImExDto value;
         if (StrUtil.equals(DictConstants.DicCacheType.TENANT.getCode(), exInfo.getCacheType())) {
-            ConfigConstants.CacheType tenantCacheType = ConfigConstants.CacheType.SYS_IM_EX_KEY;
-            value = getCacheService().getCacheObject(tenantCacheType.getCode(), tenantCacheType.getIsTenant(), tenantCacheType.getConsumer(), exCode);
+            value = getCacheService().getCacheMapValue(ConfigConstants.CacheType.SYS_IM_EX_KEY, exCode);
             if (ObjectUtil.isNull(value)) {
                 SpringUtil.getBean(RemoteConfigService.class).syncCacheInner();
-                value = getCacheService().getCacheObject(tenantCacheType.getCode(), tenantCacheType.getIsTenant(), tenantCacheType.getConsumer(), exCode);
+                value = getCacheService().getCacheMapValue(ConfigConstants.CacheType.SYS_IM_EX_KEY, exCode);
             }
         } else {
-            ConfigConstants.CacheType commonCacheType = ConfigConstants.CacheType.TE_IM_EX_KEY;
             value = SecurityContextHolder.setEnterpriseIdFun(SecurityConstants.COMMON_TENANT_ID, () ->
-                    getCacheService().getCacheObject(commonCacheType.getCode(), commonCacheType.getIsTenant(), commonCacheType.getConsumer(), exCode));
+                    getCacheService().getCacheMapValue(ConfigConstants.CacheType.TE_IM_EX_KEY, exCode));
         }
         return value;
     }

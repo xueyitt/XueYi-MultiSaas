@@ -1,6 +1,8 @@
 package com.xueyi.system.api.dict.constant;
 
 import com.xueyi.common.core.utils.core.SpringUtil;
+import com.xueyi.common.core.web.entity.cache.ICacheService;
+import com.xueyi.common.core.web.entity.cache.ICusCacheService;
 import com.xueyi.system.api.dict.feign.RemoteConfigService;
 import com.xueyi.system.api.dict.feign.RemoteDictService;
 import com.xueyi.system.api.dict.feign.RemoteImExService;
@@ -19,7 +21,7 @@ public class ConfigConstants {
     /** 缓存类型 */
     @Getter
     @AllArgsConstructor
-    public enum CacheType {
+    public enum CacheType implements ICusCacheService {
 
         ROUTE_DICT_KEY("system:dict:route", false, "字典路由", () -> SpringUtil.getBean(RemoteDictService.class).refreshCommonCacheInner()),
         SYS_DICT_KEY("system:dict:tenant", true, "租户字典", () -> SpringUtil.getBean(RemoteDictService.class).refreshCacheInner()),
@@ -35,6 +37,20 @@ public class ConfigConstants {
         private final Boolean isTenant;
         private final String info;
         private final Supplier<Object> consumer;
+
+    }
+
+    /** 缓存键 */
+    @Getter
+    @AllArgsConstructor
+    public enum CacheKey implements ICacheService {
+
+        DICT_KEY("system:dict:{}", "字典缓存"),
+        CONFIG_KEY("system:config:{}", "参数缓存"),
+        IM_EX_KEY("system:im_ex:{}", "导入导出配置缓存");
+
+        private final String code;
+        private final String info;
 
     }
 }

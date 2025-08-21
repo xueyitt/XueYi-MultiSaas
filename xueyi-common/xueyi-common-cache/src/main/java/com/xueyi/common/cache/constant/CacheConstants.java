@@ -3,10 +3,9 @@ package com.xueyi.common.cache.constant;
 import com.xueyi.common.core.constant.basic.DictConstants;
 import com.xueyi.common.core.utils.core.EnumUtil;
 import com.xueyi.common.core.utils.core.StrUtil;
+import com.xueyi.common.core.web.entity.cache.ICacheService;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-
-import java.util.function.Supplier;
 
 /**
  * 缓存的key通用常量
@@ -51,14 +50,13 @@ public class CacheConstants {
     /** 缓存类型 */
     @Getter
     @AllArgsConstructor
-    public enum CacheType {
+    public enum CacheKey implements ICacheService {
 
-        ;
+        CACHE_REPEAT_KEY("system:cacheRepeat:{}:{}", "缓存重复访问");
 
         private final String code;
-        private final Boolean isTenant;
         private final String info;
-        private final Supplier<Object> consumer;
+
     }
 
     /** 登录缓存类型 */
@@ -68,7 +66,9 @@ public class CacheConstants {
 
         ADMIN("login_tokens", "管理端"),
         MEMBER("login_member_tokens", "会员端"),
-        PLATFORM("login_platform_tokens", "平台端");
+        PLATFORM("login_platform_tokens", "平台端"),
+        MERCHANT("login_merchant_tokens", "商户端"),
+        EXTERNAL("login_external_tokens", "第三方外系统");
 
         private final String code;
         private final String info;

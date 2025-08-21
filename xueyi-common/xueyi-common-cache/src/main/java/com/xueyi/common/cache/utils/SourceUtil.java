@@ -1,11 +1,9 @@
 package com.xueyi.common.cache.utils;
 
 import com.xueyi.common.cache.service.CacheService;
-import com.xueyi.common.core.utils.core.MapUtil;
 import com.xueyi.common.core.utils.core.SpringUtil;
 import com.xueyi.common.core.web.model.SysEnterprise;
 import com.xueyi.common.core.web.model.SysSource;
-import com.xueyi.common.redis.service.RedisService;
 import com.xueyi.tenant.api.source.constant.SourceConstants;
 import com.xueyi.tenant.api.source.domain.dto.TeSourceDto;
 import com.xueyi.tenant.api.source.domain.dto.TeStrategyDto;
@@ -76,8 +74,7 @@ public class SourceUtil {
      * @return 源策略信息对象
      */
     public static TeStrategyDto getStrategyCache(Long id) {
-        SourceConstants.CacheType cacheType = SourceConstants.CacheType.TE_STRATEGY_KEY;
-        return SpringUtil.getBean(CacheService.class).getCacheObject(cacheType.getCode(), cacheType.getIsTenant(), cacheType.getConsumer(), id.toString());
+        return SpringUtil.getBean(CacheService.class).getCacheMapValue(SourceConstants.CacheType.TE_STRATEGY_KEY, id.toString());
     }
 
     /**
@@ -87,8 +84,7 @@ public class SourceUtil {
      * @return 数据源信息对象
      */
     public static TeSourceDto getSourceCache(String slave) {
-        SourceConstants.CacheType cacheType = SourceConstants.CacheType.TE_SOURCE_KEY;
-        return SpringUtil.getBean(CacheService.class).getCacheObject(cacheType.getCode(), cacheType.getIsTenant(), cacheType.getConsumer(), slave);
+        return SpringUtil.getBean(CacheService.class).getCacheMapValue(SourceConstants.CacheType.TE_SOURCE_KEY, slave);
     }
 
     /**
@@ -97,12 +93,6 @@ public class SourceUtil {
      * @return 源策略信息对象Map
      */
     public static Map<String, TeStrategyDto> getStrategyCache() {
-        SourceConstants.CacheType cacheType = SourceConstants.CacheType.TE_STRATEGY_KEY;
-        RedisService redisService = SpringUtil.getBean(RedisService.class);
-        Map<String, TeStrategyDto> cacheMap = redisService.getCacheMap(cacheType.getCode());
-        if (MapUtil.isEmpty(cacheMap)) {
-            SpringUtil.getBean(CacheService.class).refreshCache(cacheType.getConsumer());
-        }
-        return redisService.getCacheMap(cacheType.getCode());
+        return SpringUtil.getBean(CacheService.class).getCacheObject(SourceConstants.CacheType.TE_STRATEGY_KEY);
     }
 }
