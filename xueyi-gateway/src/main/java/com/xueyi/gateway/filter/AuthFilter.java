@@ -94,7 +94,7 @@ public class AuthFilter implements WebFilter {
         }
 
         switch (accountType) {
-            case ADMIN, EXTERNAL -> {
+            case ADMIN, MERCHANT, EXTERNAL -> {
                 if (StrUtil.hasBlank(baseUserId, baseUserName, baseUserType)) {
                     return unauthorizedResponse(exchange, chain, isWhites, "令牌验证失败");
                 }

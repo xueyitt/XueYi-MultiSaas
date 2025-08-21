@@ -1,5 +1,7 @@
 package com.xueyi.gateway.filter;
 
+import com.xueyi.common.core.utils.core.ObjectUtil;
+import lombok.Data;
 import org.springframework.cloud.gateway.filter.GatewayFilter;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.OrderedGatewayFilter;
@@ -27,7 +29,7 @@ public class CacheRequestFilter extends AbstractGatewayFilterFactory<CacheReques
 
     @Override
     public String name() {
-        return "CacheRequestFilter" ;
+        return "CacheRequestFilter";
     }
 
     @Override
@@ -45,7 +47,7 @@ public class CacheRequestFilter extends AbstractGatewayFilterFactory<CacheReques
         public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
             // GET DELETE 不过滤
             HttpMethod method = exchange.getRequest().getMethod();
-            if (method == null || method == HttpMethod.GET || method == HttpMethod.DELETE) {
+            if (ObjectUtil.isNull(method) || method == HttpMethod.GET || method == HttpMethod.DELETE) {
                 return chain.filter(exchange);
             }
             return ServerWebExchangeUtils.cacheRequestBodyAndRequest(exchange, (serverHttpRequest) -> {
@@ -61,15 +63,10 @@ public class CacheRequestFilter extends AbstractGatewayFilterFactory<CacheReques
         return Collections.singletonList("order");
     }
 
+    @Data
     static class Config {
+
         private Integer order;
 
-        public Integer getOrder() {
-            return order;
-        }
-
-        public void setOrder(Integer order) {
-            this.order = order;
-        }
     }
 }

@@ -27,13 +27,17 @@ import java.util.concurrent.atomic.AtomicReference;
 @Component
 public class ValidateCodeFilter extends AbstractGatewayFilterFactory<Object> {
 
-    private final static String[] VALIDATE_URL = new String[]{"/auth/oauth2/token", "/auth/login", "/auth/register","/system/domain"};
-    private static final String CODE = "code";
-    private static final String UUID = "uuid";
+    private final static String[] VALIDATE_URL = new String[]{"/auth/oauth2/token", "/auth/login", "/auth/register"};
+
     @Autowired
     private ValidateCodeService validateCodeService;
+
     @Autowired
     private CaptchaProperties captchaProperties;
+
+    private static final String CODE = "code";
+
+    private static final String UUID = "uuid";
 
     @Override
     public GatewayFilter apply(Object config) {

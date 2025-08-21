@@ -1,6 +1,7 @@
 package com.xueyi.gateway.filter;
 
 import com.xueyi.common.core.utils.core.CollUtil;
+import com.xueyi.common.core.utils.core.ObjectUtil;
 import com.xueyi.common.core.utils.core.StrUtil;
 import com.xueyi.common.core.utils.html.EscapeUtil;
 import com.xueyi.gateway.config.properties.XssProperties;
@@ -47,7 +48,7 @@ public class XssFilter implements GlobalFilter, Ordered {
         }
         // GET DELETE 不过滤
         HttpMethod method = request.getMethod();
-        if (method == null || method == HttpMethod.GET || method == HttpMethod.DELETE) {
+        if (ObjectUtil.isNull(method) || method == HttpMethod.GET || method == HttpMethod.DELETE) {
             return chain.filter(exchange);
         }
         // 非json类型，不过滤
@@ -65,7 +66,7 @@ public class XssFilter implements GlobalFilter, Ordered {
     }
 
     private ServerHttpRequestDecorator requestDecorator(ServerWebExchange exchange) {
-        ServerHttpRequestDecorator serverHttpRequestDecorator = new ServerHttpRequestDecorator(exchange.getRequest()) {
+        return new ServerHttpRequestDecorator(exchange.getRequest()) {
             @Override
             public Flux<DataBuffer> getBody() {
                 Flux<DataBuffer> body = super.getBody();
@@ -97,7 +98,6 @@ public class XssFilter implements GlobalFilter, Ordered {
                 return httpHeaders;
             }
         };
-        return serverHttpRequestDecorator;
     }
 
     /**
