@@ -125,7 +125,7 @@ public class BasisController {
     /**
      * 返回警告消息
      */
-    public AjaxResult warn(String message, Integer code) {
+    public AjaxResult warn(Integer code, String message) {
         return AjaxResult.warn(message, code);
     }
 

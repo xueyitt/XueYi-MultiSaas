@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.xueyi.common.core.constant.basic.SqlConstants;
 import com.xueyi.common.core.utils.core.CollUtil;
 import com.xueyi.common.core.utils.core.NumberUtil;
+import com.xueyi.common.core.utils.core.ObjectUtil;
 import com.xueyi.common.core.web.entity.base.BaseEntity;
 import com.xueyi.common.core.web.entity.model.BaseConverter;
 import com.xueyi.common.web.correlate.domain.SqlField;
@@ -47,7 +48,7 @@ public class BaseManagerImpl<Q extends P, D extends P, P extends BaseEntity, PM 
      */
     @Override
     public List<D> selectListByIds(Collection<? extends Serializable> idList) {
-        List<P> poList = baseMapper.selectBatchIds(idList);
+        List<P> poList = baseMapper.selectByIds(idList);
         return mapperDto(poList);
     }
 
@@ -149,7 +150,7 @@ public class BaseManagerImpl<Q extends P, D extends P, P extends BaseEntity, PM 
     @Override
     public int deleteByIds(Collection<? extends Serializable> idList) {
         return CollUtil.isNotEmpty(idList)
-                ? baseMapper.deleteBatchIds(idList)
+                ? baseMapper.deleteByIds(idList)
                 : NumberUtil.Zero;
     }
 
@@ -175,7 +176,7 @@ public class BaseManagerImpl<Q extends P, D extends P, P extends BaseEntity, PM 
     public D checkNameUnique(Serializable id, String name) {
         P po = baseMapper.selectOne(
                 Wrappers.<P>query().lambda()
-                        .ne(P::getId, id)
+                        .ne(ObjectUtil.isNotNull(id), P::getId, id)
                         .eq(P::getName, name)
                         .last(SqlConstants.LIMIT_ONE));
         return mapperDto(po);

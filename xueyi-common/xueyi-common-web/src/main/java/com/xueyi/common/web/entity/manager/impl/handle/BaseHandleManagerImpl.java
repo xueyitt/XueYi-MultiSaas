@@ -2,6 +2,8 @@ package com.xueyi.common.web.entity.manager.impl.handle;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.github.pagehelper.Page;
+import com.xueyi.common.core.utils.core.ObjectUtil;
+import com.xueyi.common.core.utils.sql.SqlUtil;
 import com.xueyi.common.core.web.entity.base.BaseEntity;
 import com.xueyi.common.core.web.entity.model.BaseConverter;
 import com.xueyi.common.web.entity.mapper.BaseMapper;
@@ -34,7 +36,11 @@ public class BaseHandleManagerImpl<Q extends P, D extends P, P extends BaseEntit
      * @return 条件构造器
      */
     protected LambdaQueryWrapper<P> selectListQuery(Q query) {
-        return new LambdaQueryWrapper<>(query);
+        return new LambdaQueryWrapper<P>(query)
+                .func(ObjectUtil.isNotNull(query), fc1 -> fc1
+                        .func(fc -> SqlUtil.handleTimeRangeQuery(fc, query.getCreateTimeQuery(), P::getCreateTime))
+                        .func(fc -> SqlUtil.handleTimeRangeQuery(fc, query.getUpdateTimeQuery(), P::getUpdateTime))
+                );
     }
 
     /**
