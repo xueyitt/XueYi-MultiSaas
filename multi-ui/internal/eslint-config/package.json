@@ -1,6 +1,6 @@
 {
   "name": "@xueyi/eslint-config",
-  "version": "3.3.5",
+  "version": "3.5.0",
   "private": true,
   "type": "module",
   "exports": {

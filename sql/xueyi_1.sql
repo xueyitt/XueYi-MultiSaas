@@ -1,11 +1,11 @@
-# DROP DATABASE IF EXISTS `xy-cloud`;
-#
-# CREATE DATABASE  `xy-cloud` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
-#
-# SET NAMES utf8mb4;
-# SET FOREIGN_KEY_CHECKS = 0;
-#
-# USE `xy-cloud`;
+DROP DATABASE IF EXISTS `xy-cloud-dev`;
+
+CREATE DATABASE  `xy-cloud-dev` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+
+SET NAMES utf8mb4;
+SET FOREIGN_KEY_CHECKS = 0;
+
+USE `xy-cloud-dev`;
 
 -- ----------------------------
 -- 1、租户信息表
