@@ -8,7 +8,7 @@ enum Api {
   GetCodeImg = '/code',
   Login = '/auth/login',
   OauthLogin = '/auth/oauth2/token',
-  Logout = '/auth/logout',
+  Logout = '/auth/oauth2/logout',
   GetUserInfo = '/system/admin/user/getInfo',
   GetEnterpriseInfo = '/system/admin/enterprise/getInfo',
   GetDomainName = '/system/admin/login/admin/getEnterpriseByDomainName',
