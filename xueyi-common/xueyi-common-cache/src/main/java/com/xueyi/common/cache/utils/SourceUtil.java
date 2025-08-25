@@ -93,6 +93,6 @@ public class SourceUtil {
      * @return 源策略信息对象Map
      */
     public static Map<String, TeStrategyDto> getStrategyCache() {
-        return SpringUtil.getBean(CacheService.class).getCacheObject(SourceConstants.CacheType.TE_STRATEGY_KEY);
+        return SpringUtil.getBean(CacheService.class).getCacheMap(SourceConstants.CacheType.TE_STRATEGY_KEY);
     }
 }

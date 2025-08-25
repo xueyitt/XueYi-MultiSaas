@@ -32,7 +32,7 @@ public class EnterpriseUtil {
      * @return 企业信息对象Map
      */
     public static Map<String, SysEnterprise> getEnterpriseCache() {
-        return SpringUtil.getBean(CacheService.class).getCacheObject(TenantConstants.CacheType.TE_TENANT_KEY);
+        return SpringUtil.getBean(CacheService.class).getCacheMap(TenantConstants.CacheType.TE_TENANT_KEY);
     }
 
     /**

@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 
 import java.io.Serializable;
 import java.util.Collection;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -31,8 +32,8 @@ public class CacheService {
      * @param cusCache 自定义缓存类型
      * @return 数据对象
      */
-    public <T, C extends ICusCacheService> T getCacheObject(C cusCache) {
-        return getCacheObject(cusCache.getCode(), cusCache.getIsTenant(), cusCache.getConsumer());
+    public <T, C extends ICusCacheService> Map<String, T> getCacheMap(C cusCache) {
+        return getCacheMap(cusCache.getCode(), cusCache.getIsTenant(), cusCache.getConsumer());
     }
 
     /**
@@ -43,12 +44,12 @@ public class CacheService {
      * @param consumer  缓存更新方法
      * @return 数据对象
      */
-    public <T> T getCacheObject(String cacheCode, Boolean isTenant, Supplier<Object> consumer) {
+    public <T> Map<String, T> getCacheMap(String cacheCode, Boolean isTenant, Supplier<Object> consumer) {
         String key = CacheUtil.getCusCacheKey(cacheCode, isTenant);
-        T result = redisService.getCacheObject(key);
+        Map<String, T> result = redisService.getCacheMap(key);
         if (ObjectUtil.isNull(result)) {
             refreshCache(cacheCode, null, consumer);
-            return redisService.getCacheObject(key);
+            return redisService.getCacheMap(key);
         }
         return result;
     }
@@ -85,20 +86,6 @@ public class CacheService {
             return redisService.getCacheMapValue(key, hKeyStr);
         }
         return result;
-    }
-
-    /**
-     * 获取指定缓存数据对象
-     *
-     * @param cacheCode 缓存编码
-     * @param isTenant  租户级缓存
-     * @param consumer  缓存更新方法
-     * @param code      缓存编码
-     * @return 数据对象
-     */
-    @Deprecated(since = "3.5.0")
-    public <T> T getCacheObject(String cacheCode, Boolean isTenant, Supplier<Object> consumer, String code) {
-        return getCacheMapValue(cacheCode, code, isTenant, consumer);
     }
 
     /**
