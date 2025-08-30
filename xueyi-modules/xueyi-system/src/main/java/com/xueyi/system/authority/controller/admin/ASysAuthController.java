@@ -1,6 +1,5 @@
 package com.xueyi.system.authority.controller.admin;
 
-import com.xueyi.common.core.utils.TreeUtil;
 import com.xueyi.common.core.web.result.AjaxResult;
 import com.xueyi.common.security.annotation.AdminAuth;
 import com.xueyi.common.web.entity.controller.BasisController;
@@ -30,7 +29,7 @@ public class ASysAuthController extends BasisController {
     @GetMapping(value = "/common/authScope")
     @PreAuthorize("@ss.hasAnyAuthority(@Auth.TE_TENANT_ADD, @Auth.TE_TENANT_AUTH)")
     public AjaxResult getCommonAuthScope() {
-        return success(TreeUtil.buildTree(authService.selectCommonAuthScope()));
+        return success(authService.selectCommonAuthScope());
     }
 
     /**
@@ -39,6 +38,6 @@ public class ASysAuthController extends BasisController {
     @GetMapping(value = "/enterprise/authScope")
     @PreAuthorize("@ss.hasAnyAuthority(@Auth.SYS_ROLE_ADD, @Auth.SYS_ROLE_AUTH)")
     public AjaxResult getEnterpriseAuthScope() {
-        return success(TreeUtil.buildTree(authService.selectEnterpriseAuthScope()));
+        return success(authService.selectEnterpriseAuthScope());
     }
 }

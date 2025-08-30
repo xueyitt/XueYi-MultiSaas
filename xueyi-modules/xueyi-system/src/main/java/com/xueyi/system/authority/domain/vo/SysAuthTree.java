@@ -7,7 +7,6 @@ import com.xueyi.common.core.web.entity.base.BasisEntity;
 import com.xueyi.system.api.authority.constant.AuthorityConstants;
 import com.xueyi.system.api.authority.domain.dto.SysMenuDto;
 import com.xueyi.system.api.authority.domain.dto.SysModuleDto;
-import com.xueyi.system.organize.domain.vo.SysOrganizeTree;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
@@ -37,12 +36,12 @@ public class SysAuthTree extends BasisEntity {
     /** 状态 */
     private String status;
 
-    /** 类型（0|模块 1|菜单） */
+    /** 类型（0|模块 1|菜单 2|版本号） */
     private String type;
 
     /** 子部门/岗位 */
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private List<SysOrganizeTree> children;
+    private List<SysAuthTree> children;
 
     /**
      * 模块转换

@@ -74,7 +74,8 @@ public class AuthorityConstants {
     public enum AuthorityType {
 
         MODULE("0", "模块"),
-        MENU("1", "菜单");
+        MENU("1", "菜单"),
+        VERSION("2", "版本");
 
         private final String code;
         private final String info;
