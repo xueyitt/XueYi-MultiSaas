@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.GetMapping;
  *
  * @author xueyi
  */
-@FeignClient(contextId = "remoteImExService", path = "/inner/imExConfig", value = ServiceConstants.SYSTEM_SERVICE, fallbackFactory = RemoteImExFallbackFactory.class)
+@FeignClient(contextId = "remoteImExService", path = "/inner/imExConfig", value = "${xueyi.remote.service.system}", fallbackFactory = RemoteImExFallbackFactory.class)
 public interface RemoteImExService extends RemoteCacheService {
 
     /**

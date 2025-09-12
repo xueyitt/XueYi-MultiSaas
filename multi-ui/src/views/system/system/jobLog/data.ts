@@ -7,13 +7,13 @@ import { SysJobIM, SysJobLogIM } from '@/model/system/system';
 import { listJobApi } from '@/api/system/system/job.api';
 import { DicCodeEnum } from '@/enums';
 import { DicCodeJobEnum } from '@/enums/system/system';
+import { sysJobInnerTypeOptions } from '../job/data';
 
 /** 字典查询 */
 export const dictMap = await dicDictList([
   DicCodeEnum.SYS_HTTP_TYPE,
   DicCodeEnum.SYS_MESSAGE_STATUS,
   DicCodeJobEnum.SYS_JOB_GROUP,
-  DicCodeJobEnum.SYS_JOB_INNER_TYPE,
 ]);
 
 /** 字典表 */
@@ -21,7 +21,6 @@ export const dict: any = {
   DicHttpTypeOptions: dictMap[DicCodeEnum.SYS_HTTP_TYPE],
   DicJobGroupOptions: dictMap[DicCodeJobEnum.SYS_JOB_GROUP],
   DicMessageStatusOptions: dictMap[DicCodeEnum.SYS_MESSAGE_STATUS],
-  DicJobInnerTypeOptions: dictMap[DicCodeJobEnum.SYS_JOB_INNER_TYPE],
 };
 
 /** 表格数据 */
@@ -125,7 +124,7 @@ export const detailSchema: DescItem[] = [
     label: '归属服务',
     field: 'serverType',
     render: (val) => {
-      return dictConversion(dict.DicJobInnerTypeOptions, val);
+      return dictConversion(sysJobInnerTypeOptions, val);
     },
     span: 8,
   },

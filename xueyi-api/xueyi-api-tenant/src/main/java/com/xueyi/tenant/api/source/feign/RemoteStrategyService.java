@@ -10,6 +10,6 @@ import org.springframework.cloud.openfeign.FeignClient;
  *
  * @author xueyi
  */
-@FeignClient(contextId = "remoteStrategyService", path = "/inner/strategy", value = ServiceConstants.TENANT_SERVICE, fallbackFactory = RemoteStrategyFallbackFactory.class)
+@FeignClient(contextId = "remoteStrategyService", path = "/inner/strategy", value = "${xueyi.remote.service.tenant}", fallbackFactory = RemoteStrategyFallbackFactory.class)
 public interface RemoteStrategyService extends RemoteCacheService {
 }

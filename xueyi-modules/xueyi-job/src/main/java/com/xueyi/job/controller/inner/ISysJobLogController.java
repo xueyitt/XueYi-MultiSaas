@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 定时任务 | 调度日志管理 | 内部调用 业务处理
+ * 定时任务|调度日志管理 | 内部调用 业务处理
  *
  * @author xueyi
  */

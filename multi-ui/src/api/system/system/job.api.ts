@@ -1,4 +1,4 @@
-import { SysJobIM, SysJobLRM, SysJobPPM } from '@/model/system/system';
+import { SysJobIM, SysJobLRM, SysJobPPM, SysJobServiceMappingIM } from '@/model/system/system';
 import { defHttp } from '@/utils/http/axios';
 
 const basicApi = '/schedule/admin/job';
@@ -18,6 +18,10 @@ export const listJobApi = (params?: SysJobPPM) => defHttp.get<SysJobLRM>({ url: 
 
 /** 查询调度任务详细 */
 export const getJobApi = (id: string) => defHttp.get<SysJobIM>({ url: Api.GET, params: id });
+
+/** 获取内部服务映射列表 */
+export const getJobInnerServiceMappingApi = () =>
+  defHttp.get<SysJobServiceMappingIM[]>({ url: `${basicApi}/getInnerServiceMapping` });
 
 /** 新增调度任务 */
 export const addJobApi = (params: SysJobIM) => defHttp.post({ url: Api.ADD, params });

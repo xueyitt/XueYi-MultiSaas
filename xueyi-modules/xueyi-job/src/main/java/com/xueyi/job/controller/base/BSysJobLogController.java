@@ -6,7 +6,7 @@ import com.xueyi.job.api.domain.query.SysJobLogQuery;
 import com.xueyi.job.service.ISysJobLogService;
 
 /**
- * 定时任务 | 调度日志管理 | 通用 业务处理
+ * 定时任务|调度日志管理 | 通用 业务处理
  *
  * @author xueyi
  */

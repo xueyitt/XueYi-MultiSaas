@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RequestHeader;
  *
  * @author xueyi
  */
-@FeignClient(contextId = "remoteLogService", value = ServiceConstants.SYSTEM_SERVICE, fallbackFactory = RemoteLogFallbackFactory.class)
+@FeignClient(contextId = "remoteLogService", value = "${xueyi.remote.service.system}", fallbackFactory = RemoteLogFallbackFactory.class)
 public interface RemoteLogService {
 
     /**

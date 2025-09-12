@@ -1,7 +1,6 @@
 package com.xueyi.job.api.feign;
 
 import com.xueyi.common.core.constant.basic.SecurityConstants;
-import com.xueyi.common.core.constant.basic.ServiceConstants;
 import com.xueyi.common.core.web.result.R;
 import com.xueyi.job.api.domain.dto.SysJobLogDto;
 import com.xueyi.job.api.feign.factory.RemoteJobLogFallbackFactory;
@@ -14,7 +13,7 @@ import org.springframework.web.bind.annotation.RequestBody;
  *
  * @author xueyi
  */
-@FeignClient(contextId = "remoteJobLogService", path = "/inner/job/log", value = ServiceConstants.JOB_SERVICE, fallbackFactory = RemoteJobLogFallbackFactory.class)
+@FeignClient(contextId = "remoteJobLogService", path = "/inner/job/log", value = "${xueyi.remote.service.job}", fallbackFactory = RemoteJobLogFallbackFactory.class)
 public interface RemoteJobLogService {
 
     /**

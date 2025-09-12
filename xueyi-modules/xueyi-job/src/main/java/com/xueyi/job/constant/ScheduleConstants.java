@@ -24,18 +24,6 @@ public class ScheduleConstants {
     public static final String[] JOB_ERROR_STR = {"java.net.URL", "javax.naming.InitialContext", "org.yaml.snakeyaml",
             "org.springframework", "org.apache", "com.xueyi.common.core.utils.file"};
 
-    /** 字典类型 */
-    @Getter
-    @AllArgsConstructor
-    public enum DictType {
-
-        SYS_JOB_INNER_TYPE("sys_job_inner_type", "定时任务|内部系统类型");
-
-        private final String code;
-        private final String info;
-
-    }
-
     /** 任务类型 */
     @Getter
     @AllArgsConstructor

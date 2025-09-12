@@ -56,6 +56,18 @@ public class TeTenantPo extends BaseEntity {
     /** 账号修改次数 */
     protected Integer nameFrequency;
 
+    /** 加密密钥 */
+    protected String secretKey;
+
+    /** 定位地址 */
+    protected String address;
+
+    /** 经纬度坐标 - 经度 */
+    protected Double longitude;
+
+    /** 经纬度坐标 - 纬度 */
+    protected Double latitude;
+
     /** 超管租户（Y是 N否） */
     protected String isLessor;
 

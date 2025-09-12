@@ -27,9 +27,6 @@ public class LoginUser extends BaseLoginUser<SysUserDto> {
     /** 路由路径映射列表|适用于V2 */
     private Map<String, String> routeURL;
 
-    /** 模块路由路径映射列表 */
-    private Map<String, ModuleRouteURLVo> moduleRouteURL;
-
     /** 账户类型 */
     private SecurityConstants.AccountType accountType = SecurityConstants.AccountType.ADMIN;
 
@@ -55,6 +52,5 @@ public class LoginUser extends BaseLoginUser<SysUserDto> {
     /** 初始化路由路径映射列表 */
     public void initRouteURL() {
         routeURL = null;
-        moduleRouteURL = null;
     }
 }

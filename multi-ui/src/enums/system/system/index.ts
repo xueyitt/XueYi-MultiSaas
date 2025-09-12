@@ -10,6 +10,4 @@ export enum DicCodeJobEnum {
   SYS_JOB_POLICY = 'sys_job_policy',
   // 定时任务|任务状态
   SYS_JOB_STATUS = 'sys_job_status',
-  // 定时任务|内部系统类型
-  SYS_JOB_INNER_TYPE = 'sys_job_inner_type',
 }

@@ -3,6 +3,7 @@ package com.xueyi.job.service.impl;
 import com.baomidou.dynamic.datasource.annotation.DSTransactional;
 import com.xueyi.common.core.constant.basic.OperateConstants;
 import com.xueyi.common.core.exception.job.TaskException;
+import com.xueyi.common.core.properties.RemoteServiceProperties;
 import com.xueyi.common.core.utils.core.StrUtil;
 import com.xueyi.common.security.utils.SecurityUtils;
 import com.xueyi.common.web.correlate.contant.CorrelateConstants;
@@ -15,11 +16,11 @@ import com.xueyi.job.manager.ISysJobManager;
 import com.xueyi.job.service.ISysJobService;
 import com.xueyi.job.util.ScheduleUtil;
 import jakarta.annotation.PostConstruct;
+import jakarta.annotation.Resource;
 import org.quartz.JobDataMap;
 import org.quartz.JobKey;
 import org.quartz.Scheduler;
 import org.quartz.SchedulerException;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.io.Serializable;
@@ -37,8 +38,11 @@ import java.util.Objects;
 @Service
 public class SysJobServiceImpl extends BaseServiceImpl<SysJobQuery, SysJobDto, SysJobCorrelate, ISysJobManager> implements ISysJobService {
 
-    @Autowired
+    @Resource
     private Scheduler scheduler;
+
+    @Resource
+    private RemoteServiceProperties remoteServiceProperties;
 
     /**
      * 默认方法关联配置定义
@@ -72,12 +76,11 @@ public class SysJobServiceImpl extends BaseServiceImpl<SysJobQuery, SysJobDto, S
         return super.selectListScope(job);
     }
 
-    /**
-     * 暂停任务
-     *
-     * @param job 调度信息
-     * @return 结果
-     */
+    @Override
+    public List<RemoteServiceProperties.RemoteService> selectInnerServiceMapping() {
+        return remoteServiceProperties.getMapping();
+    }
+
     @Override
     @DSTransactional
     public int pauseJob(SysJobDto job) throws SchedulerException {
@@ -87,12 +90,6 @@ public class SysJobServiceImpl extends BaseServiceImpl<SysJobQuery, SysJobDto, S
         return row;
     }
 
-    /**
-     * 恢复任务
-     *
-     * @param job 调度信息
-     * @return 结果
-     */
     @Override
     @DSTransactional
     public int resumeJob(SysJobDto job) throws SchedulerException {
@@ -102,11 +99,6 @@ public class SysJobServiceImpl extends BaseServiceImpl<SysJobQuery, SysJobDto, S
         return row;
     }
 
-    /**
-     * 立即运行任务
-     *
-     * @param id Id
-     */
     @Override
     @DSTransactional
     public boolean run(Long id) throws SchedulerException {

@@ -6,13 +6,14 @@ import com.alibaba.nacos.api.NacosFactory;
 import com.alibaba.nacos.api.exception.NacosException;
 import com.alibaba.nacos.api.naming.NamingService;
 import com.alibaba.nacos.api.naming.pojo.Instance;
-import com.xueyi.common.cache.utils.DictUtil;
 import com.xueyi.common.core.constant.basic.HttpConstants;
 import com.xueyi.common.core.constant.basic.SecurityConstants;
 import com.xueyi.common.core.context.SecurityContextHolder;
 import com.xueyi.common.core.exception.ServiceException;
 import com.xueyi.common.core.exception.UtilException;
+import com.xueyi.common.core.properties.RemoteServiceProperties;
 import com.xueyi.common.core.utils.core.CollUtil;
+import com.xueyi.common.core.utils.core.MapUtil;
 import com.xueyi.common.core.utils.core.NumberUtil;
 import com.xueyi.common.core.utils.core.ObjectUtil;
 import com.xueyi.common.core.utils.core.SpringUtil;
@@ -21,7 +22,6 @@ import com.xueyi.common.core.utils.http.HttpRequest;
 import com.xueyi.common.core.web.result.R;
 import com.xueyi.job.api.domain.dto.SysJobDto;
 import com.xueyi.job.constant.ScheduleConstants;
-import com.xueyi.system.api.dict.domain.po.SysDictDataPo;
 import lombok.extern.slf4j.Slf4j;
 
 import java.lang.reflect.InvocationTargetException;
@@ -39,6 +39,40 @@ import java.util.Optional;
  */
 @Slf4j
 public class JobInvokeUtil {
+
+    private static Map<String, String> serviceMappingMap;
+
+    /**
+     * 获取服务映射关系Map
+     * key: 服务Id, value: 服务映射Id
+     *
+     * @return 服务映射关系Map
+     */
+    public static Map<String, String> getServiceMappingMap() {
+        if (MapUtil.isNotEmpty(serviceMappingMap)) {
+            return serviceMappingMap;
+        }
+        serviceMappingMap = new HashMap<>();
+        RemoteServiceProperties properties = SpringUtil.getBean(RemoteServiceProperties.class);
+        Optional.ofNullable(properties)
+                .map(RemoteServiceProperties::getMapping)
+                .filter(CollUtil::isNotEmpty)
+                .ifPresent(list ->
+                        list.forEach(item ->
+                                serviceMappingMap.put(item.getServiceId(), item.getMappingId())));
+        return serviceMappingMap;
+    }
+
+    /**
+     * 根据服务ID获取服务映射ID
+     *
+     * @param serviceId 服务ID
+     * @return 服务映射ID，如果未找到则返回null
+     */
+    public static String getServiceMappingId(String serviceId) {
+        Map<String, String> mappingMap = getServiceMappingMap();
+        return mappingMap.get(serviceId);
+    }
 
     /**
      * 执行方法
@@ -73,12 +107,11 @@ public class JobInvokeUtil {
                         NamingService namingService = NacosFactory.createNamingService(nacosDiscoveryProperties.getNacosProperties());
 
                         // 获取指定服务的实例
-                        String serviceRoute = Optional.ofNullable(DictUtil.getDictCache(ScheduleConstants.DictType.SYS_JOB_INNER_TYPE.getCode()))
-                                .flatMap(list -> list.stream().filter(item -> StrUtil.equals(item.getValue(), sysJob.getServerType())).findFirst())
-                                .map(SysDictDataPo::getAdditionalA)
-                                .orElseThrow(() -> new ServiceException("执行失败，服务{}不存在！", sysJob.getServerType()));
-
-                        List<Instance> instances = namingService.getAllInstances(serviceRoute);
+                        String serviceMappingId = JobInvokeUtil.getServiceMappingId(sysJob.getServerType());
+                        if (StrUtil.isNotBlank(serviceMappingId)) {
+                            throw new ServiceException("执行失败，服务{}不存在！", sysJob.getServerType());
+                        }
+                        List<Instance> instances = namingService.getAllInstances(serviceMappingId);
 
                         if (CollUtil.isNotEmpty(instances)) {
                             Instance instance = instances.get(0);

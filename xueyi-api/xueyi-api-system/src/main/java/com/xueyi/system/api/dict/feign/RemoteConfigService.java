@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RequestBody;
  *
  * @author xueyi
  */
-@FeignClient(contextId = "remoteConfigService", path = "/inner/config", value = ServiceConstants.SYSTEM_SERVICE, fallbackFactory = RemoteConfigFallbackFactory.class)
+@FeignClient(contextId = "remoteConfigService", path = "/inner/config", value = "${xueyi.remote.service.system}", fallbackFactory = RemoteConfigFallbackFactory.class)
 public interface RemoteConfigService extends RemoteCacheService {
 
     /**

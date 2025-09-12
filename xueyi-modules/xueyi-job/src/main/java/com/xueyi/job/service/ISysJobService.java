@@ -1,9 +1,12 @@
 package com.xueyi.job.service;
 
+import com.xueyi.common.core.properties.RemoteServiceProperties;
 import com.xueyi.common.web.entity.service.IBaseService;
 import com.xueyi.job.api.domain.dto.SysJobDto;
 import com.xueyi.job.api.domain.query.SysJobQuery;
 import org.quartz.SchedulerException;
+
+import java.util.List;
 
 /**
  * 调度任务管理 服务层
@@ -11,6 +14,13 @@ import org.quartz.SchedulerException;
  * @author xueyi
  */
 public interface ISysJobService extends IBaseService<SysJobQuery, SysJobDto> {
+
+    /**
+     * 查询调度服务映射列表
+     *
+     * @return 服务映射配置列表
+     */
+    List<RemoteServiceProperties.RemoteService> selectInnerServiceMapping();
 
     /**
      * 暂停任务

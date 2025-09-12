@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.GetMapping;
  *
  * @author xueyi
  */
-@FeignClient(contextId = "remoteDictService", path = "/inner/dict/type", value = ServiceConstants.SYSTEM_SERVICE, fallbackFactory = RemoteDictFallbackFactory.class)
+@FeignClient(contextId = "remoteDictService", path = "/inner/dict/type", value = "${xueyi.remote.service.system}", fallbackFactory = RemoteDictFallbackFactory.class)
 public interface RemoteDictService extends RemoteCacheService {
 
     /**

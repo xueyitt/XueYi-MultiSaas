@@ -596,8 +596,6 @@ values (101001001001, 1, '男', '0', 'sys_user_sex', '', '', 'Y', '默认|通用
 
 
 insert into sys_dict_data (id, sort, label, value, code, additional_a, additional_b, additional_c, css_class, list_class, is_default, remark, tenant_id)
-values  (104001005001, 1, '系统服务', 'SYSTEM', 'sys_job_inner_type', 'xueyi-system', null, null, '', 'blue', 'N', '定时任务|内部系统类型：系统服务：xueyi-system', 0),
-        (104001005002, 2, '租户服务', 'TENANT', 'sys_job_inner_type', 'xueyi-tenant', null, null, '', 'green', 'N', '定时任务|内部系统类型：租户服务：xueyi-tenant', 0),
         (103001001001, 1, '业务源A', 'sourceType1', 'te_strategy_source_type', 'N', null, null, '', 'blue', 'N', '租户服务|策略模块|源策略|策略类型：业务源A（非必填）', 0);
 
 -- ----------------------------
@@ -662,7 +660,7 @@ insert into sys_job (id, name, job_group, server_type, http_type, api_url, invok
 values (1, '系统默认（无参）', 'DEFAULT', null, null, null, 'ryTask.ryNoParams',   '1',     '0/10 * * * * ?', '3', '1', '1', 1),
        (2, '系统默认（有参）', 'DEFAULT', null, null, null, 'ryTask.ryParams(\'ry\')',   '1',  '0/15 * * * * ?', '3', '1', '1', 1),
        (3, '系统默认（多参）', 'DEFAULT', null, null, null, 'ryTask.ryMultipleParams(\'ry\', true, 2000L, 316.50D, 100)',   '1',  '0/20 * * * * ?', '3', '1', '1', 1),
-       (4, '内部服务接口测试任务', 'INNER_SYSTEM', 'SYSTEM', 'GET', '/inner/dict/type/common/refresh', null, '1', '0/20 * * * * ?', '3', '1', '1', 1);
+       (4, '内部服务接口测试任务', 'INNER_SYSTEM', 'xueyi-system', 'GET', '/inner/dict/type/common/refresh', null, '1', '0/20 * * * * ?', '3', '1', '1', 1);
 
 -- ----------------------------
 -- 14、定时任务调度日志表

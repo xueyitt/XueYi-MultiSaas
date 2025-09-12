@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RequestHeader;
  *
  * @author xueyi
  */
-@FeignClient(contextId = "remotePostService", path = "/inner/post", value = ServiceConstants.SYSTEM_SERVICE, fallbackFactory = RemotePostFallbackFactory.class)
+@FeignClient(contextId = "remotePostService", path = "/inner/post", value = "${xueyi.remote.service.system}", fallbackFactory = RemotePostFallbackFactory.class)
 public interface RemotePostService {
 
     /**

@@ -1,7 +1,6 @@
 package com.xueyi.file.api.feign;
 
 import com.xueyi.common.core.constant.basic.SecurityConstants;
-import com.xueyi.common.core.constant.basic.ServiceConstants;
 import com.xueyi.common.core.web.result.R;
 import com.xueyi.file.api.domain.SysFile;
 import com.xueyi.file.api.feign.factory.RemoteFileFallbackFactory;
@@ -18,7 +17,7 @@ import org.springframework.web.multipart.MultipartFile;
  *
  * @author xueyi
  */
-@FeignClient(contextId = "remoteFileService", path = "/inner", value = ServiceConstants.FILE_SERVICE, fallbackFactory = RemoteFileFallbackFactory.class)
+@FeignClient(contextId = "remoteFileService", path = "/inner", value = "${xueyi.remote.service.file}", fallbackFactory = RemoteFileFallbackFactory.class)
 public interface RemoteFileService {
 
     /**

@@ -26,7 +26,7 @@ import java.io.Serializable;
 import java.util.List;
 
 /**
- * 定时任务 | 调度任务管理 | 管理端 业务处理
+ * 定时任务|调度任务管理 | 管理端 业务处理
  *
  * @author xueyi
  */
@@ -49,6 +49,12 @@ public class ASysJobController extends BSysJobController {
     @PreAuthorize("@ss.hasAuthority(@Auth.SCHEDULE_JOB_SINGLE)")
     public AjaxResult getInfo(@PathVariable Serializable id) {
         return super.getInfo(id);
+    }
+
+    @GetMapping("/getInnerServiceMapping")
+    @Operation(summary = "获取内部服务映射列表")
+    public AjaxResult getInnerServiceMapping() {
+        return success(baseService.selectInnerServiceMapping());
     }
 
     @Override

@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RequestHeader;
  *
  * @author xueyi
  */
-@FeignClient(contextId = "remoteDeptService", path = "/inner/dept", value = ServiceConstants.SYSTEM_SERVICE, fallbackFactory = RemoteDeptFallbackFactory.class)
+@FeignClient(contextId = "remoteDeptService", path = "/inner/dept", value = "${xueyi.remote.service.system}", fallbackFactory = RemoteDeptFallbackFactory.class)
 public interface RemoteDeptService extends RemoteSelectService<SysDeptDto> {
 
     /**

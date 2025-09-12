@@ -1,7 +1,6 @@
 package com.xueyi.file.api.feign;
 
 import com.xueyi.common.core.constant.basic.SecurityConstants;
-import com.xueyi.common.core.constant.basic.ServiceConstants;
 import com.xueyi.common.core.web.result.R;
 import com.xueyi.file.api.domain.SysFile;
 import com.xueyi.file.api.feign.factory.RemoteFileManageFallbackFactory;
@@ -16,7 +15,7 @@ import org.springframework.web.bind.annotation.RequestParam;
  *
  * @author xueyi
  */
-@FeignClient(contextId = "remoteFileManageService", path = "/inner/file", value = ServiceConstants.SYSTEM_SERVICE, fallbackFactory = RemoteFileManageFallbackFactory.class)
+@FeignClient(contextId = "remoteFileManageService", path = "/inner/file", value = "${xueyi.remote.service.system}", fallbackFactory = RemoteFileManageFallbackFactory.class)
 public interface RemoteFileManageService {
 
     /**

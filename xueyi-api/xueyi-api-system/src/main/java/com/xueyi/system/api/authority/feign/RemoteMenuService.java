@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RequestParam;
  *
  * @author xueyi
  */
-@FeignClient(contextId = "remoteMenuService", path = "/inner/menu", value = ServiceConstants.SYSTEM_SERVICE, fallbackFactory = RemoteMenuFallbackFactory.class)
+@FeignClient(contextId = "remoteMenuService", path = "/inner/menu", value = "${xueyi.remote.service.system}", fallbackFactory = RemoteMenuFallbackFactory.class)
 public interface RemoteMenuService {
 
     /**

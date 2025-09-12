@@ -12,6 +12,8 @@ import {
   JobStatusEnum,
 } from '@/enums/system/system';
 import { DicCodeEnum } from '@/enums';
+import { getJobInnerServiceMappingApi } from '@/api/system/system/job.api';
+import { DictLM } from '@/model/sys';
 
 /** 字典查询 */
 export const dictMap = await dicDictList([
@@ -19,9 +21,21 @@ export const dictMap = await dicDictList([
   DicCodeJobEnum.SYS_JOB_CONCURRENT,
   DicCodeJobEnum.SYS_JOB_GROUP,
   DicCodeJobEnum.SYS_JOB_STATUS,
-  DicCodeJobEnum.SYS_JOB_INNER_TYPE,
   DicCodeJobEnum.SYS_JOB_POLICY,
 ]);
+
+/**
+ * 获取系统内部服务映射选项
+ * 用于任务调度中"归属服务"的选择项
+ */
+export const sysJobInnerTypeOptions: DictLM = await getJobInnerServiceMappingApi().then((res) => {
+  return res.map((item) => {
+    return {
+      label: item.serviceName,
+      value: item.serviceId,
+    };
+  });
+});
 
 /** 字典表 */
 export const dict: any = {
@@ -30,7 +44,6 @@ export const dict: any = {
   DicJobGroupOptions: dictMap[DicCodeJobEnum.SYS_JOB_GROUP],
   DicJobPolicyOptions: dictMap[DicCodeJobEnum.SYS_JOB_POLICY],
   DicJobStatusOptions: dictMap[DicCodeJobEnum.SYS_JOB_STATUS],
-  DicJobInnerTypeOptions: dictMap[DicCodeJobEnum.SYS_JOB_INNER_TYPE],
 };
 
 /** 表格数据 */
@@ -55,7 +68,7 @@ export const columns: BasicColumn[] = [
     width: 120,
     customRender: ({ record }) => {
       const data = record as SysJobIM;
-      return dictConversion(dict.DicJobInnerTypeOptions, data.serverType);
+      return dictConversion(sysJobInnerTypeOptions, data.serverType);
     },
   },
   {
@@ -184,7 +197,7 @@ export const formSchema: FormSchema[] = [
     field: 'serverType',
     component: 'Select',
     componentProps: {
-      options: dict.DicJobInnerTypeOptions,
+      options: sysJobInnerTypeOptions,
       showSearch: true,
       optionFilterProp: 'label',
     },
@@ -290,7 +303,7 @@ export const detailSchema: DescItem[] = [
     label: '归属服务',
     field: 'serverType',
     render: (val) => {
-      return dictConversion(dict.DicJobInnerTypeOptions, val);
+      return dictConversion(sysJobInnerTypeOptions, val);
     },
     span: 8,
   },

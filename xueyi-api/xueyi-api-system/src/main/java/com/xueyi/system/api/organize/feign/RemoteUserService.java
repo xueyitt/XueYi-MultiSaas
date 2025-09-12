@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RequestHeader;
  *
  * @author xueyi
  */
-@FeignClient(contextId = "remoteUserService", path = "/inner/user", value = ServiceConstants.SYSTEM_SERVICE, fallbackFactory = RemoteUserFallbackFactory.class)
+@FeignClient(contextId = "remoteUserService", path = "/inner/user", value = "${xueyi.remote.service.system}", fallbackFactory = RemoteUserFallbackFactory.class)
 public interface RemoteUserService extends RemoteSelectService<SysUserDto> {
 
     /**

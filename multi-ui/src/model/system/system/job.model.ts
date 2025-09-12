@@ -63,3 +63,22 @@ export type SysJobPPM = BasicPageParams & SysJobPM;
 
 /** job list result model */
 export type SysJobLRM = BasicFetchResult<SysJobIM>;
+
+/** 内部服务映射 数据结果模型 */
+export interface SysJobServiceMappingIM {
+  /**
+   * 服务唯一标识
+   * 微服务架构中服务的注册名称，用于服务发现和调用
+   */
+  serviceId: string;
+  /**
+   * 服务显示名称
+   * 用于前端展示和日志输出的友好名称
+   */
+  serviceName: string;
+  /**
+   * 服务映射标识
+   * 网关路由配置中的路径，用于聚合服务请求转发等场景
+   */
+  mappingId: string;
+}
