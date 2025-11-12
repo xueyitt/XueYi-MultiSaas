@@ -2,7 +2,7 @@ package com.xueyi.gen.domain.po;
 
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.baomidou.mybatisplus.extension.handlers.FastjsonTypeHandler;
+import com.baomidou.mybatisplus.extension.handlers.Fastjson2TypeHandler;
 import com.xueyi.common.core.web.entity.base.BaseEntity;
 import com.xueyi.gen.domain.dto.GenTableOptionDto;
 import jakarta.validation.constraints.NotBlank;
@@ -83,7 +83,7 @@ public class GenTablePo extends BaseEntity {
     protected String uiPath;
 
     /** 其它生成选项 */
-    @TableField(typeHandler = FastjsonTypeHandler.class)
+    @TableField(typeHandler = Fastjson2TypeHandler.class)
     protected GenTableOptionDto options;
 
 }

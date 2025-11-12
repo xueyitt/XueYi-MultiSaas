@@ -3,7 +3,7 @@ package com.xueyi.system.api.authority.domain.po;
 import com.baomidou.mybatisplus.annotation.FieldStrategy;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.baomidou.mybatisplus.extension.handlers.FastjsonTypeHandler;
+import com.baomidou.mybatisplus.extension.handlers.Fastjson2TypeHandler;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.xueyi.common.core.web.tenant.common.TCTreeEntity;
 import com.xueyi.system.api.authority.domain.dto.SysMenuDto;
@@ -102,7 +102,7 @@ public class SysMenuPo extends TCTreeEntity<SysMenuDto> {
     protected String hidePathForChildren;
 
     /** 路由Meta配置 */
-    @TableField(typeHandler = FastjsonTypeHandler.class, updateStrategy = FieldStrategy.NOT_NULL)
+    @TableField(typeHandler = Fastjson2TypeHandler.class, updateStrategy = FieldStrategy.NOT_NULL)
     protected SysMenuMetaPo metaInfo;
 
     /** 权限标识 */
