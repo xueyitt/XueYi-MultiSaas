@@ -14,7 +14,7 @@ RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
 # 指定路径
 WORKDIR /home/xueyi
 # 复制jar文件到路径
-COPY ./target/xueyi-auth.jar /home/xueyi/xueyi-auth.jar
+COPY ./target/xueyi-auth-exec.jar /home/xueyi/xueyi-auth.jar
 
 # 启动认证服务 生成安全随机数
 ENTRYPOINT ["java", "-Djava.security.egd=file:/dev/./urandom", "-jar", "xueyi-auth.jar"]
