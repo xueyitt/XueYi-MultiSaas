@@ -2,6 +2,7 @@ stages:
   - build-ui
   - push-ui
   - build-java
+  - push-java-batch-0
   - push-java-batch-1
   - push-java-batch-2
   - push-java-batch-3
@@ -12,6 +13,8 @@ variables:
   DOCKER_HOST: "tcp://docker:2375"
   # 镜像版本，默认：latest，变量自定义：$CI_IMAGE_TAG | 动态变量
   IMAGE_TAG: "latest"
+  # docker:dind镜像，默认：docker:dind，变量自定义：$CI_DOCKER_DIND_IMAGE | 动态变量
+  DOCKER_DIND_IMAGE: "docker:dind"
   # Maven镜像，默认：maven:3.9.9-amazoncorretto-17-alpine，变量自定义：$CI_MAVEN_IMAGE | 动态变量
   MAVEN_IMAGE: "maven:3.9.9-amazoncorretto-17-alpine"
   # JDK镜像，默认：eclipse-temurin:17-jre-jammy，变量自定义：$CI_JDK_17_IMAGE | 动态变量
@@ -20,6 +23,8 @@ variables:
   NODE_IMAGE: "node:22.13.1-alpine"
   # nginx镜像，默认：nginx:1.27.3-alpine，变量自定义：$CI_NGINX_IMAGE | 动态变量
   NGINX_IMAGE: "nginx:1.27.3-alpine"
+  # skywalking-java-agent镜像，变量自定义：$CI_SKYWALKING_AGENT_IMAGE | 动态变量
+  SKYWALKING_AGENT_IMAGE: "apache/skywalking-java-agent:9.5.0-java17"
   # 项目唯一缓存路径（包含项目路径和分支）
   CACHE_KEY_SUFFIX: "${CI_PROJECT_PATH_SLUG}/${CI_COMMIT_REF_NAME}"
   # 统一存储路径
@@ -56,9 +61,11 @@ before_script:
   - if [ -n "$CI_JDK_17_IMAGE" ]; then
     export JDK_IMAGE="${CI_JDK_17_IMAGE}";
     fi
-  # 初始化自定义变量
   - if [ -n "$CI_NGINX_IMAGE" ]; then
     export NGINX_IMAGE="${CI_NGINX_IMAGE}";
+    fi
+  - if [ -n "$CI_SKYWALKING_AGENT_IMAGE" ]; then
+    export SKYWALKING_AGENT_IMAGE="${CI_SKYWALKING_AGENT_IMAGE}";
     fi
 
 # 前端打包
@@ -120,9 +127,9 @@ push-ui:
 # 后台打包
 build-java:
   stage: build-java
-  image: $MAVEN_IMAGE  # Node.js 镜像
+  image: $MAVEN_IMAGE  # maven 镜像
   rules:
-    # 规则1：# 仅允许指定分支触发 && 使用自定义 Node.js 镜像
+    # 规则1：# 仅允许指定分支触发 && 使用自定义 maven 镜像
     - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME && $CI_MAVEN_IMAGE != null
       variables:
         MAVEN_IMAGE: ${CI_MAVEN_IMAGE}
@@ -137,25 +144,27 @@ build-java:
     paths:
       - xueyi-auth/target/*.jar
       - xueyi-gateway/target/*.jar
+      - xueyi-mix/**/target/*.jar
       - xueyi-modules/**/target/*.jar
       - xueyi-visual/xueyi-monitor/target/*.jar
     expire_in: 2 hour
 
-# 鉴权服务
-push-auth:
-  stage: push-java-batch-1
+# 融合网关服务
+push-mix-gateway:
+  stage: push-java-batch-0
   services:
-    - name: docker:dind
+    - name: $DOCKER_DIND_IMAGE
       alias: docker
   variables:
     DOCKER_TLS_CERTDIR: ""
-    IMAGE_NAME: "xueyi-auth"
-    DOCKER_FILE_URL: "xueyi-auth"
+    IMAGE_NAME: "xueyi-mix-gateway"
+    DOCKER_FILE_URL: "xueyi-mix/xueyi-mix-gateway"
   rules:
-    # 规则1：# 仅允许指定分支触发 && 使用自定义 dockerHost地址
-    - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME && $CI_DOCKER_HOST != null
+    # 规则1：# 仅允许指定分支触发 && 使用自定义 dockerHost地址 && 使用自定义 docker:dind地址
+    - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME && $CI_DOCKER_HOST != null && $CI_DOCKER_DIND_IMAGE != null
       variables:
         DOCKER_HOST: ${CI_DOCKER_HOST}
+        DOCKER_DIND_IMAGE: ${CI_DOCKER_DIND_IMAGE}
       # 规则2：# 仅允许指定分支触发
     - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME
   script:
@@ -164,26 +173,28 @@ push-auth:
     - docker build
       -t $IMAGE_NAME
       --build-arg BASE_IMAGE=${JDK_IMAGE}
+      --build-arg SKYWALKING_AGENT_IMAGE=${SKYWALKING_AGENT_IMAGE}
       -f $DOCKER_FILE_URL/Dockerfile $DOCKER_FILE_URL
     - docker push $IMAGE_NAME
   dependencies:
     - build-java
 
-# 网关服务
-push-gateway:
-  stage: push-java-batch-1
+# 融合业务服务
+push-mix-service:
+  stage: push-java-batch-0
   services:
-    - name: docker:dind
+    - name: $DOCKER_DIND_IMAGE
       alias: docker
   variables:
     DOCKER_TLS_CERTDIR: ""
-    IMAGE_NAME: "xueyi-gateway"
-    DOCKER_FILE_URL: "xueyi-gateway"
+    IMAGE_NAME: "xueyi-mix-service"
+    DOCKER_FILE_URL: "xueyi-mix/xueyi-mix-service"
   rules:
-    # 规则1：# 仅允许指定分支触发 && 使用自定义 dockerHost地址
-    - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME && $CI_DOCKER_HOST != null
+    # 规则1：# 仅允许指定分支触发 && 使用自定义 dockerHost地址 && 使用自定义 docker:dind地址
+    - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME && $CI_DOCKER_HOST != null && $CI_DOCKER_DIND_IMAGE != null
       variables:
         DOCKER_HOST: ${CI_DOCKER_HOST}
+        DOCKER_DIND_IMAGE: ${CI_DOCKER_DIND_IMAGE}
       # 规则2：# 仅允许指定分支触发
     - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME
   script:
@@ -192,90 +203,7 @@ push-gateway:
     - docker build
       -t $IMAGE_NAME
       --build-arg BASE_IMAGE=${JDK_IMAGE}
-      -f $DOCKER_FILE_URL/Dockerfile $DOCKER_FILE_URL
-    - docker push $IMAGE_NAME
-  dependencies:
-    - build-java
-
-# 文件服务
-push-modules-file:
-  stage: push-java-batch-2
-  services:
-    - name: docker:dind
-      alias: docker
-  variables:
-    DOCKER_TLS_CERTDIR: ""
-    IMAGE_NAME: "xueyi-modules-file"
-    DOCKER_FILE_URL: "xueyi-modules/xueyi-file"
-  rules:
-    # 规则1：# 仅允许指定分支触发 && 使用自定义 dockerHost地址
-    - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME && $CI_DOCKER_HOST != null
-      variables:
-        DOCKER_HOST: ${CI_DOCKER_HOST}
-      # 规则2：# 仅允许指定分支触发
-    - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME
-  script:
-    - export IMAGE_NAME="${IMAGE_URL}/${IMAGE_NAME}:${IMAGE_TAG}"
-    - echo "$CI_DOCKER_PASSWORD" | docker login -u "$CI_DOCKER_USERNAME" --password-stdin "$CI_IMAGE_REGISTRY"
-    - docker build
-      -t $IMAGE_NAME
-      --build-arg BASE_IMAGE=${JDK_IMAGE}
-      -f $DOCKER_FILE_URL/Dockerfile $DOCKER_FILE_URL
-    - docker push $IMAGE_NAME
-  dependencies:
-    - build-java
-
-# 代码生成服务
-push-modules-gen:
-  stage: push-java-batch-2
-  services:
-    - name: docker:dind
-      alias: docker
-  variables:
-    DOCKER_TLS_CERTDIR: ""
-    IMAGE_NAME: "xueyi-modules-gen"
-    DOCKER_FILE_URL: "xueyi-modules/xueyi-gen"
-  rules:
-    # 规则1：# 仅允许指定分支触发 && 使用自定义 dockerHost地址
-    - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME && $CI_DOCKER_HOST != null
-      variables:
-        DOCKER_HOST: ${CI_DOCKER_HOST}
-      # 规则2：# 仅允许指定分支触发
-    - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME
-  script:
-    - export IMAGE_NAME="${IMAGE_URL}/${IMAGE_NAME}:${IMAGE_TAG}"
-    - echo "$CI_DOCKER_PASSWORD" | docker login -u "$CI_DOCKER_USERNAME" --password-stdin "$CI_IMAGE_REGISTRY"
-    - docker build
-      -t $IMAGE_NAME
-      --build-arg BASE_IMAGE=${JDK_IMAGE}
-      -f $DOCKER_FILE_URL/Dockerfile $DOCKER_FILE_URL
-    - docker push $IMAGE_NAME
-  dependencies:
-    - build-java
-
-# 定时任务服务
-push-modules-job:
-  stage: push-java-batch-3
-  services:
-    - name: docker:dind
-      alias: docker
-  variables:
-    DOCKER_TLS_CERTDIR: ""
-    IMAGE_NAME: "xueyi-modules-job"
-    DOCKER_FILE_URL: "xueyi-modules/xueyi-job"
-  rules:
-    # 规则1：# 仅允许指定分支触发 && 使用自定义 dockerHost地址
-    - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME && $CI_DOCKER_HOST != null
-      variables:
-        DOCKER_HOST: ${CI_DOCKER_HOST}
-      # 规则2：# 仅允许指定分支触发
-    - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME
-  script:
-    - export IMAGE_NAME="${IMAGE_URL}/${IMAGE_NAME}:${IMAGE_TAG}"
-    - echo "$CI_DOCKER_PASSWORD" | docker login -u "$CI_DOCKER_USERNAME" --password-stdin "$CI_IMAGE_REGISTRY"
-    - docker build
-      -t $IMAGE_NAME
-      --build-arg BASE_IMAGE=${JDK_IMAGE}
+      --build-arg SKYWALKING_AGENT_IMAGE=${SKYWALKING_AGENT_IMAGE}
       -f $DOCKER_FILE_URL/Dockerfile $DOCKER_FILE_URL
     - docker push $IMAGE_NAME
   dependencies:
@@ -283,19 +211,20 @@ push-modules-job:
 
 # 系统服务
 push-modules-system:
-  stage: push-java-batch-3
+  stage: push-java-batch-1
   services:
-    - name: docker:dind
+    - name: $DOCKER_DIND_IMAGE
       alias: docker
   variables:
     DOCKER_TLS_CERTDIR: ""
     IMAGE_NAME: "xueyi-modules-system"
     DOCKER_FILE_URL: "xueyi-modules/xueyi-system"
   rules:
-    # 规则1：# 仅允许指定分支触发 && 使用自定义 dockerHost地址
-    - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME && $CI_DOCKER_HOST != null
+    # 规则1：# 仅允许指定分支触发 && 使用自定义 dockerHost地址 && 使用自定义 docker:dind地址
+    - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME && $CI_DOCKER_HOST != null && $CI_DOCKER_DIND_IMAGE != null
       variables:
         DOCKER_HOST: ${CI_DOCKER_HOST}
+        DOCKER_DIND_IMAGE: ${CI_DOCKER_DIND_IMAGE}
       # 规则2：# 仅允许指定分支触发
     - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME
   script:
@@ -304,6 +233,7 @@ push-modules-system:
     - docker build
       -t $IMAGE_NAME
       --build-arg BASE_IMAGE=${JDK_IMAGE}
+      --build-arg SKYWALKING_AGENT_IMAGE=${SKYWALKING_AGENT_IMAGE}
       -f $DOCKER_FILE_URL/Dockerfile $DOCKER_FILE_URL
     - docker push $IMAGE_NAME
   dependencies:
@@ -311,19 +241,20 @@ push-modules-system:
 
 # 租户服务
 push-modules-tenant:
-  stage: push-java-batch-4
+  stage: push-java-batch-1
   services:
-    - name: docker:dind
+    - name: $DOCKER_DIND_IMAGE
       alias: docker
   variables:
     DOCKER_TLS_CERTDIR: ""
     IMAGE_NAME: "xueyi-modules-tenant"
     DOCKER_FILE_URL: "xueyi-modules/xueyi-tenant"
   rules:
-    # 规则1：# 仅允许指定分支触发 && 使用自定义 dockerHost地址
-    - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME && $CI_DOCKER_HOST != null
+    # 规则1：# 仅允许指定分支触发 && 使用自定义 dockerHost地址 && 使用自定义 docker:dind地址
+    - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME && $CI_DOCKER_HOST != null && $CI_DOCKER_DIND_IMAGE != null
       variables:
         DOCKER_HOST: ${CI_DOCKER_HOST}
+        DOCKER_DIND_IMAGE: ${CI_DOCKER_DIND_IMAGE}
       # 规则2：# 仅允许指定分支触发
     - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME
   script:
@@ -332,6 +263,157 @@ push-modules-tenant:
     - docker build
       -t $IMAGE_NAME
       --build-arg BASE_IMAGE=${JDK_IMAGE}
+      --build-arg SKYWALKING_AGENT_IMAGE=${SKYWALKING_AGENT_IMAGE}
+      -f $DOCKER_FILE_URL/Dockerfile $DOCKER_FILE_URL
+    - docker push $IMAGE_NAME
+  dependencies:
+    - build-java
+
+# 鉴权服务
+push-auth:
+  stage: push-java-batch-2
+  services:
+    - name: $DOCKER_DIND_IMAGE
+      alias: docker
+  variables:
+    DOCKER_TLS_CERTDIR: ""
+    IMAGE_NAME: "xueyi-auth"
+    DOCKER_FILE_URL: "xueyi-auth"
+  rules:
+    # 规则1：# 仅允许指定分支触发 && 使用自定义 dockerHost地址 && 使用自定义 docker:dind地址
+    - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME && $CI_DOCKER_HOST != null && $CI_DOCKER_DIND_IMAGE != null
+      variables:
+        DOCKER_HOST: ${CI_DOCKER_HOST}
+        DOCKER_DIND_IMAGE: ${CI_DOCKER_DIND_IMAGE}
+      # 规则2：# 仅允许指定分支触发
+    - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME
+  script:
+    - export IMAGE_NAME="${IMAGE_URL}/${IMAGE_NAME}:${IMAGE_TAG}"
+    - echo "$CI_DOCKER_PASSWORD" | docker login -u "$CI_DOCKER_USERNAME" --password-stdin "$CI_IMAGE_REGISTRY"
+    - docker build
+      -t $IMAGE_NAME
+      --build-arg BASE_IMAGE=${JDK_IMAGE}
+      --build-arg SKYWALKING_AGENT_IMAGE=${SKYWALKING_AGENT_IMAGE}
+      -f $DOCKER_FILE_URL/Dockerfile $DOCKER_FILE_URL
+    - docker push $IMAGE_NAME
+  dependencies:
+    - build-java
+
+# 网关服务
+push-gateway:
+  stage: push-java-batch-2
+  services:
+    - name: $DOCKER_DIND_IMAGE
+      alias: docker
+  variables:
+    DOCKER_TLS_CERTDIR: ""
+    IMAGE_NAME: "xueyi-gateway"
+    DOCKER_FILE_URL: "xueyi-gateway"
+  rules:
+    # 规则1：# 仅允许指定分支触发 && 使用自定义 dockerHost地址 && 使用自定义 docker:dind地址
+    - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME && $CI_DOCKER_HOST != null && $CI_DOCKER_DIND_IMAGE != null
+      variables:
+        DOCKER_HOST: ${CI_DOCKER_HOST}
+        DOCKER_DIND_IMAGE: ${CI_DOCKER_DIND_IMAGE}
+      # 规则2：# 仅允许指定分支触发
+    - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME
+  script:
+    - export IMAGE_NAME="${IMAGE_URL}/${IMAGE_NAME}:${IMAGE_TAG}"
+    - echo "$CI_DOCKER_PASSWORD" | docker login -u "$CI_DOCKER_USERNAME" --password-stdin "$CI_IMAGE_REGISTRY"
+    - docker build
+      -t $IMAGE_NAME
+      --build-arg BASE_IMAGE=${JDK_IMAGE}
+      --build-arg SKYWALKING_AGENT_IMAGE=${SKYWALKING_AGENT_IMAGE}
+      -f $DOCKER_FILE_URL/Dockerfile $DOCKER_FILE_URL
+    - docker push $IMAGE_NAME
+  dependencies:
+    - build-java
+
+# 文件服务
+push-modules-file:
+  stage: push-java-batch-3
+  services:
+    - name: $DOCKER_DIND_IMAGE
+      alias: docker
+  variables:
+    DOCKER_TLS_CERTDIR: ""
+    IMAGE_NAME: "xueyi-modules-file"
+    DOCKER_FILE_URL: "xueyi-modules/xueyi-file"
+  rules:
+    # 规则1：# 仅允许指定分支触发 && 使用自定义 dockerHost地址 && 使用自定义 docker:dind地址
+    - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME && $CI_DOCKER_HOST != null && $CI_DOCKER_DIND_IMAGE != null
+      variables:
+        DOCKER_HOST: ${CI_DOCKER_HOST}
+        DOCKER_DIND_IMAGE: ${CI_DOCKER_DIND_IMAGE}
+      # 规则2：# 仅允许指定分支触发
+    - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME
+  script:
+    - export IMAGE_NAME="${IMAGE_URL}/${IMAGE_NAME}:${IMAGE_TAG}"
+    - echo "$CI_DOCKER_PASSWORD" | docker login -u "$CI_DOCKER_USERNAME" --password-stdin "$CI_IMAGE_REGISTRY"
+    - docker build
+      -t $IMAGE_NAME
+      --build-arg BASE_IMAGE=${JDK_IMAGE}
+      --build-arg SKYWALKING_AGENT_IMAGE=${SKYWALKING_AGENT_IMAGE}
+      -f $DOCKER_FILE_URL/Dockerfile $DOCKER_FILE_URL
+    - docker push $IMAGE_NAME
+  dependencies:
+    - build-java
+
+# 代码生成服务
+push-modules-gen:
+  stage: push-java-batch-3
+  services:
+    - name: $DOCKER_DIND_IMAGE
+      alias: docker
+  variables:
+    DOCKER_TLS_CERTDIR: ""
+    IMAGE_NAME: "xueyi-modules-gen"
+    DOCKER_FILE_URL: "xueyi-modules/xueyi-gen"
+  rules:
+    # 规则1：# 仅允许指定分支触发 && 使用自定义 dockerHost地址 && 使用自定义 docker:dind地址
+    - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME && $CI_DOCKER_HOST != null && $CI_DOCKER_DIND_IMAGE != null
+      variables:
+        DOCKER_HOST: ${CI_DOCKER_HOST}
+        DOCKER_DIND_IMAGE: ${CI_DOCKER_DIND_IMAGE}
+      # 规则2：# 仅允许指定分支触发
+    - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME
+  script:
+    - export IMAGE_NAME="${IMAGE_URL}/${IMAGE_NAME}:${IMAGE_TAG}"
+    - echo "$CI_DOCKER_PASSWORD" | docker login -u "$CI_DOCKER_USERNAME" --password-stdin "$CI_IMAGE_REGISTRY"
+    - docker build
+      -t $IMAGE_NAME
+      --build-arg BASE_IMAGE=${JDK_IMAGE}
+      --build-arg SKYWALKING_AGENT_IMAGE=${SKYWALKING_AGENT_IMAGE}
+      -f $DOCKER_FILE_URL/Dockerfile $DOCKER_FILE_URL
+    - docker push $IMAGE_NAME
+  dependencies:
+    - build-java
+
+# 定时任务服务
+push-modules-job:
+  stage: push-java-batch-4
+  services:
+    - name: $DOCKER_DIND_IMAGE
+      alias: docker
+  variables:
+    DOCKER_TLS_CERTDIR: ""
+    IMAGE_NAME: "xueyi-modules-job"
+    DOCKER_FILE_URL: "xueyi-modules/xueyi-job"
+  rules:
+    # 规则1：# 仅允许指定分支触发 && 使用自定义 dockerHost地址 && 使用自定义 docker:dind地址
+    - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME && $CI_DOCKER_HOST != null && $CI_DOCKER_DIND_IMAGE != null
+      variables:
+        DOCKER_HOST: ${CI_DOCKER_HOST}
+        DOCKER_DIND_IMAGE: ${CI_DOCKER_DIND_IMAGE}
+      # 规则2：# 仅允许指定分支触发
+    - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME
+  script:
+    - export IMAGE_NAME="${IMAGE_URL}/${IMAGE_NAME}:${IMAGE_TAG}"
+    - echo "$CI_DOCKER_PASSWORD" | docker login -u "$CI_DOCKER_USERNAME" --password-stdin "$CI_IMAGE_REGISTRY"
+    - docker build
+      -t $IMAGE_NAME
+      --build-arg BASE_IMAGE=${JDK_IMAGE}
+      --build-arg SKYWALKING_AGENT_IMAGE=${SKYWALKING_AGENT_IMAGE}
       -f $DOCKER_FILE_URL/Dockerfile $DOCKER_FILE_URL
     - docker push $IMAGE_NAME
   dependencies:
@@ -341,17 +423,18 @@ push-modules-tenant:
 push-visual-monitor:
   stage: push-java-batch-4
   services:
-    - name: docker:dind
+    - name: $DOCKER_DIND_IMAGE
       alias: docker
   variables:
     DOCKER_TLS_CERTDIR: ""
     IMAGE_NAME: "xueyi-visual-monitor"
     DOCKER_FILE_URL: "xueyi-visual/xueyi-monitor"
   rules:
-    # 规则1：# 仅允许指定分支触发 && 使用自定义 dockerHost地址
-    - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME && $CI_DOCKER_HOST != null
+    # 规则1：# 仅允许指定分支触发 && 使用自定义 dockerHost地址 && 使用自定义 docker:dind地址
+    - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME && $CI_DOCKER_HOST != null && $CI_DOCKER_DIND_IMAGE != null
       variables:
         DOCKER_HOST: ${CI_DOCKER_HOST}
+        DOCKER_DIND_IMAGE: ${CI_DOCKER_DIND_IMAGE}
       # 规则2：# 仅允许指定分支触发
     - if: $TRIGGER_BRANCH == $CI_COMMIT_REF_NAME
   script:
@@ -360,6 +443,7 @@ push-visual-monitor:
     - docker build
       -t $IMAGE_NAME
       --build-arg BASE_IMAGE=${JDK_IMAGE}
+      --build-arg SKYWALKING_AGENT_IMAGE=${SKYWALKING_AGENT_IMAGE}
       -f $DOCKER_FILE_URL/Dockerfile $DOCKER_FILE_URL
     - docker push $IMAGE_NAME
   dependencies:
