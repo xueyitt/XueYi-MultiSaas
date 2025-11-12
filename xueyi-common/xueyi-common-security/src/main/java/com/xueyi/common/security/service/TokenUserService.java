@@ -10,7 +10,6 @@ import com.xueyi.common.redis.service.RedisService;
 import com.xueyi.common.security.utils.SecurityUserUtils;
 import com.xueyi.system.api.model.DataScope;
 import com.xueyi.system.api.model.LoginUser;
-import com.xueyi.system.api.model.ModuleRouteURLVo;
 import com.xueyi.system.api.organize.domain.dto.SysUserDto;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
@@ -70,7 +69,6 @@ public class TokenUserService implements ITokenService<SysUserDto, LoginUser> {
     public Map<String, Object> buildTokenCache(LoginUser loginUser, Map<String, Object> loginMap) {
         loginMap.put(SecurityConstants.AdminSecurity.DATA_SCOPE.getCode(), loginUser.getDataScope());
         loginMap.put(SecurityConstants.AdminSecurity.ROUTE_URL.getCode(), loginUser.getRouteURL());
-        loginMap.put(SecurityConstants.AdminSecurity.MODULE_ROUTE_URL.getCode(), loginUser.getModuleRouteURL());
         loginUser.initRouteURL();
         return loginMap;
     }
@@ -158,19 +156,6 @@ public class TokenUserService implements ITokenService<SysUserDto, LoginUser> {
     public Map<String, String> getRouteURL() {
         try {
             return redisService.getCacheMapValue(getUserKey(), SecurityConstants.AdminSecurity.ROUTE_URL.getCode());
-        } catch (Exception ignored) {
-        }
-        return null;
-    }
-
-    /**
-     * 获取模块路由路径映射列表信息
-     *
-     * @return 路由路径映射列表信息
-     */
-    public Map<String, ModuleRouteURLVo> getModuleRouteURL() {
-        try {
-            return redisService.getCacheMapValue(getUserKey(), SecurityConstants.AdminSecurity.MODULE_ROUTE_URL.getCode());
         } catch (Exception ignored) {
         }
         return null;

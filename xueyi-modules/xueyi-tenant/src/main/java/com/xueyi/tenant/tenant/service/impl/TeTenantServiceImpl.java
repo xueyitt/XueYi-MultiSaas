@@ -1,9 +1,14 @@
 package com.xueyi.tenant.tenant.service.impl;
 
+import cn.hutool.crypto.symmetric.SymmetricAlgorithm;
+import cn.hutool.crypto.symmetric.SymmetricCrypto;
 import com.xueyi.common.cache.model.CacheModel;
 import com.xueyi.common.core.constant.basic.DictConstants;
 import com.xueyi.common.core.constant.basic.OperateConstants;
 import com.xueyi.common.core.constant.basic.SecurityConstants;
+import com.xueyi.common.core.properties.SecretProperties;
+import com.xueyi.common.core.utils.core.CharsetUtil;
+import com.xueyi.common.core.utils.core.IdUtil;
 import com.xueyi.common.core.utils.core.ObjectUtil;
 import com.xueyi.common.core.utils.core.StrUtil;
 import com.xueyi.common.core.web.result.AjaxResult;
@@ -34,6 +39,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.Serializable;
 import java.util.Collection;
 import java.util.function.Function;
 
@@ -144,6 +150,27 @@ public class TeTenantServiceImpl extends BaseServiceImpl<TeTenantQuery, TeTenant
     }
 
     /**
+     * 单条操作 - 开始处理
+     *
+     * @param operate 服务层 - 操作类型
+     * @param newDto  新数据对象（删除时不存在）
+     * @param id      Id集合（非删除时不存在）
+     */
+    protected TeTenantDto startHandle(OperateConstants.ServiceType operate, TeTenantDto newDto, Serializable id) {
+        TeTenantDto original = super.startHandle(operate, newDto, id);
+        switch (operate) {
+            case ADD:
+                newDto.setId(IdUtil.getSnowflakeNextId());
+            case EDIT:
+                byte[] key = SecretProperties.getPlatform().getBytes(CharsetUtil.CHARSET_UTF_8);
+                SymmetricCrypto aes = new SymmetricCrypto(SymmetricAlgorithm.AES, key);
+                newDto.setSecretKey(aes.encryptHex(newDto.getIdStr()));
+                break;
+        }
+        return original;
+    }
+
+    /**
      * 校验租户关联域名是否已存在
      *
      * @param id         租户Id
@@ -162,7 +189,7 @@ public class TeTenantServiceImpl extends BaseServiceImpl<TeTenantQuery, TeTenant
      * 缓存更新
      *
      * @param operate       服务层 - 操作类型
-     * @param operateCache  缓存操作类型
+     * @param cacheOperateType  缓存操作类型
      * @param dto           数据对象
      * @param dtoList       数据对象集合
      * @param cacheKey      缓存编码
@@ -171,10 +198,10 @@ public class TeTenantServiceImpl extends BaseServiceImpl<TeTenantQuery, TeTenant
      * @param cacheValueFun 缓存值定义方法
      */
     @Override
-    public void refreshCache(OperateConstants.ServiceType operate, RedisConstants.OperateType operateCache, TeTenantDto dto, Collection<TeTenantDto> dtoList,
+    public void refreshCache(OperateConstants.ServiceType operate, RedisConstants.OperateType cacheOperateType, TeTenantDto dto, Collection<TeTenantDto> dtoList,
                              String cacheKey, Boolean isTenant, Function<? super TeTenantDto, String> cacheKeyFun, Function<? super TeTenantDto, Object> cacheValueFun) {
-        super.refreshCache(operate, operateCache, dto, dtoList, cacheKey, isTenant, TeTenantDto::getIdStr, info -> baseConverter.mapper(info));
+        super.refreshCache(operate, cacheOperateType, dto, dtoList, cacheKey, isTenant, TeTenantDto::getIdStr, info -> baseConverter.mapper(info));
         TenantConstants.CacheType systemNameCacheKey = TenantConstants.CacheType.TE_ENTERPRISE_SYSTEM_NAME_KEY;
-        super.refreshCache(operate, operateCache, dto, dtoList, systemNameCacheKey.getCode(), systemNameCacheKey.getIsTenant(), TeTenantDto::getName, TeTenantDto::getId);
+        super.refreshCache(operate, cacheOperateType, dto, dtoList, systemNameCacheKey.getCode(), systemNameCacheKey.getIsTenant(), TeTenantDto::getName, TeTenantDto::getId);
     }
 }
