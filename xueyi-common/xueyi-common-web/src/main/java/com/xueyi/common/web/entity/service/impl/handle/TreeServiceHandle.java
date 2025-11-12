@@ -3,6 +3,7 @@ package com.xueyi.common.web.entity.service.impl.handle;
 import com.xueyi.common.core.constant.basic.BaseConstants;
 import com.xueyi.common.core.constant.basic.OperateConstants;
 import com.xueyi.common.core.utils.core.CollUtil;
+import com.xueyi.common.core.utils.core.MapUtil;
 import com.xueyi.common.core.utils.core.NumberUtil;
 import com.xueyi.common.core.utils.core.ObjectUtil;
 import com.xueyi.common.core.utils.core.StrUtil;
@@ -129,7 +130,7 @@ public class TreeServiceHandle<Q extends TreeEntity<D>, D extends TreeEntity<D>,
         switch (operate) {
             case BATCH_EDIT:
                 Map<Long, D> originMap = CollUtil.isNotEmpty(originList)
-                        ? originList.stream().collect(Collectors.toMap(D::getId, Function.identity()))
+                        ? MapUtil.buildListToMap(originList, D::getId, Function.identity())
                         : new HashMap<>();
                 newList.forEach(item -> {
                     D originDto = originMap.get(item.getId());
@@ -142,7 +143,7 @@ public class TreeServiceHandle<Q extends TreeEntity<D>, D extends TreeEntity<D>,
                 Set<Long> parentIds = newList.stream().map(TreeEntity::getParentId).collect(Collectors.toSet());
                 if (CollUtil.isNotEmpty(parentIds)) {
                     List<D> parentList = baseManager.selectListByIds(parentIds);
-                    Map<Long, D> parentMap = parentList.stream().collect(Collectors.toMap(D::getId, Function.identity()));
+                    Map<Long, D> parentMap = MapUtil.buildListToMap(parentList, D::getId, Function.identity());
                     newList.forEach(item -> {
                         if (ObjectUtil.equals(BaseConstants.TOP_ID, item.getParentId())) {
                             item.setAncestors(String.valueOf(BaseConstants.TOP_ID));

@@ -5,6 +5,7 @@ import com.xueyi.common.core.utils.core.ArrayUtil;
 import com.xueyi.common.core.utils.core.ClassUtil;
 import com.xueyi.common.core.utils.core.CollUtil;
 import com.xueyi.common.core.utils.core.ConvertUtil;
+import com.xueyi.common.core.utils.core.MapUtil;
 import com.xueyi.common.core.utils.core.NumberUtil;
 import com.xueyi.common.core.utils.core.ObjectUtil;
 import com.xueyi.common.core.web.entity.base.BaseEntity;
@@ -197,7 +198,7 @@ public sealed class CorrelateBaseHandle permits CorrelateDirectHandle, Correlate
                     }
                 }
                 if (CollUtil.isNotEmpty(dtoList)) {
-                    Map<Object, S> subMap = subList.stream().collect(Collectors.toMap(item -> getFieldObj(item, slaveField), Function.identity()));
+                    Map<Object, S> subMap = MapUtil.buildListToMap(subList, item -> getFieldObj(item, slaveField), Function.identity());
                     dtoList.forEach(item -> Optional.ofNullable(getMapObj(subMap, getFieldObj(item, mainField)))
                             .ifPresent(subInfo -> setField(item, subField, ObjectUtil.isNotNull(subKeyField)
                                     ? getFieldObj(subInfo, subKeyField) : subInfo)));

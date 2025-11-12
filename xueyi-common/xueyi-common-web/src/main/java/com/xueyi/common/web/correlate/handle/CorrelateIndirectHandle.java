@@ -4,6 +4,7 @@ import com.xueyi.common.core.constant.basic.SqlConstants;
 import com.xueyi.common.core.utils.core.ArrayUtil;
 import com.xueyi.common.core.utils.core.ClassUtil;
 import com.xueyi.common.core.utils.core.CollUtil;
+import com.xueyi.common.core.utils.core.MapUtil;
 import com.xueyi.common.core.utils.core.NumberUtil;
 import com.xueyi.common.core.utils.core.ObjectUtil;
 import com.xueyi.common.core.utils.core.SpringUtil;
@@ -153,8 +154,7 @@ public final class CorrelateIndirectHandle extends CorrelateBaseHandle {
         // 1.组装操作数据
         Map<Object, D> originMap = CollUtil.isEmpty(originList)
                 ? new HashMap<>()
-                : originList.stream().collect(
-                Collectors.toMap(D::getId, Function.identity()));
+                : MapUtil.buildListToMap(originList, D::getId, Function.identity());
         if (CollUtil.isNotEmpty(newList)) {
             newList.forEach(newDto -> {
                 D originDto = getMapObj(originMap, newDto.getId());
