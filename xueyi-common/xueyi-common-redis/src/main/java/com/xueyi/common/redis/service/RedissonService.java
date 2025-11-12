@@ -70,11 +70,11 @@ public class RedissonService {
      * @param errorConsumer 异常执行
      */
     public <T> T lockFun(String lockCode, Supplier<T> supplier, Consumer<Exception> errorConsumer) {
-        return lockFun(lockCode, supplier, NumberUtil.Five, NumberUtil.ThreeHundred, TimeUnit.MINUTES, errorConsumer);
+        return lockFun(lockCode, supplier, NumberUtil.Five, NumberUtil.Sixty, TimeUnit.MINUTES, errorConsumer);
     }
 
     /**
-     * 指定租户方法执行 | Supplier
+     * 分布式锁方法 | Supplier
      *
      * @param lockCode    锁编码
      * @param supplier    SupplierFun
@@ -87,7 +87,7 @@ public class RedissonService {
     }
 
     /**
-     * 指定租户方法执行 | Supplier
+     * 分布式锁方法 | Supplier
      *
      * @param lockCode      锁编码
      * @param supplier      SupplierFun
@@ -111,8 +111,8 @@ public class RedissonService {
                 throw new ServiceException(e.getMessage());
             }
         } catch (Exception e) {
-                log.error("分布式锁Supplier方法执行失败：\n锁编码：{};\n错误原因：{};\n异常内容：", lockCode, e.getMessage(), e);
-                throw new UtilException(e);
+            log.error("分布式锁Supplier方法执行失败：\n锁编码：{};\n错误原因：{};\n异常内容：", lockCode, e.getMessage(), e);
+            throw new UtilException(e);
         } finally {
             if (lock != null && lock.isHeldByCurrentThread()) {
                 lock.unlock();
@@ -132,18 +132,18 @@ public class RedissonService {
     }
 
     /**
-     * 指定租户方法执行 | Runnable
+     * 分布式锁方法 | Runnable
      *
      * @param lockCode      锁编码
      * @param runnable      RunnableFun
      * @param errorConsumer 异常执行
      */
     public void lockFun(String lockCode, Runnable runnable, Consumer<Exception> errorConsumer) {
-        lockFun(lockCode, runnable, NumberUtil.Five, NumberUtil.ThreeHundred, TimeUnit.MINUTES, errorConsumer);
+        lockFun(lockCode, runnable, NumberUtil.Five, NumberUtil.Sixty, TimeUnit.MINUTES, errorConsumer);
     }
 
     /**
-     * 指定租户方法执行 | Runnable
+     * 分布式锁方法 | Runnable
      *
      * @param lockCode    锁编码
      * @param runnable    RunnableFun
@@ -156,7 +156,7 @@ public class RedissonService {
     }
 
     /**
-     * 指定租户方法执行 | Runnable
+     * 分布式锁方法 | Runnable
      *
      * @param lockCode      锁编码
      * @param runnable      RunnableFun

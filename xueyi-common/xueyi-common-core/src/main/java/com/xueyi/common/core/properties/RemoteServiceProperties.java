@@ -34,21 +34,6 @@ public class RemoteServiceProperties {
     /** 定时任务服务的serviceId */
     private String Job = "xueyi-job";
 
-    /** 商城店铺服务的serviceId */
-    private String MallStore = "xueyi-store";
-
-    /** 商城会员服务的serviceId */
-    private String MallMember = "xueyi-member";
-
-    /** 商城商品服务的serviceId */
-    private String MallProduct = "xueyi-product";
-
-    /** 商城订单服务的serviceId */
-    private String MallOrder = "xueyi-order";
-
-    /** 商城营销服务的serviceId */
-    private String MallMarket = "xueyi-market";
-
     /**
      * 远程服务映射列表
      * 用于配置各个微服务模块的服务ID、名称和映射路径

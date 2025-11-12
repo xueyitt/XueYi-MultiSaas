@@ -26,6 +26,7 @@ public interface NumberPool {
     int Fifteen = 15;
     int Twenty = 20;
     int Thirty = 30;
+    int Sixty = 60;
     int ThreeHundred = 300;
     int OneHundred = 100;
     int TwoHundred = 200;
