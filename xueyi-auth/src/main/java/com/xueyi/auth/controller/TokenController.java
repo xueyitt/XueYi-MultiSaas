@@ -1,7 +1,7 @@
 package com.xueyi.auth.controller;
 
 import com.xueyi.auth.form.RegisterBody;
-import com.xueyi.auth.service.ISysLoginService;
+import com.xueyi.auth.service.ILoginService;
 import com.xueyi.common.core.utils.jwt.JwtUtil;
 import com.xueyi.common.core.web.result.AjaxResult;
 import com.xueyi.common.security.annotation.ApiAuth;
@@ -25,7 +25,7 @@ import java.util.Optional;
 public class TokenController {
 
     @Autowired
-    private ISysLoginService loginService;
+    private ILoginService loginService;
 
     @ApiAuth
     @PostMapping("/refresh")

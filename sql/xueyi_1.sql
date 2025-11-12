@@ -785,7 +785,7 @@ insert into sys_oauth_client (id, client_id, resource_ids, client_secret, scope,
 values (1, 'app',       null, 'app', 'server', 'app,refresh_token', null, null, null, null, null, 'true', 1, '0'),
        (2, 'client',    null, 'client', 'server', 'client_credentials', null, null, null, null, null, 'true', 1, '0'),
        (3, 'daemon',    null, 'daemon', 'server', 'password,refresh_token', null, null, null, null, null, 'true', 1, '0'),
-       (4, 'xueyi',     null, 'xueyi', 'server', 'password,app,MP-WEIXIN,MP-TOUTIAO,refresh_token,authorization_code,client_credentials', 'https://xueyitt.cn', null, null, null, null, 'true', 1, '0'),
+       (4, 'xueyi',     null, 'xueyi', 'server', 'password,app,wechat_ma,wechat_mp,refresh_token,authorization_code,client_credentials,MP-WEIXIN,MP-TOUTIAO,H5_EMBED,MP-ALIPAY', 'https://xueyitt.cn', null, null, null, null, 'true', 1, '0'),
        (5, 'gen',       null, 'gen', 'server', 'password,refresh_token', null, null, null, null, null, 'true', 1, '0');
 
 -- ----------------------------

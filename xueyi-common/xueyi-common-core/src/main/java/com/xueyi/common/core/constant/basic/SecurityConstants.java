@@ -158,6 +158,7 @@ public class SecurityConstants {
         WECHAT_MP("wechat_mp", "微信公众号模式"),
         WECHAT_MA("MP-WEIXIN", "微信小程序模式"),
         TIKTOK_MA("MP-TOUTIAO", "抖音小程序模式"),
+        ALIPAY_MA("MP-ALIPAY", "支付宝小程序模式"),
         REFRESH_TOKEN("refresh_token", "刷新模式");
 
         private final String code;

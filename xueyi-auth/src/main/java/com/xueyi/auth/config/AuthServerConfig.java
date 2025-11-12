@@ -7,6 +7,8 @@ import com.xueyi.auth.handler.FormIdentityLoginConfigurer;
 import com.xueyi.auth.service.impl.AuthenticationEventHandlerImpl;
 import com.xueyi.auth.support.H5Embed.AuthenticationH5EmbedConverter;
 import com.xueyi.auth.support.H5Embed.AuthenticationH5EmbedProvider;
+import com.xueyi.auth.support.alipayMa.AuthenticationAlipayMaConverter;
+import com.xueyi.auth.support.alipayMa.AuthenticationAlipayMaProvider;
 import com.xueyi.auth.support.password.AuthenticationPasswordConverter;
 import com.xueyi.auth.support.password.AuthenticationPasswordProvider;
 import com.xueyi.auth.support.tiktokMa.AuthenticationTiktokMaConverter;
@@ -121,6 +123,7 @@ public class AuthServerConfig {
                 new AuthenticationPasswordConverter(),
                 new AuthenticationWechatMaConverter(),
                 new AuthenticationTiktokMaConverter(),
+                new AuthenticationAlipayMaConverter(),
                 new OAuth2RefreshTokenAuthenticationConverter(),
                 new OAuth2ClientCredentialsAuthenticationConverter(),
                 new OAuth2AuthorizationCodeAuthenticationConverter(),
@@ -148,6 +151,10 @@ public class AuthServerConfig {
         // 抖音小程序模式
         AuthenticationTiktokMaProvider authenticationTiktokMaProvider = new AuthenticationTiktokMaProvider(authenticationManager, authorizationService, oAuth2TokenGenerator());
         http.authenticationProvider(authenticationTiktokMaProvider);
+
+        // 支付宝小程序模式
+        AuthenticationAlipayMaProvider authenticationAlipayMaProvider = new AuthenticationAlipayMaProvider(authenticationManager, authorizationService, oAuth2TokenGenerator());
+        http.authenticationProvider(authenticationAlipayMaProvider);
 
         // H5嵌入模式
         AuthenticationH5EmbedProvider authenticationH5EmbedProvider = new AuthenticationH5EmbedProvider(authenticationManager, authorizationService, oAuth2TokenGenerator());

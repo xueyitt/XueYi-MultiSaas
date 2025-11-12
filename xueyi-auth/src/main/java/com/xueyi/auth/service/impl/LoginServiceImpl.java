@@ -1,7 +1,7 @@
 package com.xueyi.auth.service.impl;
 
 import com.xueyi.auth.form.RegisterBody;
-import com.xueyi.auth.service.ISysLoginService;
+import com.xueyi.auth.service.ILoginService;
 import com.xueyi.common.core.web.result.AjaxResult;
 import com.xueyi.common.core.web.result.R;
 import com.xueyi.tenant.api.tenant.feign.RemoteTenantService;
@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
  * @author xueyi
  */
 @Component
-public class SysLoginServiceImpl implements ISysLoginService {
+public class LoginServiceImpl implements ILoginService {
 
     @Resource
     private RemoteTenantService remoteTenantService;

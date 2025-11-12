@@ -7,7 +7,7 @@ import com.xueyi.auth.form.RegisterBody;
  *
  * @author xueyi
  */
-public interface ISysLoginService {
+public interface ILoginService {
 
     /**
      * 注册

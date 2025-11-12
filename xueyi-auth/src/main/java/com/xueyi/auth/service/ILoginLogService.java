@@ -8,7 +8,7 @@ import io.jsonwebtoken.Claims;
  *
  * @author xueyi
  */
-public interface ISysLogService {
+public interface ILoginLogService {
 
     /**
      * 记录登录信息 | 无企业信息

@@ -1,6 +1,6 @@
 package com.xueyi.auth.service.impl;
 
-import com.xueyi.auth.service.ISysLogService;
+import com.xueyi.auth.service.ILoginLogService;
 import com.xueyi.common.core.constant.basic.Constants;
 import com.xueyi.common.core.utils.core.CharsetUtil;
 import com.xueyi.common.core.utils.core.ObjectUtil;
@@ -36,7 +36,7 @@ import org.springframework.stereotype.Component;
 @SuppressWarnings(value = {"unchecked", "rawtypes"})
 public class FormEventHandlerImpl implements ApplicationListener<LogoutSuccessEvent>, LogoutSuccessHandler, AuthenticationFailureHandler {
 
-    private final ISysLogService logService = SpringUtil.getBean(ISysLogService.class);
+    private final ILoginLogService logService = SpringUtil.getBean(ILoginLogService.class);
 
     /**
      * 退出登录 | 事件机制

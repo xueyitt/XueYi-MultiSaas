@@ -1,6 +1,6 @@
 package com.xueyi.auth.service.impl;
 
-import com.xueyi.auth.service.ISysLogService;
+import com.xueyi.auth.service.ILoginLogService;
 import com.xueyi.common.core.constant.basic.Constants;
 import com.xueyi.common.core.constant.basic.SecurityConstants;
 import com.xueyi.common.core.utils.core.SpringUtil;
@@ -33,7 +33,7 @@ import java.util.Optional;
 @Slf4j
 public class AuthenticationEventHandlerImpl implements AuthenticationSuccessHandler, AuthenticationFailureHandler {
 
-    private final ISysLogService logService = SpringUtil.getBean(ISysLogService.class);
+    private final ILoginLogService logService = SpringUtil.getBean(ILoginLogService.class);
 
     /**
      * 登录成功

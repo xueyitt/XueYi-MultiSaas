@@ -1,6 +1,7 @@
 package com.xueyi.common.cache.service;
 
 import com.xueyi.common.core.utils.cache.CacheUtil;
+import com.xueyi.common.core.utils.core.MapUtil;
 import com.xueyi.common.core.utils.core.ObjectUtil;
 import com.xueyi.common.core.web.entity.cache.ICusCacheService;
 import com.xueyi.common.redis.constant.RedisConstants;
@@ -47,7 +48,7 @@ public class CacheService {
     public <T> Map<String, T> getCacheMap(String cacheCode, Boolean isTenant, Supplier<Object> consumer) {
         String key = CacheUtil.getCusCacheKey(cacheCode, isTenant);
         Map<String, T> result = redisService.getCacheMap(key);
-        if (ObjectUtil.isNull(result)) {
+        if (MapUtil.isEmpty(result)) {
             refreshCache(cacheCode, null, consumer);
             return redisService.getCacheMap(key);
         }
@@ -118,6 +119,18 @@ public class CacheService {
      */
     private void refreshCache(String cacheCode, String hKey, Supplier<Object> consumer) {
         Optional.ofNullable(consumer)
+//                .filter(c -> {
+//                    if (StrUtil.isBlank(hKey)) {
+//                        return Boolean.TRUE;
+//                    }
+//                    boolean isNotExist = !redisService.hasKey(cacheCode);
+//                    if (isNotExist) {
+//                        return Boolean.TRUE;
+//                    }
+//                    String key = RedisConstants.CacheKey.CAPTCHA_CODE_KEY.getCacheName(cacheCode, hKey);
+//                    long result = redisService.increment(key);
+//                    return result < 10;
+//                })
                 .ifPresent(Supplier::get);
     }
 }

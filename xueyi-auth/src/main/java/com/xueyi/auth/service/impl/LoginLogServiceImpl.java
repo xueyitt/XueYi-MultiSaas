@@ -1,6 +1,6 @@
 package com.xueyi.auth.service.impl;
 
-import com.xueyi.auth.service.ISysLogService;
+import com.xueyi.auth.service.ILoginLogService;
 import com.xueyi.common.core.constant.basic.Constants;
 import com.xueyi.common.core.constant.basic.DictConstants;
 import com.xueyi.common.core.constant.basic.SecurityConstants;
@@ -23,7 +23,7 @@ import org.springframework.stereotype.Service;
  * @author xueyi
  */
 @Service
-public class SysLogServiceImpl implements ISysLogService {
+public class LoginLogServiceImpl implements ILoginLogService {
 
     @Resource
     private RemoteLogService remoteLogService;
