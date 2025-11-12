@@ -17,6 +17,7 @@ import com.xueyi.common.core.utils.core.ReflectUtil;
 import com.xueyi.common.core.utils.core.StrUtil;
 import com.xueyi.common.core.utils.file.FileTypeUtil;
 import com.xueyi.common.core.utils.file.ImageUtil;
+import com.xueyi.common.core.web.result.AjaxResult;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -24,8 +25,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.RegExUtils;
-import org.apache.commons.lang3.StringUtils;
 import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
@@ -80,8 +79,8 @@ import java.util.stream.Collectors;
  *
  * @author xueyi
  */
-@Slf4j
 @Data
+@Slf4j
 public class XExcelUtil {
 
     public static final String FORMULA_REGEX_STR = "=|-|\\+|@";
@@ -89,7 +88,7 @@ public class XExcelUtil {
     public static final String[] FORMULA_STR = {"=", "-", "+", "@"};
 
     /** 数字格式 */
-    private static final DecimalFormat DOUBLE_FORMAT = new DecimalFormat("######0.00");
+    private static final ThreadLocal<DecimalFormat> DOUBLE_FORMAT = ThreadLocal.withInitial(() -> new DecimalFormat("######0.00"));
 
     /** Excel配置 */
     private ExcelInfo config;
@@ -141,8 +140,12 @@ public class XExcelUtil {
      * @param list     导出数据集合
      */
     public void exportExcel(HttpServletResponse response, List<?> list) {
-        this.config.initList(list);
-        this.config.exportExcel(response);
+        try {
+            this.config.initList(list);
+            this.config.exportExcel(response);
+        } catch (Exception e) {
+            errorMsg(response, e);
+        }
     }
 
     /**
@@ -152,15 +155,34 @@ public class XExcelUtil {
      * @param list     导出数据集合
      */
     public void exportMoreSheetExcel(HttpServletResponse response, Map<String, List<?>> list) {
-        this.config.initLists(list);
-        this.config.exportExcel(response);
+        try {
+            this.config.initLists(list);
+            this.config.exportExcel(response);
+        } catch (Exception e) {
+            errorMsg(response, e);
+        }
+    }
+
+    private void errorMsg(HttpServletResponse response, Exception e) {
+        try {
+            response.reset();
+            response.setContentType("application/json;charset=utf-8");
+            AjaxResult result = AjaxResult.error("导出Excel失败:" + e.getMessage());
+            response.getWriter().write(JSON.toJSONString(result));
+        } catch (IOException ioException) {
+            log.error("导出Excel异常时返回错误信息失败", ioException);
+        }
     }
 
     /**
      * 导出Excel模板
      */
     public void importTemplateExcel(HttpServletResponse response) {
-        this.config.exportExcel(response);
+        try {
+            this.config.exportExcel(response);
+        } catch (Exception e) {
+            errorMsg(response, e);
+        }
     }
 
     /**
@@ -251,13 +273,18 @@ public class XExcelUtil {
          * 创建一个工作簿
          */
         private void createWorkbook() {
-            this.wb = new SXSSFWorkbook(500);
+            // 根据数据量动态调整窗口大小，最小100，最大1000
+            int windowSize = Math.max(100, Math.min(1000, this.sheetInfoList.stream()
+                    .mapToInt(sheet -> sheet.getList().size())
+                    .max()
+                    .orElse(500)));
+            this.wb = new SXSSFWorkbook(windowSize);
         }
 
         /**
          * 对list数据源将其里面的数据导入到excel表单
          */
-        private void exportExcel(HttpServletResponse response) {
+        private void exportExcel(HttpServletResponse response) throws IOException {
             try {
                 response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
                 response.setCharacterEncoding("utf-8");
@@ -268,10 +295,15 @@ public class XExcelUtil {
                     sheetInfo.writeSheet(this.wb, index);
                 });
                 wb.write(response.getOutputStream());
-            } catch (Exception e) {
-                log.error("导出Excel异常{}", e.getMessage());
             } finally {
                 IOUtils.closeQuietly(wb);
+                try {
+                    if (response.getOutputStream() != null) {
+                        response.getOutputStream().close();
+                    }
+                } catch (IOException e) {
+                    log.error("关闭输出流异常", e);
+                }
             }
         }
 
@@ -687,7 +719,7 @@ public class XExcelUtil {
                 CellRangeAddressList regions = new CellRangeAddressList(firstRow, endRow, firstCol, endCol);
                 // 数据有效性对象
                 DataValidation dataValidation = helper.createValidation(constraint, regions);
-                if (StringUtils.isNotEmpty(promptContent)) {
+                if (StrUtil.isNotEmpty(promptContent)) {
                     // 如果设置了提示信息则鼠标放上去提示
                     dataValidation.createPromptBox("", promptContent);
                     dataValidation.setShowPromptBox(true);
@@ -794,7 +826,8 @@ public class XExcelUtil {
                     }
                     addStatisticsData(column, ConvertUtil.toStr(value), fieldInfo);
                 } catch (Exception e) {
-                    log.error("导出Excel失败{}", e);
+                    log.error("导出Excel失败，行号：{}，列号：{}，字段：{}", row.getRowNum(), column, fieldInfo.getName(), e);
+                    throw new UtilException("导出Excel在字段" + fieldInfo.getName() + "处失败：" + e.getMessage());
                 }
                 return cell;
             }
@@ -875,9 +908,9 @@ public class XExcelUtil {
             private void setCellVo(Object value, FieldInfo fieldInfo, Cell cell) {
                 if (ColumnType.STRING == fieldInfo.getCellType()) {
                     String cellValue = ConvertUtil.toStr(value);
-                    // 对于任何以表达式触发字符 =-+@开头的单元格，直接使用tab字符作为前缀，防止CSV注入。
+                    // 对于任何以表达式触发字符 =-+@开头的单元格，直接添加制表符前缀，防止CSV注入。
                     if (StrUtil.startWithAny(cellValue, FORMULA_STR)) {
-                        cellValue = RegExUtils.replaceFirst(cellValue, FORMULA_REGEX_STR, "\t$0");
+                        cellValue = "\t" + cellValue;
                     }
                     if (value instanceof Collection && StrUtil.equals(StrUtil.BRACKET, cellValue)) {
                         cellValue = StrUtil.EMPTY;
@@ -955,7 +988,7 @@ public class XExcelUtil {
                     for (Integer key : keys) {
                         cell = row.createCell(key);
                         cell.setCellStyle(this.styles.get("total"));
-                        cell.setCellValue(DOUBLE_FORMAT.format(this.statistics.get(key)));
+                        cell.setCellValue(DOUBLE_FORMAT.get().format(this.statistics.get(key)));
                     }
                     this.statistics.clear();
                 }
@@ -1096,7 +1129,7 @@ public class XExcelUtil {
                 Field field = fieldInfo.getFields().get(index);
 
                 // 空值不考虑匹配
-                if(StrUtil.isBlank(ConvertUtil.toStr(val))) {
+                if (StrUtil.isBlank(ConvertUtil.toStr(val))) {
                     return;
                 }
 
@@ -1338,7 +1371,7 @@ public class XExcelUtil {
                      */
                     private static String convertByExp(String propertyValue, List<ModelInfo> converterExp, String separator) {
                         List<String> strList = StrUtil.split(propertyValue, separator);
-                        Map<String, String> converterMap = converterExp.stream().collect(Collectors.toMap(ModelInfo::getValue, ModelInfo::getLabel, (v1, v2) -> v1));
+                        Map<String, String> converterMap = MapUtil.buildListToMap(converterExp, ModelInfo::getValue, ModelInfo::getLabel);
                         StringBuilder propertyString = new StringBuilder();
                         for (String item : strList) {
                             propertyString.append(converterMap.getOrDefault(StrUtil.cleanBlank(item), StrUtil.EMPTY));
@@ -1355,7 +1388,7 @@ public class XExcelUtil {
                      * @return 解析后值
                      */
                     private static String reverseByExp(String propertyValue, List<ModelInfo> converterExp, String separator) {
-                        Map<String, String> converterMap = converterExp.stream().collect(Collectors.toMap(ModelInfo::getLabel, ModelInfo::getValue, (v1, v2) -> v1));
+                        Map<String, String> converterMap = MapUtil.buildListToMap(converterExp, ModelInfo::getLabel, ModelInfo::getValue);
                         List<String> strList = StrUtil.split(propertyValue, separator);
                         StringBuilder propertyString = new StringBuilder();
                         for (String item : strList) {
