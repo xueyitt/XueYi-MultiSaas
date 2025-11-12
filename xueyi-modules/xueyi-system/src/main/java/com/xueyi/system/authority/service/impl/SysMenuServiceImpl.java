@@ -13,6 +13,7 @@ import com.xueyi.common.core.utils.core.IdUtil;
 import com.xueyi.common.core.utils.core.ObjectUtil;
 import com.xueyi.common.core.utils.core.StrUtil;
 import com.xueyi.common.core.utils.core.URLUtil;
+import com.xueyi.common.security.service.TokenUserService;
 import com.xueyi.common.security.utils.SecurityUserUtils;
 import com.xueyi.common.web.correlate.contant.CorrelateConstants;
 import com.xueyi.common.web.entity.service.impl.TreeServiceImpl;
@@ -20,11 +21,13 @@ import com.xueyi.system.api.authority.constant.AuthorityConstants;
 import com.xueyi.system.api.authority.domain.dto.SysMenuDto;
 import com.xueyi.system.api.authority.domain.dto.SysModuleDto;
 import com.xueyi.system.api.authority.domain.query.SysMenuQuery;
+import com.xueyi.system.api.model.DataScope;
+import com.xueyi.system.api.model.LoginUser;
 import com.xueyi.system.authority.domain.correlate.SysMenuCorrelate;
 import com.xueyi.system.authority.manager.ISysMenuManager;
 import com.xueyi.system.authority.service.ISysMenuService;
 import com.xueyi.system.authority.service.ISysModuleService;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
 import java.io.Serializable;
@@ -43,7 +46,10 @@ import java.util.stream.Collectors;
 @Service
 public class SysMenuServiceImpl extends TreeServiceImpl<SysMenuQuery, SysMenuDto, SysMenuCorrelate, ISysMenuManager> implements ISysMenuService {
 
-    @Autowired
+    @Resource
+    private TokenUserService tokenService;
+
+    @Resource
     protected ISysModuleService moduleService;
 
     /**
@@ -108,17 +114,18 @@ public class SysMenuServiceImpl extends TreeServiceImpl<SysMenuQuery, SysMenuDto
     }
 
     @Override
+    public List<SysMenuDto> selectListToCurrentLoginUser(String version) {
+        LoginUser loginUserInfo = tokenService.getLoginUser();
+        DataScope dataScope = loginUserInfo.getDataScope();
+        Set<Long> menuIds = dataScope.getMenuIds();
+        return baseManager.selectMenuListByIdsWithVersion(menuIds, version);
+    }
+
+    @Override
     @DSTransactional
     public int insert(SysMenuDto menu) {
         menu.setName(IdUtil.simpleUUID());
         return super.insert(menu);
-    }
-
-
-    public static void main(String[] args) {
-        for (int i = 0; i < 10; i++) {
-            System.out.println(IdUtil.simpleUUID());
-        }
     }
 
     @Override

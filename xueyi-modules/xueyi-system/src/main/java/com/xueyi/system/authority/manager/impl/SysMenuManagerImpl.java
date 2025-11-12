@@ -130,6 +130,22 @@ public class SysMenuManagerImpl extends TreeManagerImpl<SysMenuQuery, SysMenuDto
         }
     }
 
+    @Override
+    public List<SysMenuDto> selectMenuListByIdsWithVersion(Collection<Long> menuIds, String version) {
+        String queryVersion = StrUtil.getStrOrBlankElse(version, StrUtil.EMPTY);
+        List<String> queryMenuTypes = new ArrayList<>() {{
+            add(AuthorityConstants.MenuType.DIR.getCode());
+            add(AuthorityConstants.MenuType.MENU.getCode());
+            add(AuthorityConstants.MenuType.DETAILS.getCode());
+        }};
+        return CollUtil.selectListToBatch(menuIds, batchIds ->
+                mapperDto(baseMapper.selectList(Wrappers.<SysMenuPo>lambdaQuery()
+                        .in(SysMenuPo::getId, batchIds)
+                        .eq(SysMenuPo::getVersion, queryVersion)
+                        .in(SysMenuPo::getMenuType, queryMenuTypes))
+                ));
+    }
+
     /**
      * 查询条件构造|列表查询
      *

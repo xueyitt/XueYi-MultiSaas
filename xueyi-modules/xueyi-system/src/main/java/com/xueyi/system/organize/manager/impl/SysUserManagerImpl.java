@@ -6,6 +6,7 @@ import com.xueyi.common.core.constant.basic.SecurityConstants;
 import com.xueyi.common.core.constant.basic.SqlConstants;
 import com.xueyi.common.core.utils.core.CollUtil;
 import com.xueyi.common.core.utils.core.ConvertUtil;
+import com.xueyi.common.core.utils.core.MapUtil;
 import com.xueyi.common.core.utils.core.ObjectUtil;
 import com.xueyi.common.core.utils.core.StrUtil;
 import com.xueyi.common.security.utils.SecurityUserUtils;
@@ -28,7 +29,7 @@ import com.xueyi.system.organize.mapper.SysPostMapper;
 import com.xueyi.system.organize.mapper.SysUserMapper;
 import com.xueyi.system.organize.mapper.merge.SysOrganizeRoleMergeMapper;
 import com.xueyi.system.organize.mapper.merge.SysUserPostMergeMapper;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Component;
 
 import java.io.Serializable;
@@ -50,35 +51,30 @@ import static com.xueyi.common.core.constant.basic.SqlConstants.LIMIT_ONE;
 @Component
 public class SysUserManagerImpl extends BaseManagerImpl<SysUserQuery, SysUserDto, SysUserPo, SysUserMapper, SysUserConverter> implements ISysUserManager {
 
-    @Autowired
-    SysUserPostMergeMapper userPostMergeMapper;
+    @Resource
+    private SysUserPostMergeMapper userPostMergeMapper;
 
-    @Autowired
-    SysOrganizeRoleMergeMapper organizeRoleMergeMapper;
+    @Resource
+    private SysOrganizeRoleMergeMapper organizeRoleMergeMapper;
 
-    @Autowired
-    SysPostMapper postMapper;
+    @Resource
+    private SysPostMapper postMapper;
 
-    @Autowired
-    SysPostConverter postConverter;
+    @Resource
+    private SysPostConverter postConverter;
 
-    @Autowired
-    SysDeptMapper deptMapper;
+    @Resource
+    private SysDeptMapper deptMapper;
 
-    @Autowired
-    SysDeptConverter deptConverter;
+    @Resource
+    private SysDeptConverter deptConverter;
 
-    @Autowired
-    SysRoleMapper roleMapper;
+    @Resource
+    private SysRoleMapper roleMapper;
 
-    @Autowired
-    SysRoleConverter roleConverter;
+    @Resource
+    private SysRoleConverter roleConverter;
 
-    /**
-     * 登录校验|登录超级管理员用户
-     *
-     * @return 用户对象
-     */
     @Override
     public SysUserDto loginByAdminUser() {
         return mapperDto(baseMapper.selectOne(
@@ -87,13 +83,6 @@ public class SysUserManagerImpl extends BaseManagerImpl<SysUserQuery, SysUserDto
                         .last(SqlConstants.LIMIT_ONE)));
     }
 
-    /**
-     * 用户登录校验|查询用户信息
-     *
-     * @param userName 用户账号
-     * @param password 用户密码
-     * @return 用户对象
-     */
     @Override
     public SysUserDto userLogin(String userName, String password) {
         SysUserDto userDto = mapperDto(baseMapper.selectOne(
@@ -124,7 +113,7 @@ public class SysUserManagerImpl extends BaseManagerImpl<SysUserQuery, SysUserDto
                         roleDeptIds.addAll(deptIdStrList.stream().map(ConvertUtil::toLong).collect(Collectors.toSet()));
                     }
                 });
-                Map<Long, SysDeptDto> deptMap = depts.stream().collect(Collectors.toMap(SysDeptDto::getId, Function.identity()));
+                Map<Long, SysDeptDto> deptMap = MapUtil.buildListToMap(depts, SysDeptDto::getId, Function.identity());
                 userDto.getPosts().forEach(post -> post.setDept(deptMap.get(post.getDeptId())));
             }
         }
@@ -153,15 +142,6 @@ public class SysUserManagerImpl extends BaseManagerImpl<SysUserQuery, SysUserDto
         return userDto;
     }
 
-    /**
-     * 修改用户基本信息
-     *
-     * @param id       用户Id
-     * @param nickName 用户昵称
-     * @param sex      用户性别
-     * @param profile  个人简介
-     * @return 结果
-     */
     @Override
     public int updateUserProfile(Long id, String nickName, String sex, String profile) {
         return baseMapper.update(null,
@@ -172,13 +152,6 @@ public class SysUserManagerImpl extends BaseManagerImpl<SysUserQuery, SysUserDto
                         .eq(SysUserPo::getId, id));
     }
 
-    /**
-     * 更新用户账号
-     *
-     * @param id       用户Id
-     * @param userName 用户账号
-     * @return 结果
-     */
     @Override
     public int updateUserName(Long id, String userName) {
         return baseMapper.update(null,
@@ -187,13 +160,6 @@ public class SysUserManagerImpl extends BaseManagerImpl<SysUserQuery, SysUserDto
                         .eq(SysUserPo::getId, id));
     }
 
-    /**
-     * 更新用户邮箱
-     *
-     * @param id    用户Id
-     * @param email 邮箱
-     * @return 结果
-     */
     @Override
     public int updateEmail(Long id, String email) {
         return baseMapper.update(null,
@@ -202,13 +168,6 @@ public class SysUserManagerImpl extends BaseManagerImpl<SysUserQuery, SysUserDto
                         .eq(SysUserPo::getId, id));
     }
 
-    /**
-     * 更新用户手机号
-     *
-     * @param id    用户Id
-     * @param phone 手机号
-     * @return 结果
-     */
     @Override
     public int updatePhone(Long id, String phone) {
         return baseMapper.update(null,
@@ -217,13 +176,6 @@ public class SysUserManagerImpl extends BaseManagerImpl<SysUserQuery, SysUserDto
                         .eq(SysUserPo::getId, id));
     }
 
-    /**
-     * 修改用户头像
-     *
-     * @param id     用户Id
-     * @param avatar 头像地址
-     * @return 结果
-     */
     @Override
     public int updateUserAvatar(Long id, String avatar) {
         return baseMapper.update(null,
@@ -232,13 +184,6 @@ public class SysUserManagerImpl extends BaseManagerImpl<SysUserQuery, SysUserDto
                         .eq(SysUserPo::getId, id));
     }
 
-    /**
-     * 重置用户密码
-     *
-     * @param id       用户Id
-     * @param password 密码
-     * @return 结果
-     */
     @Override
     public int resetUserPassword(Long id, String password) {
         return baseMapper.update(null,
@@ -247,13 +192,6 @@ public class SysUserManagerImpl extends BaseManagerImpl<SysUserQuery, SysUserDto
                         .eq(SysUserPo::getId, id));
     }
 
-    /**
-     * 校验用户账号是否唯一
-     *
-     * @param id       Id
-     * @param userName 用户账号
-     * @return 结果|true/false 唯一/不唯一
-     */
     @Override
     public SysUserDto checkUserNameUnique(Serializable id, String userName) {
         return mapperDto(baseMapper.selectOne(
@@ -263,13 +201,6 @@ public class SysUserManagerImpl extends BaseManagerImpl<SysUserQuery, SysUserDto
                         .last(LIMIT_ONE)));
     }
 
-    /**
-     * 校验用户名称是否唯一
-     *
-     * @param id       用户Id
-     * @param userName 用户名称
-     * @return 用户对象
-     */
     @Override
     public SysUserDto checkNameUnique(Serializable id, String userName) {
         return mapperDto(baseMapper.selectOne(
@@ -279,13 +210,6 @@ public class SysUserManagerImpl extends BaseManagerImpl<SysUserQuery, SysUserDto
                         .last(LIMIT_ONE)));
     }
 
-    /**
-     * 校验手机号码是否唯一
-     *
-     * @param id    用户Id
-     * @param phone 手机号码
-     * @return 用户对象
-     */
     @Override
     public SysUserDto checkPhoneUnique(Long id, String phone) {
         return mapperDto(baseMapper.selectOne(
@@ -295,13 +219,6 @@ public class SysUserManagerImpl extends BaseManagerImpl<SysUserQuery, SysUserDto
                         .last(LIMIT_ONE)));
     }
 
-    /**
-     * 校验email是否唯一
-     *
-     * @param id    用户Id
-     * @param email email
-     * @return 用户对象
-     */
     @Override
     public SysUserDto checkEmailUnique(Long id, String email) {
         return mapperDto(baseMapper.selectOne(

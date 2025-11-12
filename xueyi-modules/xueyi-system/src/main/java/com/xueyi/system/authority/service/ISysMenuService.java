@@ -45,4 +45,12 @@ public interface ISysMenuService extends ITreeService<SysMenuQuery, SysMenuDto> 
      * @return 菜单对象集合
      */
     List<SysMenuDto> selectEnterpriseList(Set<Long> authGroupIds, Set<Long> roleIds, String isLessor, String userType);
+
+    /**
+     * 查询当前登录用户可见的指定版本号菜单列表
+     *
+     * @param version 菜单版本号
+     * @return 菜单对象集合
+     */
+    List<SysMenuDto> selectListToCurrentLoginUser(String version);
 }

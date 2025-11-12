@@ -9,6 +9,7 @@ import com.xueyi.common.core.constant.basic.TenantConstants;
 import com.xueyi.common.core.context.SecurityContextHolder;
 import com.xueyi.common.core.exception.ServiceException;
 import com.xueyi.common.core.utils.core.CollUtil;
+import com.xueyi.common.core.utils.core.MapUtil;
 import com.xueyi.common.core.utils.core.ObjectUtil;
 import com.xueyi.common.core.utils.core.StrUtil;
 import com.xueyi.common.core.web.entity.base.BasisEntity;
@@ -115,7 +116,7 @@ public class SysDictTypeServiceImpl extends BaseServiceImpl<SysDictTypeQuery, Sy
         List<SysDictTypeDto> commonTypeList = baseManager.selectList(null);
         subCorrelates(commonTypeList, getBasicCorrelate(CorrelateConstants.ServiceType.CACHE_REFRESH));
         SecurityContextHolder.setEnterpriseId(enterpriseId.toString());
-        Map<String, SysDictTypeDto> enterpriseTypeMap = enterpriseTypeList.stream().collect(Collectors.toMap(SysDictTypePo::getCode, Function.identity()));
+        Map<String, SysDictTypeDto> enterpriseTypeMap = MapUtil.buildListToMap(enterpriseTypeList, SysDictTypePo::getCode, Function.identity());
         List<SysDictTypeDto> addTypeList = new ArrayList<>();
         List<SysDictDataDto> addDataList = new ArrayList<>();
         Set<Long> delIdList = new HashSet<>();
@@ -139,11 +140,11 @@ public class SysDictTypeServiceImpl extends BaseServiceImpl<SysDictTypeQuery, Sy
                 if (StrUtil.equals(DictConstants.DicDataType.READ.getCode(), type.getDataType()) || StrUtil.equals(DictConstants.DicDataType.INCREASE.getCode(), type.getDataType())) {
                     Set<String> increaseValues = new HashSet<>(commonValues);
                     increaseValues.removeAll(enterpriseValues);
-                    Map<String, SysDictDataDto> commonDataMap = type.getSubList().stream().collect(Collectors.toMap(SysDictDataDto::getValue, Function.identity()));
+                    Map<String, SysDictDataDto> commonDataMap = MapUtil.buildListToMap(type.getSubList(), SysDictDataDto::getValue, Function.identity());
                     increaseValues.forEach(item -> addDataList.add(commonDataMap.get(item)));
                 }
                 if (StrUtil.equals(DictConstants.DicDataType.READ.getCode(), type.getDataType()) || StrUtil.equals(DictConstants.DicDataType.SUBTRACT.getCode(), type.getDataType())) {
-                    Map<String, Long> commonDataMap = enterpriseType.getSubList().stream().collect(Collectors.toMap(SysDictDataDto::getValue, SysDictDataDto::getId));
+                    Map<String, Long> commonDataMap = MapUtil.buildListToMap(enterpriseType.getSubList(), SysDictDataDto::getValue, SysDictDataDto::getId);
                     Set<String> subtractValues = new HashSet<>(enterpriseValues);
                     subtractValues.removeAll(commonValues);
                     subtractValues.forEach(item -> delIdList.add(commonDataMap.get(item)));
@@ -292,14 +293,14 @@ public class SysDictTypeServiceImpl extends BaseServiceImpl<SysDictTypeQuery, Sy
     /**
      * 缓存更新
      *
-     * @param operate       服务层 - 操作类型
-     * @param cacheOperateType  缓存操作类型
-     * @param dto           数据对象
-     * @param dtoList       数据对象集合
-     * @param cacheKey      缓存编码
-     * @param isTenant      租户级缓存
-     * @param cacheKeyFun   缓存键定义方法
-     * @param cacheValueFun 缓存值定义方法
+     * @param operate          服务层 - 操作类型
+     * @param cacheOperateType 缓存操作类型
+     * @param dto              数据对象
+     * @param dtoList          数据对象集合
+     * @param cacheKey         缓存编码
+     * @param isTenant         租户级缓存
+     * @param cacheKeyFun      缓存键定义方法
+     * @param cacheValueFun    缓存值定义方法
      */
     @Override
     public void refreshCache(OperateConstants.ServiceType operate, RedisConstants.OperateType cacheOperateType, SysDictTypeDto dto, Collection<SysDictTypeDto> dtoList,

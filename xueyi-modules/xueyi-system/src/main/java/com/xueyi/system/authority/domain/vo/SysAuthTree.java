@@ -7,11 +7,13 @@ import com.xueyi.common.core.web.entity.base.BasisEntity;
 import com.xueyi.system.api.authority.constant.AuthorityConstants;
 import com.xueyi.system.api.authority.domain.dto.SysMenuDto;
 import com.xueyi.system.api.authority.domain.dto.SysModuleDto;
+import com.xueyi.system.api.authority.domain.po.meta.SysMenuMetaPo;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
 import java.util.List;
+import java.util.Optional;
 
 
 /**
@@ -39,7 +41,13 @@ public class SysAuthTree extends BasisEntity {
     /** 类型（0|模块 1|菜单 2|版本号） */
     private String type;
 
-    /** 子部门/岗位 */
+    /** 图标 */
+    private String icon;
+
+    /** 菜单类型 */
+    private String menuType;
+
+    /** 子权限 */
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private List<SysAuthTree> children;
 
@@ -62,6 +70,8 @@ public class SysAuthTree extends BasisEntity {
         this.parentId = ObjectUtil.equals(menu.getParentId(), AuthorityConstants.MENU_TOP_NODE) ? menu.getModuleId() : menu.getParentId();
         this.label = menu.getTitle();
         this.status = menu.getStatus();
+        this.icon = Optional.ofNullable(menu.getMetaInfo()).map(SysMenuMetaPo::getIcon).orElse(null);
+        this.menuType = menu.getMenuType();
         this.type = AuthorityConstants.AuthorityType.MENU.getCode();
     }
 }

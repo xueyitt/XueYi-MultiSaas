@@ -9,6 +9,7 @@ import com.xueyi.common.core.constant.basic.TenantConstants;
 import com.xueyi.common.core.context.SecurityContextHolder;
 import com.xueyi.common.core.exception.ServiceException;
 import com.xueyi.common.core.utils.core.CollUtil;
+import com.xueyi.common.core.utils.core.MapUtil;
 import com.xueyi.common.core.utils.core.ObjectUtil;
 import com.xueyi.common.core.utils.core.StrUtil;
 import com.xueyi.common.redis.constant.RedisConstants;
@@ -30,7 +31,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 
 /**
  * 系统服务|字典模块|参数管理 服务层实现
@@ -95,7 +95,7 @@ public class SysConfigServiceImpl extends BaseServiceImpl<SysConfigQuery, SysCon
         SecurityContextHolder.setEnterpriseId(SecurityConstants.COMMON_TENANT_ID.toString());
         List<SysConfigDto> commonTypeList = baseManager.selectList(null);
         SecurityContextHolder.setEnterpriseId(enterpriseId.toString());
-        Map<String, SysConfigDto> enterpriseConfigMap = enterpriseTypeList.stream().collect(Collectors.toMap(SysConfigDto::getCode, Function.identity()));
+        Map<String, SysConfigDto> enterpriseConfigMap = MapUtil.buildListToMap(enterpriseTypeList, SysConfigDto::getCode, Function.identity());
         List<SysConfigDto> addConfigList = new ArrayList<>();
         commonTypeList.forEach(config -> {
             if (StrUtil.equals(DictConstants.DicCacheType.OVERALL.getCode(), config.getCacheType())) {

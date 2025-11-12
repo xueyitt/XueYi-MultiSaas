@@ -51,6 +51,7 @@ public class MRouteUtils {
      */
     public static Map<String, String> buildMenuRouteMap(List<SysMenuDto> menuList) {
         return buildRoutePath(menuList.stream().filter(menu -> (menu.isDir() || menu.isMenu() || menu.isDetails()))
+                .filter(item -> StrUtil.isBlank(item.getVersion()))
                 .collect(Collectors.toList()));
     }
 

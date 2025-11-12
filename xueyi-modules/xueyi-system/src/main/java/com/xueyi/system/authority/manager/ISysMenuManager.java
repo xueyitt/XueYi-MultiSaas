@@ -42,4 +42,13 @@ public interface ISysMenuManager extends ITreeManager<SysMenuQuery, SysMenuDto> 
      * @return 菜单列表
      */
     List<SysMenuDto> getRoutes(Long moduleId, String version, Collection<Long> menuIds);
+
+    /**
+     * 根据菜单Ids查询指定版本的菜单
+     *
+     * @param version 菜单版本号
+     * @param menuIds 菜单Ids
+     * @return 菜单列表
+     */
+    List<SysMenuDto> selectMenuListByIdsWithVersion(Collection<Long> menuIds, String version);
 }

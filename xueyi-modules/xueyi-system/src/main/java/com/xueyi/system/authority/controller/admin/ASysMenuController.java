@@ -51,9 +51,9 @@ public class ASysMenuController extends BSysMenuController {
     @Resource
     private TokenUserService tokenService;
 
-    @GetMapping("/getRouters")
     @Operation(summary = "获取路由信息")
-    public AjaxResult getMultiRouters(@RequestParam Long moduleId, @RequestParam(required = false) String version) {
+    @GetMapping("/getRouters/{moduleId}")
+    public AjaxResult getMultiRouters(@PathVariable Long moduleId, @RequestParam(required = false) String version) {
         String cacheKey = StrUtil.format("{}-{}", moduleId, version);
         Map<String, Object> menuMap = Optional.ofNullable(tokenService.getMenuRoute()).orElseGet(HashMap::new);
         Object routeTree = Optional.ofNullable(menuMap.get(cacheKey))
@@ -69,6 +69,13 @@ public class ASysMenuController extends BSysMenuController {
                     return menuMap.get(cacheKey);
                 });
         return success(routeTree);
+    }
+
+    @GetMapping("/getModuleRouteURL")
+    @Operation(summary = "获取当前用户模块路由映射")
+    public AjaxResult getModuleRouteURL(@RequestParam(required = false) String version) {
+        List<SysMenuDto> menuList = baseService.selectListToCurrentLoginUser(version);
+        return success(RouteUtil.buildMenuRouteMap(menuList));
     }
 
     @GetMapping("/getV5Routers")

@@ -223,7 +223,7 @@ public class RouteUtil {
     private static String getRouterPath(SysMenuDto menu) {
         // 外链方式
         if (StrUtil.equals(AuthorityConstants.FrameType.EXTERNAL_LINKS.getCode(), menu.getFrameType())) {
-            return IdUtil.fastUUID();
+            return IdUtil.fastSimpleUUID();
         }
         String fullPath = menu.getFullPath();
         if (StrUtil.isNotBlank(fullPath) && fullPath.endsWith("/:id")) {
@@ -295,7 +295,7 @@ public class RouteUtil {
                 if (!sonChild.isDetails()) {
                     ModuleRouteURLVo urlInfo = new ModuleRouteURLVo();
                     urlInfo.setModuleId(sonChild.getModuleId().toString());
-                    urlInfo.setRouteURL(StrUtil.SLASH + sonChild.getPath());
+                    urlInfo.setRouteURL(sonChild.getFullPath());
                     routeMap.put(sonChild.getName(), urlInfo);
                 }
                 if (CollUtil.isNotEmpty(sonChild.getChildren())) {

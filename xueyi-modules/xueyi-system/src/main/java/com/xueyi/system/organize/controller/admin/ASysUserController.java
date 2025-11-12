@@ -57,7 +57,6 @@ public class ASysUserController extends BSysUserController {
         map.put("roles", dataScope.getRoles());
         map.put("permissions", dataScope.getPermissions());
         map.put("routes", tokenService.getRouteURL());
-        map.put("moduleRoutes", tokenService.getModuleRouteURL());
         return success(map);
     }
 

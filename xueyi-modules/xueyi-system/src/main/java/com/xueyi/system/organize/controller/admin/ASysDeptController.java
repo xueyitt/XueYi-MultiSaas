@@ -116,5 +116,4 @@ public class ASysDeptController extends BSysDeptController {
     public AjaxResult batchRemove(@PathVariable List<Long> idList) {
         return super.batchRemove(idList);
     }
-
 }

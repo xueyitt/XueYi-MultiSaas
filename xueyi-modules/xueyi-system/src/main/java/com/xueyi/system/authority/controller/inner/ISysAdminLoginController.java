@@ -22,7 +22,6 @@ import com.xueyi.system.authority.domain.dto.SysAuthGroupDto;
 import com.xueyi.system.authority.service.ISysAuthGroupService;
 import com.xueyi.system.authority.service.ISysLoginService;
 import com.xueyi.system.utils.V2.MRouteUtils;
-import com.xueyi.system.utils.V5.RouteUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.annotation.Resource;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -114,7 +113,6 @@ public class ISysAdminLoginController extends BasisController implements RemoteA
         loginUser.setScope(dataScope);
         // 路由路径集合
         loginUser.setRouteURL(MRouteUtils.buildMenuRouteMap(menuList));
-        loginUser.setModuleRouteURL(RouteUtil.buildMenuRouteMap(menuList));
         return R.ok(loginUser);
     }
 }
