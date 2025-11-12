@@ -55,7 +55,7 @@ public class BSysJobController extends BaseController<SysJobQuery, SysJobDto, IS
             }
             case INNER_SYSTEM -> {
                 String serviceMappingId = JobInvokeUtil.getServiceMappingId(job.getServerType());
-                if (StrUtil.isNotBlank(serviceMappingId)) {
+                if (StrUtil.isBlank(serviceMappingId)) {
                     warn(StrUtil.format("{}{}{}失败，归属服务必须与枚举值匹配，请联系管理员！", operate.getInfo(), getNodeName(), job.getName()));
                 }
                 Optional.ofNullable(HttpConstants.HttpType.getByCodeElseNull(job.getHttpType()))

@@ -26,11 +26,13 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 任务执行工具类
@@ -40,7 +42,117 @@ import java.util.Optional;
 @Slf4j
 public class JobInvokeUtil {
 
+    /** 应用是否正在关闭 */
+    private static volatile boolean isShuttingDown = false;
+
+    /**
+     * 服务映射关系缓存
+     * key: 服务Id, value: 服务映射Id
+     */
     private static Map<String, String> serviceMappingMap;
+
+    /**
+     * Nacos命名服务实例（单例模式）
+     * 用于服务发现，避免重复创建连接
+     */
+    private static volatile NamingService namingService;
+
+    /**
+     * 服务实例缓存
+     * key: 服务映射ID, value: 服务实例信息
+     * 用于缓存已发现的服务实例，减少频繁的服务发现调用
+     */
+    private static final Map<String, Instance> serviceInstanceCache = new ConcurrentHashMap<>();
+
+    /**
+     * 缓存超时时间（毫秒）
+     * 默认60秒，超过此时间将重新获取服务实例
+     */
+    private static final long CACHE_TIMEOUT = 60 * 1000;
+
+    /**
+     * 缓存时间戳记录
+     * key: 服务映射ID, value: 最后更新时间戳
+     * 用于判断缓存是否过期
+     */
+    private static final Map<String, Long> cacheTimestamps = new ConcurrentHashMap<>();
+
+    /**
+     * 监听应用关闭事件
+     */
+    public static void onContextClosed() {
+        isShuttingDown = true;
+        // 清理资源
+        clearResources();
+    }
+
+    /**
+     * 清理静态资源
+     */
+    private static void clearResources() {
+        if (namingService != null) {
+            try {
+                namingService.shutDown();
+            } catch (Exception e) {
+                log.warn("Failed to shutdown naming service", e);
+            }
+            namingService = null;
+        }
+        serviceInstanceCache.clear();
+        cacheTimestamps.clear();
+        serviceMappingMap = null;
+    }
+
+    /**
+     * 获取Nacos命名服务实例
+     * 采用双重检查锁定实现单例模式，确保线程安全
+     *
+     * @return NamingService Nacos命名服务实例
+     * @throws NacosException Nacos连接异常
+     */
+    private static NamingService getNamingService() throws NacosException {
+        if (namingService == null) {
+            synchronized (JobInvokeUtil.class) {
+                if (namingService == null) {
+                    NacosDiscoveryProperties nacosDiscoveryProperties = SpringUtil.getBean(NacosDiscoveryProperties.class);
+                    namingService = NacosFactory.createNamingService(nacosDiscoveryProperties.getNacosProperties());
+                }
+            }
+        }
+        return namingService;
+    }
+
+    /**
+     * 获取缓存的服务实例
+     * 首先检查缓存是否有效，如果有效则直接返回缓存实例
+     * 如果缓存失效或不存在，则重新获取服务实例并更新缓存
+     *
+     * @param serviceMappingId 服务映射ID
+     * @return Instance 服务实例信息，如果未找到返回null
+     * @throws NacosException Nacos服务发现异常
+     */
+    private static Instance getCachedInstance(String serviceMappingId) throws NacosException {
+        Long lastUpdate = cacheTimestamps.get(serviceMappingId);
+        long currentTime = System.currentTimeMillis();
+
+        // 检查缓存是否有效（未过期）
+        if (lastUpdate != null && (currentTime - lastUpdate) < CACHE_TIMEOUT) {
+            return serviceInstanceCache.get(serviceMappingId);
+        }
+
+        // 缓存失效或不存在，重新获取并更新缓存
+        NamingService namingService = getNamingService();
+        List<Instance> instances = namingService.getAllInstances(serviceMappingId);
+
+        if (CollUtil.isNotEmpty(instances)) {
+            Instance instance = instances.get(0);
+            serviceInstanceCache.put(serviceMappingId, instance);
+            cacheTimestamps.put(serviceMappingId, currentTime);
+            return instance;
+        }
+
+        return null;
+    }
 
     /**
      * 获取服务映射关系Map
@@ -49,6 +161,9 @@ public class JobInvokeUtil {
      * @return 服务映射关系Map
      */
     public static Map<String, String> getServiceMappingMap() {
+        if (isShuttingDown) {
+            return Collections.emptyMap();
+        }
         if (MapUtil.isNotEmpty(serviceMappingMap)) {
             return serviceMappingMap;
         }
@@ -59,7 +174,8 @@ public class JobInvokeUtil {
                 .filter(CollUtil::isNotEmpty)
                 .ifPresent(list ->
                         list.forEach(item ->
-                                serviceMappingMap.put(item.getServiceId(), item.getMappingId())));
+                                // 服务映射关系
+                                serviceMappingMap.put(item.getServiceId(), StrUtil.getStrOrBlankElse(item.getMappingId(), item.getServiceId()))));
         return serviceMappingMap;
     }
 
@@ -80,6 +196,10 @@ public class JobInvokeUtil {
      * @param sysJob 系统任务
      */
     public static void invokeMethod(SysJobDto sysJob) throws Exception {
+        if (isShuttingDown) {
+            log.warn("Application is shutting down, skipping job execution: {}", sysJob.getName());
+            return;
+        }
         ScheduleConstants.JobGroupType jobGroupType = ScheduleConstants.JobGroupType.getByCode(sysJob.getJobGroup());
         String enterpriseId = sysJob.getInvokeTenant();
         switch (jobGroupType) {
@@ -102,30 +222,24 @@ public class JobInvokeUtil {
                 // 内部接口调用
                 if (ObjectUtil.equals(jobGroupType, ScheduleConstants.JobGroupType.INNER_SYSTEM)) {
                     try {
-                        // 创建 NamingService 实例
-                        NacosDiscoveryProperties nacosDiscoveryProperties = SpringUtil.getBean(NacosDiscoveryProperties.class);
-                        NamingService namingService = NacosFactory.createNamingService(nacosDiscoveryProperties.getNacosProperties());
-
-                        // 获取指定服务的实例
                         String serviceMappingId = JobInvokeUtil.getServiceMappingId(sysJob.getServerType());
-                        if (StrUtil.isNotBlank(serviceMappingId)) {
+                        if (StrUtil.isBlank(serviceMappingId)) {
                             throw new ServiceException("执行失败，服务{}不存在！", sysJob.getServerType());
                         }
-                        List<Instance> instances = namingService.getAllInstances(serviceMappingId);
 
-                        if (CollUtil.isNotEmpty(instances)) {
-                            Instance instance = instances.get(0);
+                        // 使用缓存获取实例
+                        Instance instance = getCachedInstance(serviceMappingId);
+                        if (ObjectUtil.isNotNull(instance)) {
                             aprUrl = StrUtil.format("http://{}:{}{}", instance.getIp(), instance.getPort(),
                                     StrUtil.startWith(sysJob.getApiUrl(), StrUtil.SLASH)
                                             ? sysJob.getApiUrl()
                                             : StrUtil.SLASH + sysJob.getApiUrl());
-                            // 内部请求标识
                             headersMap.put(SecurityConstants.FROM_SOURCE, SecurityConstants.INNER);
                         } else {
-                            throw new UtilException("【定时任务】没有找到服务实例，任务名：{}", sysJob.getName());
+                            throw new UtilException("【定时任务】没有找到服务实例，任务名: {}, 目标服务: {}", sysJob.getName(), sysJob.getServerType());
                         }
                     } catch (NacosException e) {
-                        throw new UtilException("【定时任务】获取Nacos服务实例失败，任务名：{}，异常原因：", sysJob.getName(), e);
+                        throw new UtilException("【定时任务】获取Nacos服务实例失败，任务名: {}，异常原因: ", sysJob.getName(), e);
                     }
                 } else {
                     aprUrl = sysJob.getApiUrl();
@@ -175,15 +289,19 @@ public class JobInvokeUtil {
     private static void invokeMethod(Object bean, String methodName, List<Object[]> methodParams, String enterpriseId)
             throws NoSuchMethodException, SecurityException, IllegalAccessException, IllegalArgumentException,
             InvocationTargetException {
-        if (StrUtil.isBlank(enterpriseId)) {
-            SecurityContextHolder.setEnterpriseId(enterpriseId);
-        }
-        if (CollUtil.isNotEmpty(methodParams)) {
-            Method method = bean.getClass().getMethod(methodName, getMethodParamsType(methodParams));
-            method.invoke(bean, getMethodParamsValue(methodParams));
-        } else {
-            Method method = bean.getClass().getMethod(methodName);
-            method.invoke(bean);
+        try {
+            if (StrUtil.isBlank(enterpriseId)) {
+                SecurityContextHolder.setEnterpriseId(enterpriseId);
+            }
+            if (CollUtil.isNotEmpty(methodParams)) {
+                Method method = bean.getClass().getMethod(methodName, getMethodParamsType(methodParams));
+                method.invoke(bean, getMethodParamsValue(methodParams));
+            } else {
+                Method method = bean.getClass().getMethod(methodName);
+                method.invoke(bean);
+            }
+        } finally {
+            SecurityContextHolder.remove();
         }
     }
 
