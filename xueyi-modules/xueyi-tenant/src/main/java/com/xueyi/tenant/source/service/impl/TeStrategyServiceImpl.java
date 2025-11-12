@@ -24,7 +24,7 @@ public class TeStrategyServiceImpl extends BaseServiceImpl<TeStrategyQuery, TeSt
     /** 缓存定义 */
     @Override
     public CacheModel getCacheModel() {
-        return new CacheModel(SourceConstants.CacheType.TE_STRATEGY_KEY.getCode(), SourceConstants.CacheType.TE_STRATEGY_KEY.getIsTenant());
+        return new CacheModel(SourceConstants.CacheType.TE_STRATEGY_KEY);
     }
 
     /**

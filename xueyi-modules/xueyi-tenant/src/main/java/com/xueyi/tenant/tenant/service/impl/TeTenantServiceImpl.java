@@ -69,7 +69,7 @@ public class TeTenantServiceImpl extends BaseServiceImpl<TeTenantQuery, TeTenant
     /** 缓存定义 */
     @Override
     public CacheModel getCacheModel() {
-        return new CacheModel(TenantConstants.CacheType.TE_TENANT_KEY.getCode(), TenantConstants.CacheType.TE_TENANT_KEY.getIsTenant());
+        return new CacheModel(TenantConstants.CacheType.TE_TENANT_KEY);
     }
 
     /**

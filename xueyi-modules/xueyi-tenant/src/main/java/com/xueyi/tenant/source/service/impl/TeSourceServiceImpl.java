@@ -32,7 +32,7 @@ public class TeSourceServiceImpl extends BaseServiceImpl<TeSourceQuery, TeSource
     /** 缓存定义 */
     @Override
     public CacheModel getCacheModel() {
-        return new CacheModel(SourceConstants.CacheType.TE_SOURCE_KEY.getCode(), SourceConstants.CacheType.TE_SOURCE_KEY.getIsTenant());
+        return new CacheModel(SourceConstants.CacheType.TE_SOURCE_KEY);
     }
 
     /**
