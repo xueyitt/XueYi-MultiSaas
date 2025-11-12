@@ -3,7 +3,7 @@ package com.xueyi.file.controller.inner;
 import com.xueyi.common.core.web.result.R;
 import com.xueyi.common.security.annotation.InnerAuth;
 import com.xueyi.file.api.domain.SysFile;
-import com.xueyi.file.controller.base.BSysFileController;
+import com.xueyi.file.controller.base.BFileController;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -21,7 +21,7 @@ import org.springframework.web.multipart.MultipartFile;
 @InnerAuth
 @RestController
 @RequestMapping("/inner")
-public class ISysFileController extends BSysFileController {
+public class IFileController extends BFileController {
 
     @PostMapping("/upload")
     @Operation(summary = "文件上传", parameters = {

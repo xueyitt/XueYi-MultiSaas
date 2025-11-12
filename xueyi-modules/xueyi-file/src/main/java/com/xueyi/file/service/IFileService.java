@@ -8,7 +8,7 @@ import org.springframework.web.multipart.MultipartFile;
  *
  * @author xueyi
  */
-public interface ISysFileService {
+public interface IFileService {
 
     /**
      * 文件上传接口

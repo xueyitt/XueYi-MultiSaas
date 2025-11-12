@@ -3,7 +3,7 @@ package com.xueyi.file.service.impl;
 import com.xueyi.common.core.utils.core.StrUtil;
 import com.xueyi.common.core.utils.file.FileUtil;
 import com.xueyi.file.api.domain.SysFile;
-import com.xueyi.file.service.ISysFileService;
+import com.xueyi.file.service.IFileService;
 import com.xueyi.file.utils.FileUploadUtils;
 import com.xueyi.file.utils.ImageCompressorUtil;
 import lombok.SneakyThrows;
@@ -21,7 +21,7 @@ import java.io.File;
  */
 @Primary
 @Service
-public class LocalSysFileServiceImpl implements ISysFileService {
+public class LocalFileServiceImpl implements IFileService {
 
     /** 资源映射路径 前缀 */
     @Value("${file.prefix}")

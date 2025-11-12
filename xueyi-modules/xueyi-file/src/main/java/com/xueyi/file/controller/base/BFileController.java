@@ -4,7 +4,7 @@ import com.xueyi.common.core.constant.basic.BaseConstants;
 import com.xueyi.common.core.web.result.R;
 import com.xueyi.file.api.domain.SysFile;
 import com.xueyi.file.api.feign.RemoteFileManageService;
-import com.xueyi.file.service.ISysFileService;
+import com.xueyi.file.service.IFileService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.multipart.MultipartFile;
@@ -15,10 +15,10 @@ import org.springframework.web.multipart.MultipartFile;
  * @author xueyi
  */
 @Slf4j
-public class BSysFileController {
+public class BFileController {
 
     @Autowired
-    protected ISysFileService fileService;
+    protected IFileService fileService;
 
     @Autowired
     protected RemoteFileManageService remoteFileManageService;

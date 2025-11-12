@@ -4,7 +4,7 @@ import com.xueyi.common.core.utils.core.StrUtil;
 import com.xueyi.common.core.utils.file.FileUtil;
 import com.xueyi.file.api.domain.SysFile;
 import com.xueyi.file.config.MinioConfig;
-import com.xueyi.file.service.ISysFileService;
+import com.xueyi.file.service.IFileService;
 import com.xueyi.file.utils.FileUploadUtils;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
@@ -21,7 +21,7 @@ import java.io.InputStream;
  * @author xueyi
  */
 @Service
-public class MinioSysFileServiceImpl implements ISysFileService {
+public class MinioFileServiceImpl implements IFileService {
 
     @Autowired
     private MinioConfig minioConfig;

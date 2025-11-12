@@ -7,7 +7,7 @@ import com.xueyi.common.core.utils.core.StrUtil;
 import com.xueyi.common.core.utils.file.FileTypeUtil;
 import com.xueyi.common.core.utils.file.FileUtil;
 import com.xueyi.file.api.domain.SysFile;
-import com.xueyi.file.service.ISysFileService;
+import com.xueyi.file.service.IFileService;
 import lombok.SneakyThrows;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -22,7 +22,7 @@ import java.io.InputStream;
  * @author xueyi
  */
 @Service
-public class FastDfsSysFileServiceImpl implements ISysFileService {
+public class FastDfsFileServiceImpl implements IFileService {
 
     /**
      * 域名或本机访问地址
