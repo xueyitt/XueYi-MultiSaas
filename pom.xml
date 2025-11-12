@@ -14,7 +14,7 @@
 
     <properties>
         <revision>${xueyi.version}</revision>
-        <xueyi.version>3.5.0</xueyi.version>
+        <xueyi.version>3.6.1</xueyi.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven-compiler-plugin.version>3.14.0</maven-compiler-plugin.version>
         <maven-surefire-plugin.version>3.5.2</maven-surefire-plugin.version>
@@ -80,7 +80,7 @@
                 <!-- 远程仓库密码  -->
                 <docker.password>yourself password</docker.password>
                 <!-- docker镜像的版本号  -->
-                <docker.image.version>3.5.0</docker.image.version>
+                <docker.image.version>3.6.1</docker.image.version>
             </properties>
             <activation>
                 <!-- 默认环境 -->

@@ -13,7 +13,7 @@
 
     <properties>
         <revision>${xueyi.version}</revision>
-        <xueyi.version>3.5.0</xueyi.version>
+        <xueyi.version>3.6.1</xueyi.version>
     </properties>
 
     <dependencyManagement>
