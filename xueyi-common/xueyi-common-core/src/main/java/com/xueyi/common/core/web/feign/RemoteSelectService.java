@@ -33,6 +33,6 @@ public interface RemoteSelectService<D extends BaseEntity> {
      * @param ids Ids
      * @return 数据信息集合
      */
-    @GetMapping(value = "/list/ids", headers = SecurityConstants.FROM_SOURCE_INNER)
+    @GetMapping(value = "/ids", headers = SecurityConstants.FROM_SOURCE_INNER)
     R<List<D>> selectListByIdsInner(@RequestParam("ids") Collection<? extends Serializable> ids);
 }

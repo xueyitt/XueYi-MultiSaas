@@ -6,6 +6,7 @@ import com.xueyi.common.cache.model.CacheModel;
 import com.xueyi.common.core.constant.basic.DictConstants;
 import com.xueyi.common.core.constant.basic.OperateConstants;
 import com.xueyi.common.core.constant.basic.SecurityConstants;
+import com.xueyi.common.core.context.SecurityContextHolder;
 import com.xueyi.common.core.properties.SecretProperties;
 import com.xueyi.common.core.utils.core.CharsetUtil;
 import com.xueyi.common.core.utils.core.IdUtil;
@@ -61,13 +62,13 @@ public class TeTenantServiceImpl extends BaseServiceImpl<TeTenantQuery, TeTenant
     private ITeStrategyService strategyService;
 
     @Resource
-    private RemoteDeptService deptService;
+    private RemoteDeptService remoteDeptService;
 
     @Resource
-    private RemotePostService postService;
+    private RemotePostService remotePostService;
 
     @Resource
-    private RemoteUserService userService;
+    private RemoteUserService remoteUserService;
 
     @Resource
     private TeTenantConverter baseConverter;
@@ -131,22 +132,25 @@ public class TeTenantServiceImpl extends BaseServiceImpl<TeTenantQuery, TeTenant
         Long enterpriseId = tenantRegister.getTenant().getId();
         String sourceName = tenantRegister.getSourceName();
         tenantRegister.getDept().setParentId(TOP_ID);
-        R<SysDeptDto> deptR = deptService.addInner(tenantRegister.getDept(), enterpriseId, sourceName);
-        if (deptR.isFail()) {
-            AjaxResult.warn("新增失败，请检查！");
-        }
-        tenantRegister.getPost().setDeptId(deptR.getData().getId());
-        R<SysPostDto> postR = postService.addInner(tenantRegister.getPost(), enterpriseId, sourceName);
-        if (postR.isFail()) {
-            AjaxResult.warn("新增失败，请检查！");
-        }
-        tenantRegister.getUser().setPostIds(new Long[]{postR.getData().getId()});
-        tenantRegister.getUser().setUserType(SecurityConstants.UserType.ADMIN.getCode());
-        tenantRegister.getUser().setPassword(SecurityUserUtils.encryptPassword(tenantRegister.getUser().getPassword()));
-        R<SysUserDto> userR = userService.addInner(tenantRegister.getUser(), enterpriseId, sourceName);
-        if (userR.isFail()) {
-            AjaxResult.warn("新增失败，请检查！");
-        }
+        SecurityContextHolder.setSourceNameFun(sourceName, () ->
+                SecurityContextHolder.setEnterpriseIdFun(enterpriseId, () -> {
+                    R<SysDeptDto> deptR = remoteDeptService.addInner(tenantRegister.getDept());
+                    if (deptR.isFail()) {
+                        AjaxResult.warn("新增失败，请检查！");
+                    }
+                    tenantRegister.getPost().setDeptId(deptR.getData().getId());
+                    R<SysPostDto> postR = remotePostService.addInner(tenantRegister.getPost());
+                    if (postR.isFail()) {
+                        AjaxResult.warn("新增失败，请检查！");
+                    }
+                    tenantRegister.getUser().setPostIds(new Long[]{postR.getData().getId()});
+                    tenantRegister.getUser().setUserType(SecurityConstants.UserType.ADMIN.getCode());
+                    tenantRegister.getUser().setPassword(SecurityUserUtils.encryptPassword(tenantRegister.getUser().getPassword()));
+                    R<SysUserDto> userR = remoteUserService.addInner(tenantRegister.getUser());
+                    if (userR.isFail()) {
+                        AjaxResult.warn("新增失败，请检查！");
+                    }
+                }));
     }
 
     /**
@@ -156,6 +160,7 @@ public class TeTenantServiceImpl extends BaseServiceImpl<TeTenantQuery, TeTenant
      * @param newDto  新数据对象（删除时不存在）
      * @param id      Id集合（非删除时不存在）
      */
+    @Override
     protected TeTenantDto startHandle(OperateConstants.ServiceType operate, TeTenantDto newDto, Serializable id) {
         TeTenantDto original = super.startHandle(operate, newDto, id);
         switch (operate) {

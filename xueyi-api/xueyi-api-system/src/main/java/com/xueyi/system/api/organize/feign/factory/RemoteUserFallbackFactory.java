@@ -39,7 +39,7 @@ public class RemoteUserFallbackFactory implements FallbackFactory<RemoteUserServ
             }
 
             @Override
-            public R<SysUserDto> addInner(SysUserDto user, Long enterpriseId, String sourceName) {
+            public R<SysUserDto> addInner(SysUserDto user) {
                 return R.fail("新增用户失败:" + throwable.getMessage());
             }
         };
