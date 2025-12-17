@@ -13,7 +13,7 @@ import lombok.EqualsAndHashCode;
 
 import java.io.Serial;
 
-import static com.baomidou.mybatisplus.annotation.SqlCondition.LIKE;
+import static com.baomidou.mybatisplus.annotation.SqlCondition.LIKE_RIGHT;
 
 /**
  * 系统服务|组织模块|部门 持久化对象
@@ -34,7 +34,7 @@ public class SysDeptPo extends TTreeEntity<SysDeptDto> {
     protected String code;
 
     /** 名称 */
-    @TableField(condition = LIKE)
+    @TableField(condition = LIKE_RIGHT)
     @Xss(message = "用户账号不能包含脚本字符")
     @NotBlank(message = "部门名称不能为空")
     @Size(max = 30, message = "部门名称长度不能超过30个字符")

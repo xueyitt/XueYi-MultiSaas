@@ -11,7 +11,7 @@ import lombok.EqualsAndHashCode;
 
 import java.io.Serial;
 
-import static com.baomidou.mybatisplus.annotation.SqlCondition.LIKE;
+import static com.baomidou.mybatisplus.annotation.SqlCondition.LIKE_RIGHT;
 import static com.xueyi.common.core.constant.basic.EntityConstants.DEL_FLAG;
 import static com.xueyi.common.core.constant.basic.EntityConstants.SORT;
 import static com.xueyi.common.core.constant.basic.EntityConstants.STATUS;
@@ -32,7 +32,7 @@ public class GenTablePo extends BaseEntity {
 
     /** 表描述 */
     @NotBlank(message = "表描述不能为空")
-    @TableField(condition = LIKE)
+    @TableField(condition = LIKE_RIGHT)
     protected String comment;
 
     /** 实体类名称(首字母大写) */

@@ -13,7 +13,7 @@ import lombok.EqualsAndHashCode;
 
 import java.io.Serial;
 
-import static com.baomidou.mybatisplus.annotation.SqlCondition.LIKE;
+import static com.baomidou.mybatisplus.annotation.SqlCondition.LIKE_RIGHT;
 
 /**
  * 系统服务|字典模块|字典类型 持久化对象
@@ -44,7 +44,7 @@ public class SysDictTypePo extends TBaseEntity {
     protected String cacheType;
 
     /** 名称 */
-    @TableField(condition = LIKE)
+    @TableField(condition = LIKE_RIGHT)
     @NotBlank(message = "字典名称不能为空")
     @Size(max = 100, message = "字典名称长度不能超过100个字符")
     protected String name;

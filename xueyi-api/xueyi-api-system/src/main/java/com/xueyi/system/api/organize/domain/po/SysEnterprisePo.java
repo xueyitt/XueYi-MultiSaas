@@ -11,7 +11,7 @@ import lombok.EqualsAndHashCode;
 
 import java.io.Serial;
 
-import static com.baomidou.mybatisplus.annotation.SqlCondition.LIKE;
+import static com.baomidou.mybatisplus.annotation.SqlCondition.LIKE_RIGHT;
 
 /**
  * 系统服务|组织模块|企业 持久化对象
@@ -27,7 +27,7 @@ public class SysEnterprisePo extends SysEnterprise {
     private static final long serialVersionUID = 1L;
 
     /** 名称 */
-    @TableField(condition = LIKE)
+    @TableField(condition = LIKE_RIGHT)
     @Xss(message = "企业账号不能包含脚本字符")
     @NotBlank(message = "企业账号不能为空")
     @Size(max = 30, message = "企业账号长度不能超过30个字符")

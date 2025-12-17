@@ -14,7 +14,7 @@ import lombok.EqualsAndHashCode;
 import java.io.Serial;
 import java.time.LocalDateTime;
 
-import static com.baomidou.mybatisplus.annotation.SqlCondition.LIKE;
+import static com.baomidou.mybatisplus.annotation.SqlCondition.LIKE_RIGHT;
 
 /**
  * Base 基类
@@ -29,7 +29,7 @@ public class BaseEntity extends BasisEntity {
     private static final long serialVersionUID = 1L;
 
     /** 名称 */
-    @TableField(condition = LIKE)
+    @TableField(condition = LIKE_RIGHT)
     protected String name;
 
     /** 状态（0启用 1禁用） */
@@ -40,7 +40,7 @@ public class BaseEntity extends BasisEntity {
     protected Integer sort;
 
     /** 备注 */
-    @TableField(condition = LIKE, updateStrategy = FieldStrategy.ALWAYS)
+    @TableField(condition = LIKE_RIGHT, updateStrategy = FieldStrategy.ALWAYS)
     protected String remark;
 
     /** 创建者Id */

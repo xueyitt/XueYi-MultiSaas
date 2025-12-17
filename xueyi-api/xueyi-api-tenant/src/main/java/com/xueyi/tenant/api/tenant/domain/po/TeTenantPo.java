@@ -12,7 +12,7 @@ import lombok.EqualsAndHashCode;
 
 import java.io.Serial;
 
-import static com.baomidou.mybatisplus.annotation.SqlCondition.LIKE;
+import static com.baomidou.mybatisplus.annotation.SqlCondition.LIKE_RIGHT;
 
 /**
  * 租户服务 | 租户模块 | 租户 持久化对象
@@ -35,7 +35,7 @@ public class TeTenantPo extends BaseEntity {
     @Xss(message = "企业账号不能包含脚本字符")
     @NotBlank(message = "企业账号不能为空")
     @Size(max = 30, message = "企业账号长度不能超过30个字符")
-    @TableField(condition = LIKE, updateStrategy = FieldStrategy.NEVER)
+    @TableField(condition = LIKE_RIGHT, updateStrategy = FieldStrategy.NEVER)
     protected String name;
 
     /** 系统名称 */

@@ -19,7 +19,7 @@ import lombok.EqualsAndHashCode;
 import java.io.Serial;
 import java.time.LocalDateTime;
 
-import static com.baomidou.mybatisplus.annotation.SqlCondition.LIKE;
+import static com.baomidou.mybatisplus.annotation.SqlCondition.LIKE_RIGHT;
 
 /**
  * 系统服务|组织模块|用户 持久化对象
@@ -51,7 +51,7 @@ public class SysUserPo extends TBaseEntity {
 
     /** 用户昵称 */
     @Excel(name = "用户昵称")
-    @TableField(condition = LIKE)
+    @TableField(condition = LIKE_RIGHT)
     @Xss(message = "用户昵称不能包含脚本字符")
     @NotBlank(message = "用户昵称不能为空", groups = {V_A_E.class, V_CUS.class})
     @Size(max = 30, message = "用户昵称长度不能超过30个字符")

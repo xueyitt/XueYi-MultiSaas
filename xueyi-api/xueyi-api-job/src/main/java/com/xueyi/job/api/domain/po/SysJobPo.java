@@ -15,7 +15,7 @@ import lombok.EqualsAndHashCode;
 import java.io.Serial;
 import java.util.Date;
 
-import static com.baomidou.mybatisplus.annotation.SqlCondition.LIKE;
+import static com.baomidou.mybatisplus.annotation.SqlCondition.LIKE_RIGHT;
 
 /**
  * 调度任务 持久化对象
@@ -33,7 +33,7 @@ public class SysJobPo extends TBaseEntity {
     /** 任务名称 */
     @NotBlank(message = "任务名称不能为空")
     @Size(max = 64, message = "任务名称不能超过64个字符")
-    @TableField(condition = LIKE)
+    @TableField(condition = LIKE_RIGHT)
     protected String name;
 
     /** 任务组名 */

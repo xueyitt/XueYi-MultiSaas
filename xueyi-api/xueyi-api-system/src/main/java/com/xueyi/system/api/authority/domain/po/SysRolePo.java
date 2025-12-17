@@ -12,7 +12,7 @@ import lombok.EqualsAndHashCode;
 
 import java.io.Serial;
 
-import static com.baomidou.mybatisplus.annotation.SqlCondition.LIKE;
+import static com.baomidou.mybatisplus.annotation.SqlCondition.LIKE_RIGHT;
 
 /**
  * 系统服务|权限模块|角色 持久化对象
@@ -34,7 +34,7 @@ public class SysRolePo extends TBaseEntity {
     /** 名称 */
     @NotBlank(message = "角色名称不能为空")
     @Size(max = 30, message = "角色名称长度不能超过30个字符")
-    @TableField(condition = LIKE)
+    @TableField(condition = LIKE_RIGHT)
     protected String name;
 
     /** 角色权限字符串 */
