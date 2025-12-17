@@ -600,7 +600,7 @@ values (101001001001, 1, '男', '0', 'sys_user_sex', '', '', 'Y', '默认|通用
 
 
 insert into sys_dict_data (id, sort, label, value, code, additional_a, additional_b, additional_c, css_class, list_class, is_default, remark, tenant_id)
-        (103001001001, 1, '业务源A', 'sourceType1', 'te_strategy_source_type', 'N', null, null, '', 'blue', 'N', '租户服务|策略模块|源策略|策略类型：业务源A（非必填）', 0);
+     values (103001001001, 1, '业务源A', 'sourceType1', 'te_strategy_source_type', 'N', null, null, '', 'blue', 'N', '租户服务|策略模块|源策略|策略类型：业务源A（非必填）', 0);
 
 -- ----------------------------
 -- 12、参数配置表
