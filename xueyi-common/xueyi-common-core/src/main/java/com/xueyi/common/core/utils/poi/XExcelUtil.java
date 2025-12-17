@@ -79,8 +79,8 @@ import java.util.stream.Collectors;
  *
  * @author xueyi
  */
-@Data
 @Slf4j
+@Data
 public class XExcelUtil {
 
     public static final String FORMULA_REGEX_STR = "=|-|\\+|@";
@@ -1078,7 +1078,7 @@ public class XExcelUtil {
                                 val = org.apache.poi.ss.usermodel.DateUtil.getJavaDate((Double) val);
                             } else {
                                 if ((Double) val % 1 != 0) {
-                                    val = new BigDecimal(val.toString());
+                                    val = new BigDecimal(lombok.val.toString());
                                 } else {
                                     val = new DecimalFormat("0").format(val);
                                 }
