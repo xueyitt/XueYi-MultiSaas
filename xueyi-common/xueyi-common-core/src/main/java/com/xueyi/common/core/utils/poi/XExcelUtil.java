@@ -1067,34 +1067,34 @@ public class XExcelUtil {
                 if (ObjectUtil.isNull(row)) {
                     return row;
                 }
-                Object val = StrUtil.EMPTY;
+                Object value = StrUtil.EMPTY;
                 try {
                     Cell cell = row.getCell(column);
                     if (ObjectUtil.isNotNull(cell)) {
                         if (cell.getCellType() == CellType.NUMERIC || cell.getCellType() == CellType.FORMULA) {
-                            val = cell.getNumericCellValue();
+                            value = cell.getNumericCellValue();
                             if (org.apache.poi.ss.usermodel.DateUtil.isCellDateFormatted(cell)) {
                                 // POI Excel 日期格式转换
-                                val = org.apache.poi.ss.usermodel.DateUtil.getJavaDate((Double) val);
+                                value = org.apache.poi.ss.usermodel.DateUtil.getJavaDate((Double) value);
                             } else {
-                                if ((Double) val % 1 != 0) {
-                                    val = new BigDecimal(lombok.val.toString());
+                                if ((Double) value % 1 != 0) {
+                                    value = new BigDecimal(value.toString());
                                 } else {
-                                    val = new DecimalFormat("0").format(val);
+                                    value = new DecimalFormat("0").format(value);
                                 }
                             }
                         } else if (cell.getCellType() == CellType.STRING) {
-                            val = cell.getStringCellValue();
+                            value = cell.getStringCellValue();
                         } else if (cell.getCellType() == CellType.BOOLEAN) {
-                            val = cell.getBooleanCellValue();
+                            value = cell.getBooleanCellValue();
                         } else if (cell.getCellType() == CellType.ERROR) {
-                            val = cell.getErrorCellValue();
+                            value = cell.getErrorCellValue();
                         }
                     }
                 } catch (Exception e) {
-                    return val;
+                    return value;
                 }
-                return val;
+                return value;
             }
 
             /**
@@ -1428,4 +1428,3 @@ public class XExcelUtil {
         private final int value;
     }
 }
-
