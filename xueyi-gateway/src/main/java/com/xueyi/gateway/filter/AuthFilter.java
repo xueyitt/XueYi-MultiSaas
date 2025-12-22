@@ -4,12 +4,12 @@ import com.xueyi.common.core.constant.basic.SecurityConstants;
 import com.xueyi.common.core.constant.basic.TokenConstants;
 import com.xueyi.common.core.utils.core.ObjectUtil;
 import com.xueyi.common.core.utils.core.StrUtil;
+import com.xueyi.common.core.utils.jwt.Jwt;
 import com.xueyi.common.core.utils.jwt.JwtMemberUtil;
 import com.xueyi.common.core.utils.jwt.JwtUtil;
 import com.xueyi.common.core.utils.servlet.ServletUtil;
 import com.xueyi.common.redis.service.RedisService;
 import com.xueyi.gateway.config.properties.IgnoreWhiteProperties;
-import io.jsonwebtoken.Claims;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.server.reactive.ServerHttpRequest;
@@ -48,8 +48,10 @@ public class AuthFilter implements WebFilter {
         String token = ServletUtil.getToken(request);
         if (StrUtil.isEmpty(token)) {
             return unauthorizedResponse(exchange, chain, isWhites, "令牌不能为空");
+        } else if (!JwtUtil.verify(token)) {
+            return unauthorizedResponse(exchange, chain, isWhites, "令牌已过期或验证不正确");
         }
-        Claims claims;
+        Jwt claims;
         try {
             claims = JwtUtil.parseToken(token);
         } catch (Exception e) {

@@ -1,7 +1,7 @@
 package com.xueyi.auth.service;
 
+import com.xueyi.common.core.utils.jwt.Jwt;
 import com.xueyi.common.core.web.model.BaseLoginUser;
-import io.jsonwebtoken.Claims;
 
 /**
  * 日志记录 服务层
@@ -48,6 +48,6 @@ public interface ILoginLogService {
      * @param status      状态
      * @param message     消息内容
      */
-    void recordLoginInfo(Claims claims, String status, String message);
+    void recordLoginInfo(Jwt claims, String status, String message);
 
 }

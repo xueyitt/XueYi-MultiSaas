@@ -7,13 +7,13 @@ import com.xueyi.common.core.constant.basic.SecurityConstants;
 import com.xueyi.common.core.constant.basic.TenantConstants;
 import com.xueyi.common.core.utils.core.StrUtil;
 import com.xueyi.common.core.utils.ip.IpUtil;
+import com.xueyi.common.core.utils.jwt.Jwt;
 import com.xueyi.common.core.utils.jwt.JwtUtil;
 import com.xueyi.common.core.utils.servlet.ServletUtil;
 import com.xueyi.common.core.web.model.BaseLoginUser;
 import com.xueyi.system.api.log.domain.dto.SysLoginLogDto;
 import com.xueyi.system.api.log.feign.RemoteLogService;
 import com.xueyi.system.api.model.LoginUser;
-import io.jsonwebtoken.Claims;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
@@ -78,7 +78,7 @@ public class LoginLogServiceImpl implements ILoginLogService {
      * @param message 消息内容
      */
     @Override
-    public void recordLoginInfo(Claims claims, String status, String message) {
+    public void recordLoginInfo(Jwt claims, String status, String message) {
         String accountTypeStr = JwtUtil.getAccountType(claims);
         if (StrUtil.isBlank(accountTypeStr)) {
             return;

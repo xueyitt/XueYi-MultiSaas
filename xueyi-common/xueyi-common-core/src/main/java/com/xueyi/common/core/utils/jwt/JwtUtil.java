@@ -1,15 +1,16 @@
 package com.xueyi.common.core.utils.jwt;
 
+import cn.hutool.jwt.JWT;
+import cn.hutool.jwt.JWTUtil;
+import cn.hutool.jwt.signers.JWTSigner;
+import cn.hutool.jwt.signers.JWTSignerUtil;
 import com.xueyi.common.core.constant.basic.SecurityConstants;
 import com.xueyi.common.core.constant.basic.TokenConstants;
 import com.xueyi.common.core.utils.core.ConvertUtil;
 import com.xueyi.common.core.utils.core.StrUtil;
-import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
-import io.jsonwebtoken.security.Keys;
 
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * Jwt工具类
@@ -21,13 +22,23 @@ public class JwtUtil {
     public static String secret = TokenConstants.SECRET;
 
     /**
+     * 验证令牌
+     *
+     * @param token 令牌
+     * @return 验证结果
+     */
+    public static boolean verify(String token) {
+        return JWTUtil.verify(token, secret.getBytes());
+    }
+
+    /**
      * 从令牌中获取数据声明
      *
      * @param token 令牌
      * @return 数据声明
      */
-    public static Claims parseToken(String token) {
-        return Jwts.parser().setSigningKey(Keys.hmacShaKeyFor(secret.getBytes())).build().parseClaimsJws(token).getBody();
+    public static Jwt parseToken(String token) {
+        return new Jwt(JWT.of(token));
     }
 
     /**
@@ -37,7 +48,11 @@ public class JwtUtil {
      * @return 令牌
      */
     public static String createToken(Map<String, Object> claims) {
-        return Jwts.builder().setClaims(claims).signWith(Keys.hmacShaKeyFor(secret.getBytes()), SignatureAlgorithm.HS512).compact();
+        JWTSigner signer = JWTSignerUtil.hs512(secret.getBytes());
+        return JWT.create()
+                .addPayloads(claims)
+                .setSigner(signer)
+                .sign();
     }
 
     /**
@@ -48,7 +63,7 @@ public class JwtUtil {
      */
 
     public static String getEnterpriseId(String token) {
-        Claims claims = parseToken(token);
+        Jwt claims = parseToken(token);
         return getEnterpriseId(claims);
     }
 
@@ -58,7 +73,7 @@ public class JwtUtil {
      * @param claims 身份信息
      * @return 企业Id
      */
-    public static String getEnterpriseId(Claims claims) {
+    public static String getEnterpriseId(Jwt claims) {
         return getValue(claims, SecurityConstants.BaseSecurity.ENTERPRISE_ID.getCode());
     }
 
@@ -69,7 +84,7 @@ public class JwtUtil {
      * @return 企业账号
      */
     public static String getEnterpriseName(String token) {
-        Claims claims = parseToken(token);
+        Jwt claims = parseToken(token);
         return getEnterpriseName(claims);
     }
 
@@ -79,7 +94,7 @@ public class JwtUtil {
      * @param claims 身份信息
      * @return 企业账号
      */
-    public static String getEnterpriseName(Claims claims) {
+    public static String getEnterpriseName(Jwt claims) {
         return getValue(claims, SecurityConstants.BaseSecurity.ENTERPRISE_NAME.getCode());
     }
 
@@ -90,7 +105,7 @@ public class JwtUtil {
      * @return 企业类型
      */
     public static String getIsLessor(String token) {
-        Claims claims = parseToken(token);
+        Jwt claims = parseToken(token);
         return getIsLessor(claims);
     }
 
@@ -100,7 +115,7 @@ public class JwtUtil {
      * @param claims 身份信息
      * @return 企业类型
      */
-    public static String getIsLessor(Claims claims) {
+    public static String getIsLessor(Jwt claims) {
         return getValue(claims, SecurityConstants.BaseSecurity.IS_LESSOR.getCode());
     }
 
@@ -111,7 +126,7 @@ public class JwtUtil {
      * @return 用户Id
      */
     public static String getUserId(String token) {
-        Claims claims = parseToken(token);
+        Jwt claims = parseToken(token);
         return getUserId(claims);
     }
 
@@ -121,7 +136,7 @@ public class JwtUtil {
      * @param claims 身份信息
      * @return 用户Id
      */
-    public static String getUserId(Claims claims) {
+    public static String getUserId(Jwt claims) {
         return getValue(claims, SecurityConstants.BaseSecurity.USER_ID.getCode());
     }
 
@@ -132,7 +147,7 @@ public class JwtUtil {
      * @return 用户账号
      */
     public static String getUserName(String token) {
-        Claims claims = parseToken(token);
+        Jwt claims = parseToken(token);
         return getUserName(claims);
     }
 
@@ -142,7 +157,7 @@ public class JwtUtil {
      * @param claims 身份信息
      * @return 用户账号
      */
-    public static String getUserName(Claims claims) {
+    public static String getUserName(Jwt claims) {
         return getValue(claims, SecurityConstants.BaseSecurity.USER_NAME.getCode());
     }
 
@@ -153,7 +168,7 @@ public class JwtUtil {
      * @return 用户账号
      */
     public static String getNickName(String token) {
-        Claims claims = parseToken(token);
+        Jwt claims = parseToken(token);
         return getNickName(claims);
     }
 
@@ -163,7 +178,7 @@ public class JwtUtil {
      * @param claims 身份信息
      * @return 用户账号
      */
-    public static String getNickName(Claims claims) {
+    public static String getNickName(Jwt claims) {
         return getValue(claims, SecurityConstants.BaseSecurity.NICK_NAME.getCode());
     }
 
@@ -174,7 +189,7 @@ public class JwtUtil {
      * @return 用户类型
      */
     public static String getUserType(String token) {
-        Claims claims = parseToken(token);
+        Jwt claims = parseToken(token);
         return getUserType(claims);
     }
 
@@ -184,7 +199,7 @@ public class JwtUtil {
      * @param claims 身份信息
      * @return 用户类型
      */
-    public static String getUserType(Claims claims) {
+    public static String getUserType(Jwt claims) {
         return getValue(claims, SecurityConstants.BaseSecurity.USER_TYPE.getCode());
     }
 
@@ -195,7 +210,7 @@ public class JwtUtil {
      * @return 账户类型
      */
     public static String getAccountType(String token) {
-        Claims claims = parseToken(token);
+        Jwt claims = parseToken(token);
         return getAccountType(claims);
     }
 
@@ -205,7 +220,7 @@ public class JwtUtil {
      * @param claims 身份信息
      * @return 账户类型
      */
-    public static String getAccountType(Claims claims) {
+    public static String getAccountType(Jwt claims) {
         return getValue(claims, SecurityConstants.BaseSecurity.ACCOUNT_TYPE.getCode());
     }
 
@@ -216,7 +231,7 @@ public class JwtUtil {
      * @return 源策略组Id
      */
     public static String getStrategyId(String token) {
-        Claims claims = parseToken(token);
+        Jwt claims = parseToken(token);
         return getStrategyId(claims);
     }
 
@@ -226,7 +241,7 @@ public class JwtUtil {
      * @param claims 身份信息
      * @return 源策略组Id
      */
-    public static String getStrategyId(Claims claims) {
+    public static String getStrategyId(Jwt claims) {
         return getValue(claims, SecurityConstants.BaseSecurity.STRATEGY_ID.getCode());
     }
 
@@ -237,7 +252,7 @@ public class JwtUtil {
      * @return 租户策略源
      */
     public static String getSourceName(String token) {
-        Claims claims = parseToken(token);
+        Jwt claims = parseToken(token);
         return getSourceName(claims);
     }
 
@@ -247,7 +262,7 @@ public class JwtUtil {
      * @param claims 身份信息
      * @return 租户策略源
      */
-    public static String getSourceName(Claims claims) {
+    public static String getSourceName(Jwt claims) {
         return getValue(claims, SecurityConstants.BaseSecurity.SOURCE_NAME.getCode());
     }
 
@@ -258,7 +273,7 @@ public class JwtUtil {
      * @return 用户令牌
      */
     public static String getUserKey(String token) {
-        Claims claims = parseToken(token);
+        Jwt claims = parseToken(token);
         return getUserKey(claims);
     }
 
@@ -268,7 +283,7 @@ public class JwtUtil {
      * @param claims 身份信息
      * @return 用户令牌
      */
-    public static String getUserKey(Claims claims) {
+    public static String getUserKey(Jwt claims) {
         String accessToken = getValue(claims, SecurityConstants.BaseSecurity.REFRESH_TOKEN.getCode());
         if (StrUtil.isNotEmpty(accessToken) && StrUtil.startWith(accessToken, TokenConstants.PREFIX)) {
             return StrUtil.replaceFirst(accessToken, TokenConstants.PREFIX, StrUtil.EMPTY);
@@ -283,7 +298,7 @@ public class JwtUtil {
      * @return 平台应用Id
      */
     public static String getAppId(String token) {
-        Claims claims = parseToken(token);
+        Jwt claims = parseToken(token);
         return getAppId(claims);
     }
 
@@ -293,7 +308,7 @@ public class JwtUtil {
      * @param claims 身份信息
      * @return 平台应用Id
      */
-    public static String getAppId(Claims claims) {
+    public static String getAppId(Jwt claims) {
         return getValue(claims, SecurityConstants.MemberSecurity.APP_ID.getCode());
     }
 
@@ -304,7 +319,7 @@ public class JwtUtil {
      * @return 访问令牌
      */
     public static String getAccessKey(String token) {
-        Claims claims = parseToken(token);
+        Jwt claims = parseToken(token);
         return getUserKey(claims);
     }
 
@@ -314,7 +329,7 @@ public class JwtUtil {
      * @param claims 身份信息
      * @return 访问令牌
      */
-    public static String getAccessKey(Claims claims) {
+    public static String getAccessKey(Jwt claims) {
         return getValue(claims, SecurityConstants.BaseSecurity.ACCESS_TOKEN.getCode());
     }
 
@@ -325,7 +340,11 @@ public class JwtUtil {
      * @param key    键
      * @return 值
      */
-    public static String getValue(Claims claims, String key) {
-        return ConvertUtil.toStr(claims.get(key), StrUtil.EMPTY);
+    public static String getValue(Jwt claims, String key) {
+        return Optional.ofNullable(claims)
+                .map(Jwt::getJwt)
+                .map(item -> item.getPayload(key))
+                .map(ConvertUtil::toStr)
+                .orElse(StrUtil.EMPTY);
     }
 }

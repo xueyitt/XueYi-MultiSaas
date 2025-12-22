@@ -1,7 +1,6 @@
 package com.xueyi.common.core.utils.jwt;
 
 import com.xueyi.common.core.constant.basic.SecurityConstants;
-import io.jsonwebtoken.Claims;
 
 /**
  * Jwt工具类 | 会员端
@@ -17,7 +16,7 @@ public class JwtMemberUtil extends JwtUtil {
      * @return 平台应用Id
      */
     public static String getApplicationId(String token) {
-        Claims claims = parseToken(token);
+        Jwt claims = parseToken(token);
         return getApplicationId(claims);
     }
 
@@ -27,7 +26,7 @@ public class JwtMemberUtil extends JwtUtil {
      * @param claims 身份信息
      * @return 平台应用Id
      */
-    public static String getApplicationId(Claims claims) {
+    public static String getApplicationId(Jwt claims) {
         return getValue(claims, SecurityConstants.MemberSecurity.APPLICATION_ID.getCode());
     }
 
@@ -38,7 +37,7 @@ public class JwtMemberUtil extends JwtUtil {
      * @return 应用AppId
      */
     public static String getAppId(String token) {
-        Claims claims = parseToken(token);
+        Jwt claims = parseToken(token);
         return getAppId(claims);
     }
 
@@ -48,7 +47,7 @@ public class JwtMemberUtil extends JwtUtil {
      * @param claims 身份信息
      * @return 应用AppId
      */
-    public static String getAppId(Claims claims) {
+    public static String getAppId(Jwt claims) {
         return getValue(claims, SecurityConstants.MemberSecurity.APP_ID.getCode());
     }
 
@@ -59,7 +58,7 @@ public class JwtMemberUtil extends JwtUtil {
      * @return 用户OpenId
      */
     public static String getOpenId(String token) {
-        Claims claims = parseToken(token);
+        Jwt claims = parseToken(token);
         return getOpenId(claims);
     }
 
@@ -69,7 +68,7 @@ public class JwtMemberUtil extends JwtUtil {
      * @param claims 身份信息
      * @return 用户OpenId
      */
-    public static String getOpenId(Claims claims) {
+    public static String getOpenId(Jwt claims) {
         return getValue(claims, SecurityConstants.MemberSecurity.OPEN_ID.getCode());
     }
 }
