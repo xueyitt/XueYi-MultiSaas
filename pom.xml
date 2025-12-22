@@ -17,32 +17,31 @@
         <xueyi.version>3.6.1</xueyi.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven-compiler-plugin.version>3.14.0</maven-compiler-plugin.version>
-        <maven-surefire-plugin.version>3.5.2</maven-surefire-plugin.version>
-        <flatten-maven-plugin.version>1.6.0</flatten-maven-plugin.version>
+        <maven-surefire-plugin.version>3.5.3</maven-surefire-plugin.version>
+        <flatten-maven-plugin.version>1.7.2</flatten-maven-plugin.version>
         <java.version>17</java.version>
         <!--        <java.version>21</java.version>-->
-        <spring-boot.version>3.5.0</spring-boot.version>
+        <spring-boot.version>3.5.8</spring-boot.version>
         <spring-cloud.version>2025.0.0</spring-cloud.version>
         <spring-cloud-alibaba.version>2023.0.3.3</spring-cloud-alibaba.version>
-        <spring-boot-admin.version>3.5.0</spring-boot-admin.version>
-        <mybatis-plus.version>3.5.12</mybatis-plus.version>
-        <mybatis-plus-jsqlparser.version>3.5.12</mybatis-plus-jsqlparser.version>
-        <mybatis-plus-join.version>1.5.3</mybatis-plus-join.version>
-        <pagehelper.version>6.1.0</pagehelper.version>
+        <spring-boot-admin.version>3.5.6</spring-boot-admin.version>
+        <mybatis-plus.version>3.5.15</mybatis-plus.version>
+        <mybatis-plus-join.version>1.5.5</mybatis-plus-join.version>
+        <pagehelper.version>6.1.1</pagehelper.version>
         <knife-springdoc.version>4.5.0</knife-springdoc.version>
         <knife-swagger.version>2.2.27</knife-swagger.version>
-        <rocket-mq.version>2.3.1</rocket-mq.version>
-        <redisson.version>3.41.0</redisson.version>
+        <rocket-mq.version>2.3.4</rocket-mq.version>
+        <redisson.version>3.52.0</redisson.version>
         <tobato.version>1.27.2</tobato.version>
         <kaptcha.version>2.3.3</kaptcha.version>
         <dynamic-ds.version>4.3.1</dynamic-ds.version>
         <commons-io.version>2.18.0</commons-io.version>
-        <velocity.version>2.4</velocity.version>
+        <velocity.version>2.4.1</velocity.version>
         <fastjson2.version>2.0.53</fastjson2.version>
         <minio.version>8.5.1</minio.version>
         <poi.version>5.2.5</poi.version>
-        <hutool.version>5.8.38</hutool.version>
-        <lombok.version>1.18.36</lombok.version>
+        <hutool.version>5.8.41</hutool.version>
+        <lombok.version>1.18.42</lombok.version>
         <mapstruct.version>1.6.3</mapstruct.version>
         <mqtt-paho.version>1.2.5</mqtt-paho.version>
         <lombok-mapstruct-binding.version>0.2.0</lombok-mapstruct-binding.version>
