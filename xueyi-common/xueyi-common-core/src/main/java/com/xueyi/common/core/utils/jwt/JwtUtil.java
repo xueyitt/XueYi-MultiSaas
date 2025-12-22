@@ -6,6 +6,7 @@ import cn.hutool.jwt.signers.JWTSigner;
 import cn.hutool.jwt.signers.JWTSignerUtil;
 import com.xueyi.common.core.constant.basic.SecurityConstants;
 import com.xueyi.common.core.constant.basic.TokenConstants;
+import com.xueyi.common.core.properties.SecretProperties;
 import com.xueyi.common.core.utils.core.ConvertUtil;
 import com.xueyi.common.core.utils.core.StrUtil;
 
@@ -19,8 +20,6 @@ import java.util.Optional;
  */
 public class JwtUtil {
 
-    public static String secret = TokenConstants.SECRET;
-
     /**
      * 验证令牌
      *
@@ -28,7 +27,7 @@ public class JwtUtil {
      * @return 验证结果
      */
     public static boolean verify(String token) {
-        return JWTUtil.verify(token, secret.getBytes());
+        return JWTUtil.verify(token, SecretProperties.getToken().getBytes());
     }
 
     /**
@@ -48,7 +47,7 @@ public class JwtUtil {
      * @return 令牌
      */
     public static String createToken(Map<String, Object> claims) {
-        JWTSigner signer = JWTSignerUtil.hs512(secret.getBytes());
+        JWTSigner signer = JWTSignerUtil.hs512(SecretProperties.getToken().getBytes());
         return JWT.create()
                 .addPayloads(claims)
                 .setSigner(signer)
