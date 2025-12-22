@@ -149,7 +149,7 @@
             <dependency>
                 <groupId>com.baomidou</groupId>
                 <artifactId>mybatis-plus-jsqlparser</artifactId>
-                <version>${mybatis-plus-jsqlparser.version}</version>
+                <version>${mybatis-plus.version}</version>
             </dependency>
 
             <!-- MyBatis 联表查询 -->
