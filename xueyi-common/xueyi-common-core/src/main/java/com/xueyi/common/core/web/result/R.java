@@ -15,19 +15,22 @@ import java.io.Serializable;
 @Data
 public class R<T> implements Serializable {
 
+    @Serial
+    private static final long serialVersionUID = 1L;
+
     /** 成功 */
     public static final int SUCCESS = Constants.SUCCESS;
 
     /** 失败 */
     public static final int FAIL = Constants.FAIL;
 
-    @Serial
-    private static final long serialVersionUID = 1L;
-
+    /** 状态码 */
     private int code;
 
+    /** 提示信息 */
     private String msg;
 
+    /** 数据 */
     private T data;
 
     public static R<Boolean> success(Integer rows) {
