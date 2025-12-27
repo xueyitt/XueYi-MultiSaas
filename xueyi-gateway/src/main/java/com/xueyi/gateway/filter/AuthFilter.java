@@ -48,12 +48,14 @@ public class AuthFilter implements WebFilter {
         String token = ServletUtil.getToken(request);
         if (StrUtil.isEmpty(token)) {
             return unauthorizedResponse(exchange, chain, isWhites, "令牌不能为空");
-        } else if (!JwtUtil.verify(token)) {
-            return unauthorizedResponse(exchange, chain, isWhites, "令牌已过期或验证不正确");
         }
         Jwt claims;
         try {
-            claims = JwtUtil.parseToken(token);
+            if (JwtUtil.verify(token)) {
+                claims = JwtUtil.parseToken(token);
+            } else {
+                return unauthorizedResponse(exchange, chain, isWhites, "令牌已过期或验证不正确");
+            }
         } catch (Exception e) {
             return unauthorizedResponse(exchange, chain, isWhites, "令牌已过期或验证不正确");
         }
