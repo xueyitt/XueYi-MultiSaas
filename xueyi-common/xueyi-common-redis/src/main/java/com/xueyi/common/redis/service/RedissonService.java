@@ -23,8 +23,8 @@ import java.util.function.Supplier;
  *
  * @author xueyi
  */
-@Getter
 @Slf4j
+@Getter
 @Component
 public class RedissonService {
 
@@ -70,20 +70,20 @@ public class RedissonService {
      * @param errorConsumer 异常执行
      */
     public <T> T lockFun(String lockCode, Supplier<T> supplier, Consumer<Exception> errorConsumer) {
-        return lockFun(lockCode, supplier, NumberUtil.Five, NumberUtil.Sixty, TimeUnit.MINUTES, errorConsumer);
+        return lockFun(lockCode, supplier, NumberUtil.Five, -1L, TimeUnit.MINUTES, errorConsumer);
     }
 
     /**
      * 分布式锁方法 | Supplier
      *
-     * @param lockCode    锁编码
-     * @param supplier    SupplierFun
-     * @param executeTime 单次执行时间
-     * @param waitTime    最长等待时间
-     * @param timeUnit    时间类型
+     * @param lockCode  锁编码
+     * @param supplier  SupplierFun
+     * @param waitTime  最长等待时间
+     * @param leaseTime 最长锁定时间
+     * @param timeUnit  时间类型
      */
-    public <T> T lockFun(String lockCode, Supplier<T> supplier, long executeTime, long waitTime, TimeUnit timeUnit) {
-        return lockFun(lockCode, supplier, executeTime, waitTime, timeUnit, null);
+    public <T> T lockFun(String lockCode, Supplier<T> supplier, long waitTime, long leaseTime, TimeUnit timeUnit) {
+        return lockFun(lockCode, supplier, waitTime, leaseTime, timeUnit, null);
     }
 
     /**
@@ -91,16 +91,16 @@ public class RedissonService {
      *
      * @param lockCode      锁编码
      * @param supplier      SupplierFun
-     * @param executeTime   单次执行时间
      * @param waitTime      最长等待时间
+     * @param leaseTime     最长锁定时间
      * @param timeUnit      时间类型
      * @param errorConsumer 异常执行
      */
-    public <T> T lockFun(String lockCode, Supplier<T> supplier, long executeTime, long waitTime, TimeUnit timeUnit, Consumer<Exception> errorConsumer) {
+    public <T> T lockFun(String lockCode, Supplier<T> supplier, long waitTime, long leaseTime, TimeUnit timeUnit, Consumer<Exception> errorConsumer) {
         RLock lock = null;
         try {
             lock = client.getLock(lockStr + lockCode);
-            boolean tryLock = lock.tryLock(executeTime, waitTime, timeUnit);
+            boolean tryLock = lock.tryLock(waitTime, leaseTime, timeUnit);
             if (tryLock) {
                 return supplier.get();
             }
@@ -139,20 +139,20 @@ public class RedissonService {
      * @param errorConsumer 异常执行
      */
     public void lockFun(String lockCode, Runnable runnable, Consumer<Exception> errorConsumer) {
-        lockFun(lockCode, runnable, NumberUtil.Five, NumberUtil.Sixty, TimeUnit.MINUTES, errorConsumer);
+        lockFun(lockCode, runnable, NumberUtil.Five, -1L, TimeUnit.MINUTES, errorConsumer);
     }
 
     /**
      * 分布式锁方法 | Runnable
      *
-     * @param lockCode    锁编码
-     * @param runnable    RunnableFun
-     * @param executeTime 单次执行时间
-     * @param waitTime    最长等待时间
-     * @param timeUnit    时间类型
+     * @param lockCode  锁编码
+     * @param runnable  RunnableFun
+     * @param waitTime  最长等待时间
+     * @param leaseTime 最长锁定时间
+     * @param timeUnit  时间类型
      */
-    public void lockFun(String lockCode, Runnable runnable, long executeTime, long waitTime, TimeUnit timeUnit) {
-        lockFun(lockCode, runnable, executeTime, waitTime, timeUnit, null);
+    public void lockFun(String lockCode, Runnable runnable, long waitTime, long leaseTime, TimeUnit timeUnit) {
+        lockFun(lockCode, runnable, waitTime, leaseTime, timeUnit, null);
     }
 
     /**
@@ -160,16 +160,16 @@ public class RedissonService {
      *
      * @param lockCode      锁编码
      * @param runnable      RunnableFun
-     * @param executeTime   单次执行时间
      * @param waitTime      最长等待时间
+     * @param leaseTime     最长锁定时间
      * @param timeUnit      时间类型
      * @param errorConsumer 异常执行
      */
-    public void lockFun(String lockCode, Runnable runnable, long executeTime, long waitTime, TimeUnit timeUnit, Consumer<Exception> errorConsumer) {
+    public void lockFun(String lockCode, Runnable runnable, long waitTime, long leaseTime, TimeUnit timeUnit, Consumer<Exception> errorConsumer) {
         RLock lock = null;
         try {
             lock = client.getLock(lockStr + lockCode);
-            boolean tryLock = lock.tryLock(executeTime, waitTime, timeUnit);
+            boolean tryLock = lock.tryLock(waitTime, leaseTime, timeUnit);
             if (tryLock) {
                 runnable.run();
             }
