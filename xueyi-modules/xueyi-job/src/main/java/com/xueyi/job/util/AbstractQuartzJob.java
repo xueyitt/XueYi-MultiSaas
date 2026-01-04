@@ -3,6 +3,7 @@ package com.xueyi.job.util;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.date.LocalDateTimeUtil;
 import com.xueyi.common.core.constant.basic.DictConstants;
+import com.xueyi.common.core.constant.basic.TenantConstants;
 import com.xueyi.common.core.context.SecurityContextHolder;
 import com.xueyi.common.core.utils.ExceptionUtil;
 import com.xueyi.common.core.utils.core.ArrayUtil;
@@ -33,6 +34,15 @@ public abstract class AbstractQuartzJob implements Job {
 
     /** 线程本地变量 */
     private static final ThreadLocal<LocalDateTime> threadLocal = new ThreadLocal<>();
+
+    protected RemoteJobLogService remoteJobLogService;
+
+    protected RemoteJobLogService getRemoteJobLogService() {
+        if (ObjectUtil.isNull(remoteJobLogService)) {
+            remoteJobLogService = SpringUtil.getBean(RemoteJobLogService.class);
+        }
+        return remoteJobLogService;
+    }
 
     @Override
     public void execute(JobExecutionContext context) throws JobExecutionException {
@@ -82,10 +92,10 @@ public abstract class AbstractQuartzJob implements Job {
         jobLog.setStartTime(startTime);
         jobLog.setStopTime(LocalDateTime.now());
         Duration between = LocalDateTimeUtil.between(jobLog.getStartTime(), jobLog.getStopTime());
-        if(StrUtil.isNotBlank(job.getResult())) {
-            jobLog.setJobMessage(StrUtil.format("任务耗时：{} 总共耗时：{}毫秒；\n执行结果：{}",jobLog.getName(), between.toMillis(), job.getResult()));
-        }else {
-            jobLog.setJobMessage(StrUtil.format("{} 总共耗时：{}毫秒",jobLog.getName(), between.toMillis()));
+        if (StrUtil.isNotBlank(job.getResult())) {
+            jobLog.setJobMessage(StrUtil.format("任务耗时：{} 总共耗时：{}毫秒；\n执行结果：{}", jobLog.getName(), between.toMillis(), job.getResult()));
+        } else {
+            jobLog.setJobMessage(StrUtil.format("{} 总共耗时：{}毫秒", jobLog.getName(), between.toMillis()));
         }
         if (e != null) {
             jobLog.setStatus(DictConstants.DicStatus.FAIL.getCode());
@@ -103,7 +113,15 @@ public abstract class AbstractQuartzJob implements Job {
                 .map(Long::valueOf)
                 .orElse(null);
         // 写入数据库当中
-        SecurityContextHolder.setEnterpriseIdFun(enterpriseId, () -> SpringUtil.getBean(RemoteJobLogService.class).addInner(jobLog), ObjectUtil.isNotNull(enterpriseId));
+        if (ObjectUtil.isNotNull(enterpriseId)) {
+            SecurityContextHolder.setEnterpriseIdFun(enterpriseId, () -> {
+                getRemoteJobLogService().addInner(jobLog);
+            });
+        } else {
+            SecurityContextHolder.setSourceNameFun(TenantConstants.Source.SLAVE.getCode(), () -> {
+                getRemoteJobLogService().addInner(jobLog);
+            });
+        }
     }
 
     /**
