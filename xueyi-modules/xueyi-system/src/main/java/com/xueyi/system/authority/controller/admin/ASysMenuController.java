@@ -51,9 +51,9 @@ public class ASysMenuController extends BSysMenuController {
     @Resource
     private TokenUserService tokenService;
 
+    @GetMapping("/getRouters")
     @Operation(summary = "获取路由信息")
-    @GetMapping("/getRouters/{moduleId}")
-    public AjaxResult getMultiRouters(@PathVariable Long moduleId, @RequestParam(required = false) String version) {
+    public AjaxResult getRouters(@RequestParam Long moduleId, @RequestParam(required = false) String version) {
         String cacheKey = StrUtil.format("{}-{}", moduleId, version);
         Map<String, Object> menuMap = Optional.ofNullable(tokenService.getMenuRoute()).orElseGet(HashMap::new);
         Object routeTree = Optional.ofNullable(menuMap.get(cacheKey))
@@ -61,7 +61,12 @@ public class ASysMenuController extends BSysMenuController {
                     DataScope dataScope = SecurityUserUtils.getDataScope();
                     if (CollUtil.isNotEmpty(dataScope.getMenuIds())) {
                         List<SysMenuDto> menus = baseService.getRoutes(moduleId, version, dataScope.getMenuIds());
-                        menuMap.put(cacheKey, MRouteUtils.buildMenus(TreeUtil.buildTree(menus)));
+                        // 2.0版本默认未传版本号
+                        if(StrUtil.isBlank(version)) {
+                            menuMap.put(cacheKey, MRouteUtils.buildMenus(TreeUtil.buildTree(menus)));
+                        } else {
+                            menuMap.put(cacheKey, RouteUtil.buildMenus(TreeUtil.buildTree(menus)));
+                        }
                     } else {
                         menuMap.put(cacheKey, new ArrayList<>());
                     }
@@ -76,26 +81,6 @@ public class ASysMenuController extends BSysMenuController {
     public AjaxResult getModuleRouteURL(@RequestParam(required = false) String version) {
         List<SysMenuDto> menuList = baseService.selectListToCurrentLoginUser(version);
         return success(RouteUtil.buildMenuRouteMap(menuList));
-    }
-
-    @GetMapping("/getV5Routers")
-    @Operation(summary = "获取路由信息")
-    public AjaxResult getRouters(@RequestParam Long moduleId, @RequestParam(required = false) String version) {
-        String cacheKey = StrUtil.format("{}-{}", moduleId, version);
-        Map<String, Object> menuMap = Optional.ofNullable(tokenService.getMenuRoute()).orElseGet(HashMap::new);
-        Object routeTree = Optional.ofNullable(menuMap.get(cacheKey))
-                .orElseGet(() -> {
-                    DataScope dataScope = SecurityUserUtils.getDataScope();
-                    if (CollUtil.isNotEmpty(dataScope.getMenuIds())) {
-                        List<SysMenuDto> menus = baseService.getRoutes(moduleId, version, dataScope.getMenuIds());
-                        menuMap.put(cacheKey, RouteUtil.buildMenus(TreeUtil.buildTree(menus)));
-                    } else {
-                        menuMap.put(cacheKey, new ArrayList<>());
-                    }
-                    tokenService.setMenuRoute(menuMap);
-                    return menuMap.get(cacheKey);
-                });
-        return success(routeTree);
     }
 
     @Override
