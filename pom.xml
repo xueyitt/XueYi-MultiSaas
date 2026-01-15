@@ -49,6 +49,7 @@
         <sms4j.version>3.2.0</sms4j.version>
         <opencv.version>4.11.0</opencv.version>
         <docker-maven-plugin.version>0.46.0</docker-maven-plugin.version>
+        <liquibase.version>5.0.1</liquibase.version>
     </properties>
 
     <profiles>
@@ -58,7 +59,7 @@
                 <!-- 环境标识，需要与配置文件的名称相对应 -->
                 <profiles.active>dev</profiles.active>
                 <!-- Nacos地址  -->
-                <nacos.host>localhost</nacos.host>
+                <nacos.host>192.168.31.200</nacos.host>
                 <!-- Nacos端口  -->
                 <nacos.port>8848</nacos.port>
                 <!-- Nacos命名空间  -->
@@ -303,6 +304,16 @@
                 <artifactId>sms4j-spring-boot-starter</artifactId>
                 <version>${sms4j.version}</version>
             </dependency>
+
+            <!-- Liquibase（用于管理数据库版本，跟踪、管理和应用数据库变化） -->
+            <dependency>
+                <groupId>org.liquibase</groupId>
+                <artifactId>liquibase-core</artifactId>
+                <version>${liquibase.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
 
         </dependencies>
     </dependencyManagement>

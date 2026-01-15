@@ -1,6 +1,10 @@
--- ----------------------------
+-- liquibase formatted sql
+
+-- changeset Kevin:1
+-- comment 初始化表数据
 -- 1、存储每一个已配置的 jobDetail 的详细信息
 -- ----------------------------
+USE `xy-cloud`;
 DROP TABLE IF EXISTS QRTZ_JOB_DETAILS;
 CREATE TABLE QRTZ_JOB_DETAILS (
     SCHED_NAME           VARCHAR(120)    NOT NULL            COMMENT '调度名称',
