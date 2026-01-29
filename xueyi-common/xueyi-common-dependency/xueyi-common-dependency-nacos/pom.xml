@@ -27,12 +27,6 @@
         <dependency>
             <groupId>com.alibaba.cloud</groupId>
             <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
-            <exclusions>
-                <exclusion>
-                    <groupId>com.alibaba.nacos</groupId>
-                    <artifactId>logback-adapter</artifactId>
-                </exclusion>
-            </exclusions>
         </dependency>
 
         <!-- SpringCloud Alibaba Nacos Config -->

@@ -22,7 +22,6 @@ public interface RemoteJobLogService {
      * @param jobLog       调度日志实体
      * @return 结果
      */
-
     @PostMapping(headers = SecurityConstants.FROM_SOURCE_INNER)
     R<Boolean> addInner(@RequestBody SysJobLogDto jobLog);
 }

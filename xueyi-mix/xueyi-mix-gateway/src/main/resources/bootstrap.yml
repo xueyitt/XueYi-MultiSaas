@@ -7,6 +7,7 @@ nacos:
   host: @nacos.host@
   port: @nacos.port@
   namespace: @nacos.namespace@
+  group: @nacos.group@
   username: @nacos.username@
   password: @nacos.password@
 
@@ -27,15 +28,20 @@ spring:
     active: @profiles.active@
   cloud:
     nacos:
-      server-addr: ${NACOS_HOST:${nacos.host}}:${NACOS_PORT:${nacos.port}}
-      username: ${NACOS_USERNAME:${nacos.username}}
-      password: ${NACOS_PASSWORD:${nacos.password}}
+      # 服务注册
       discovery:
-        # 服务注册地址
+        server-addr: ${NACOS_HOST:${nacos.host}}:${NACOS_PORT:${nacos.port}}
         namespace: ${NACOS_NAMESPACE:${nacos.namespace}}
+        group: ${NACOS_GROUP:${nacos.group}}
+        username: ${NACOS_USERNAME:${nacos.username}}
+        password: ${NACOS_PASSWORD:${nacos.password}}
+      # 配置中心
       config:
-        # 配置中心地址
+        server-addr: ${spring.cloud.nacos.discovery.server-addr}
         namespace: ${spring.cloud.nacos.discovery.namespace}
+        group: ${spring.cloud.nacos.discovery.group}
+        username: ${spring.cloud.nacos.discovery.username}
+        password: ${spring.cloud.nacos.discovery.password}
         # 配置文件格式
         file-extension: yml
     sentinel:
