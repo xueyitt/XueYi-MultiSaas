@@ -32,6 +32,8 @@
 - 请移步右上角  **一键三连** :kissing_heart:
 - QQ群：[![加入QQ群](https://img.shields.io/badge/779343138-blue.svg)](https://jq.qq.com/?_wv=1027&k=zw11JJhj)
 - 若发现bug，请提Issues。
+- 使用步骤创建数据库xy-config xy-cloud  xy-cloud1  将sql目录下的xy_config.sql导入到xy-config库将nacos设置数据库为xy-config，
+在naocs中设置好application-secret-dev.yml中的数据库连接，然后启动Tenant和system模块即可，启动后别忘记修改xy-cloud数据中的te_source的数据信息
 
 ## 预览
 
