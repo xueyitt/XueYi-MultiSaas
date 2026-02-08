@@ -52,3 +52,4 @@ spring:
       - optional:nacos:application-secret-${spring.profiles.active}.yml?refreshEnabled=true
       - optional:nacos:application-datasource-${spring.profiles.active}.yml?refreshEnabled=true
       - optional:nacos:${spring.application.name}-${spring.profiles.active}.yml?refreshEnabled=true
+      - optional:nacos:application-liquibase-${spring.profiles.active}.yml?refreshEnabled=true

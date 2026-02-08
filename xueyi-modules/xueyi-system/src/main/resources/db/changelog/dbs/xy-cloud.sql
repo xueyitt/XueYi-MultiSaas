@@ -1,11 +1,15 @@
-DROP DATABASE IF EXISTS `xy-cloud`;
+--liquibase formatted sql
 
-CREATE DATABASE  `xy-cloud` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+--changeset Kevin:1
+--comment 初始化表数据
 
-SET NAMES utf8mb4;
-SET FOREIGN_KEY_CHECKS = 0;
-
-USE `xy-cloud`;
+-- DROP DATABASE IF EXISTS `xy-cloud`;
+--
+-- CREATE DATABASE  `xy-cloud` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+-- SET NAMES utf8mb4;
+-- SET FOREIGN_KEY_CHECKS = 0;
+--
+-- USE `xy-cloud`;
 
 -- ----------------------------
 -- 1、租户信息表
