@@ -33,6 +33,7 @@
         <dependency>
             <groupId>com.xueyi</groupId>
             <artifactId>xueyi-common-liquibase</artifactId>
+            <version>${xueyi.version}</version>
         </dependency>
     </dependencies>
 
