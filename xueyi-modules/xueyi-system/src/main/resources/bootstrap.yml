@@ -50,4 +50,3 @@ spring:
       # mqtt连接配置（释放并引入xueyi-common-mq-mqtt即启用）
 #      - optional:nacos:application-mq-mqtt-${spring.profiles.active}.yml?refreshEnabled=true
       - optional:nacos:${spring.application.name}-${spring.profiles.active}.yml?refreshEnabled=true
-      - optional:nacos:application-liquibase-${spring.profiles.active}.yml?refreshEnabled=true

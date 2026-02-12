@@ -1,5 +1,6 @@
 package com.xueyi.tenant;
 
+import com.xueyi.common.liquibase.annotation.EnableLiquibase;
 import com.xueyi.common.security.annotation.EnableCustomConfig;
 import com.xueyi.common.security.annotation.EnableResourceServer;
 import com.xueyi.common.security.annotation.EnableRyFeignClients;
@@ -12,6 +13,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  *
  * @author xueyi
  */
+@EnableLiquibase
 @EnableCustomConfig
 @EnableCustomSwagger
 @EnableResourceServer
