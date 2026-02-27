@@ -1,4 +1,4 @@
-package com.xueyi.modules.monitor;
+package com.xueyi.monitor;
 
 import de.codecentric.boot.admin.server.config.EnableAdminServer;
 import org.springframework.boot.SpringApplication;
