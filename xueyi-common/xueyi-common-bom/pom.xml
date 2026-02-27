@@ -151,6 +151,13 @@
                 <artifactId>xueyi-common-mq-kafka</artifactId>
                 <version>${xueyi.version}</version>
             </dependency>
+
+            <!-- 监控模块 - skywalking监控 -->
+            <dependency>
+                <groupId>com.xueyi</groupId>
+                <artifactId>xueyi-common-monitor-skywalking</artifactId>
+                <version>${xueyi.version}</version>
+            </dependency>
         </dependencies>
     </dependencyManagement>
 

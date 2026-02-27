@@ -24,6 +24,7 @@
         <spring-boot.version>3.5.8</spring-boot.version>
         <spring-cloud.version>2025.0.0</spring-cloud.version>
         <spring-cloud-alibaba.version>2025.0.0.0</spring-cloud-alibaba.version>
+        <!--        <spring-cloud-alibaba.version>2023.0.3.3</spring-cloud-alibaba.version>-->
         <spring-boot-admin.version>3.5.6</spring-boot-admin.version>
         <mybatis-plus.version>3.5.15</mybatis-plus.version>
         <mybatis-plus-join.version>1.5.5</mybatis-plus-join.version>
