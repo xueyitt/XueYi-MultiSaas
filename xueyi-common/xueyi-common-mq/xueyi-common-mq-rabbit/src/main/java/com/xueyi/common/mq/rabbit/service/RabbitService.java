@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 /**
- * RabbitMQ消息 工具类
+ * RabbitMQ消息 消息操作类
  *
  * @author xueyi
  **/

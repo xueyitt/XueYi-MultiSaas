@@ -51,7 +51,14 @@ public class RabbitMQConfiguration {
     @Bean
     @SneakyThrows
     public String rabbitMQConnectionFactory() {
-        Optional.ofNullable(rabbitExchangeProperties).map(RabbitExchangeProperties::getExchangeInfos).filter(CollUtil::isNotEmpty).ifPresent(list -> {
+        List<RabbitExchangeProperties.ExchangeInfo> exchangeInfoList = Optional.ofNullable(rabbitExchangeProperties)
+                .map(RabbitExchangeProperties::getExchangeInfos).orElseGet(ArrayList::new);
+        Optional.ofNullable(rabbitExchangeProperties)
+                .map(RabbitExchangeProperties::getExchangeInfoMap)
+                .filter(MapUtil::isNotEmpty)
+                .map(Map::values)
+                .ifPresent(exchangeInfoList::addAll);
+        Optional.of(exchangeInfoList).filter(CollUtil::isNotEmpty).ifPresent(list -> {
             log.info("RabbitMQ连接初始化开始...");
             // 创建连接工厂
             ConnectionFactory factory = new ConnectionFactory();
@@ -91,7 +98,7 @@ public class RabbitMQConfiguration {
                                 Map<String, Object> arguments = MapUtil.isNotEmpty(queueInfo.getParams()) ? queueInfo.getParams() : null;
                                 channel.queueDeclare(queueName, queueInfo.getDurable(), queueInfo.getExclusive(), queueInfo.getAutoDelete(), arguments);
                                 List<String> routingKeyList = Optional.ofNullable(queueInfo.getRoutingKeyList()).orElseGet(ArrayList::new);
-                                if(ObjectUtil.isNotNull(queueInfo.getRoutingKey())) {
+                                if (ObjectUtil.isNotNull(queueInfo.getRoutingKey())) {
                                     routingKeyList.add(queueInfo.getRoutingKey());
                                 }
                                 // 将Queue绑定到Exchange

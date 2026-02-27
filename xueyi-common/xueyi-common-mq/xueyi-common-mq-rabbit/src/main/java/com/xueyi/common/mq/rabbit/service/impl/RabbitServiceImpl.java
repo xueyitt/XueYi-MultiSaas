@@ -20,7 +20,7 @@ import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 
 /**
- * RabbitMQ消息 工具类
+ * RabbitMQ消息 消息操作类实现
  *
  * @author xueyi
  **/
@@ -68,7 +68,7 @@ public class RabbitServiceImpl implements RabbitService {
         long delayInMillis = Optional.ofNullable(timeUnit)
                 .map(unit -> unit.toMillis(delayInTime))
                 .orElse(delayInTime);
-        log.info("发送延时消息：交换机名称：{}，路由键：{}，消息内容：{}，延时时间：{}秒", getEvnPrefix(exchangeName), getEvnPrefix(routingKey), object, delayInTime/1000);
+        log.info("发送延时消息：交换机名称：{}，路由键：{}，消息内容：{}，延时时间：{}秒", getEvnPrefix(exchangeName), getEvnPrefix(routingKey), object, delayInTime / 1000);
         rabbitTemplate.convertAndSend(getEvnPrefix(exchangeName), getEvnPrefix(routingKey), object,
                 message -> {
                     // 设置延时时间（毫秒）
@@ -84,7 +84,7 @@ public class RabbitServiceImpl implements RabbitService {
     public void sendMsg(MqMsgInfo mqMsgInfo) {
         Optional.ofNullable(mqMsgInfo).ifPresent(info -> {
             if (ObjectUtil.isNotNull(info.getDelayTime()) && info.getDelayTime() > 0) {
-                convertAndSendDelayed(info.getExchangeName(), info.getRoutingKey(), info.getMsgInfo(), info.getDelayTime(), 300, ObjectUtil.getObjOrNullElse(info.getTimeUnit(),TimeUnit.SECONDS));
+                convertAndSendDelayed(info.getExchangeName(), info.getRoutingKey(), info.getMsgInfo(), info.getDelayTime(), 300, ObjectUtil.getObjOrNullElse(info.getTimeUnit(), TimeUnit.SECONDS));
             } else {
                 convertAndSend(info.getExchangeName(), info.getRoutingKey(), info.getMsgInfo());
             }

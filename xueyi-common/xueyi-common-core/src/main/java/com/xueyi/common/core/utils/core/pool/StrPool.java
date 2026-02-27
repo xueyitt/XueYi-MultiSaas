@@ -25,4 +25,5 @@ public interface StrPool {
     String ASTERISK = "*";
     String LT = "<";
     String GT = ">";
+    String N_A = "N/A";
 }

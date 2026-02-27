@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 安全配置
+ * RabbitMQ 配置参数
  *
  * @author xueyi
  */
@@ -19,17 +19,17 @@ import java.util.Map;
 @ConfigurationProperties(prefix = "xueyi.mq.rabbit")
 public class RabbitExchangeProperties {
 
-    /** 启动的时候是否开启rabbit */
-    private Boolean isOpen = Boolean.TRUE;
-
     /** 前缀标识 */
     private String prefix = StrUtil.EMPTY;
 
     /** 环境标识 */
     private String evn = StrUtil.EMPTY;
 
-    /** 交换机配置 */
+    /** 交换机配置List（Map、List二选一） */
     private List<ExchangeInfo> exchangeInfos;
+
+    /** 交换机配置Map（Map、List二选一更适配MIX环境） */
+    private Map<String, ExchangeInfo> exchangeInfoMap;
 
     /**
      * 交换机配置

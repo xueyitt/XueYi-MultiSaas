@@ -300,6 +300,7 @@ public class SecurityConstants {
         FROM_SOURCE(SecurityConstants.FROM_SOURCE, "请求来源"),
         ALLOW_LIST("allow-list", "白名单标识"),
         BLOCK_LIST("block-list", "黑名单标识"),
+        TRACE_ID_HEADER("X-Trace-Id", "TraceId"),
         TOKEN("token", "用户唯一标识"),
         ACCESS_TOKEN("access_token", "用户唯一标识 - 访问令牌"),
         REFRESH_TOKEN("refresh_token", "用户唯一标识 - 刷新令牌"),
