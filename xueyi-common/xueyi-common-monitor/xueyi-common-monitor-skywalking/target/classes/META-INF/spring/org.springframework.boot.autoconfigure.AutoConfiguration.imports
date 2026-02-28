@@ -1,3 +1,0 @@
-com.xueyi.common.monitor.skywalking.config.SkyWalkingLogConfig
-com.xueyi.common.monitor.skywalking.config.SkyWalkingWebConfig
-com.xueyi.common.monitor.skywalking.interceptor.TraceIdInterceptor
