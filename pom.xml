@@ -38,7 +38,7 @@
         <dynamic-ds.version>4.3.1</dynamic-ds.version>
         <commons-io.version>2.21.0</commons-io.version>
         <velocity.version>2.4.1</velocity.version>
-        <fastjson2.version>2.0.53</fastjson2.version>
+        <fastjson2.version>2.0.60</fastjson2.version>
         <minio.version>8.5.1</minio.version>
         <poi.version>5.2.5</poi.version>
         <hutool.version>5.8.41</hutool.version>
@@ -49,6 +49,7 @@
         <transmittable-thread-local.version>2.14.5</transmittable-thread-local.version>
         <sms4j.version>3.2.0</sms4j.version>
         <opencv.version>4.11.0</opencv.version>
+        <skywalking.version>9.5.0</skywalking.version>
         <docker-maven-plugin.version>0.46.0</docker-maven-plugin.version>
         <liquibase.version>5.0.1</liquibase.version>
     </properties>
@@ -318,6 +319,20 @@
                 <groupId>org.dromara.sms4j</groupId>
                 <artifactId>sms4j-spring-boot-starter</artifactId>
                 <version>${sms4j.version}</version>
+            </dependency>
+
+            <!-- SkyWalking 工具包 -->
+            <dependency>
+                <groupId>org.apache.skywalking</groupId>
+                <artifactId>apm-toolkit-trace</artifactId>
+                <version>${skywalking.version}</version>
+            </dependency>
+
+            <!-- SkyWalking Logback 集成 -->
+            <dependency>
+                <groupId>org.apache.skywalking</groupId>
+                <artifactId>apm-toolkit-logback-1.x</artifactId>
+                <version>${skywalking.version}</version>
             </dependency>
 
             <!-- Liquibase（用于管理数据库版本，跟踪、管理和应用数据库变化） -->
