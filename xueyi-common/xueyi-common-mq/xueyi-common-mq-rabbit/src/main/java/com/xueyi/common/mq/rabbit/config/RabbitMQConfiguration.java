@@ -2,20 +2,24 @@ package com.xueyi.common.mq.rabbit.config;
 
 import com.rabbitmq.client.Channel;
 import com.rabbitmq.client.Connection;
-import com.rabbitmq.client.ConnectionFactory;
 import com.xueyi.common.core.exception.UtilException;
 import com.xueyi.common.core.utils.core.CollUtil;
 import com.xueyi.common.core.utils.core.MapUtil;
 import com.xueyi.common.core.utils.core.ObjectUtil;
 import com.xueyi.common.core.utils.core.StrUtil;
 import com.xueyi.common.mq.rabbit.config.properties.RabbitExchangeProperties;
+import com.xueyi.common.mq.rabbit.interceptor.MQTraceIdInterceptor;
+import com.xueyi.common.mq.rabbit.interceptor.RabbitMQTraceInterceptor;
 import jakarta.annotation.Resource;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.amqp.rabbit.config.SimpleRabbitListenerContainerFactory;
+import org.springframework.amqp.rabbit.connection.ConnectionFactory;
 import org.springframework.amqp.support.converter.Jackson2JsonMessageConverter;
 import org.springframework.amqp.support.converter.MessageConverter;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.amqp.RabbitProperties;
+import org.springframework.boot.autoconfigure.amqp.SimpleRabbitListenerContainerFactoryConfigurer;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.context.annotation.Bean;
 
@@ -44,6 +48,9 @@ public class RabbitMQConfiguration {
     @Resource
     private RabbitProperties rabbitBaseProperties;
 
+    @Resource
+    private MQTraceIdInterceptor mqTraceIdInterceptor;
+
     /**
      * RabbitMQ连接初始化
      * 注：修改rabbitMQConnectionFactory需要同步修改MQ_RABBIT_INIT_METHOD的方法名
@@ -61,7 +68,7 @@ public class RabbitMQConfiguration {
         Optional.of(exchangeInfoList).filter(CollUtil::isNotEmpty).ifPresent(list -> {
             log.info("RabbitMQ连接初始化开始...");
             // 创建连接工厂
-            ConnectionFactory factory = new ConnectionFactory();
+            com.rabbitmq.client.ConnectionFactory factory = new com.rabbitmq.client.ConnectionFactory();
             list.forEach(item -> {
                 try {
                     String host = StrUtil.isNotBlank(item.getHost()) ? item.getHost() : rabbitBaseProperties.getHost();
@@ -132,5 +139,25 @@ public class RabbitMQConfiguration {
     @Bean
     public MessageConverter createMessageConverter() {
         return new Jackson2JsonMessageConverter();
+    }
+
+    /**
+     * 扩展默认的RabbitListenerContainerFactory，添加TraceId拦截功能
+     * 保持原有Spring Boot自动配置，仅增加拦截器
+     */
+    @Bean
+    public SimpleRabbitListenerContainerFactory rabbitListenerContainerFactory(
+            SimpleRabbitListenerContainerFactoryConfigurer configurer,
+            ConnectionFactory connectionFactory) {
+
+        SimpleRabbitListenerContainerFactory factory = new SimpleRabbitListenerContainerFactory();
+
+        // 使用Spring Boot的自动配置来设置基础参数
+        configurer.configure(factory, connectionFactory);
+
+        // 添加TraceId处理拦截器
+        factory.setAdviceChain(new RabbitMQTraceInterceptor(mqTraceIdInterceptor));
+
+        return factory;
     }
 }

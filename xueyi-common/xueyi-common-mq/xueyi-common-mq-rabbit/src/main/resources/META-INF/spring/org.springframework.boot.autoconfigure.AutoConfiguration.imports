@@ -1,3 +1,5 @@
 com.xueyi.common.mq.rabbit.config.properties.RabbitExchangeProperties
 com.xueyi.common.mq.rabbit.config.RabbitMQConfiguration
 com.xueyi.common.mq.rabbit.service.impl.RabbitServiceImpl
+com.xueyi.common.mq.rabbit.interceptor.MQTraceIdInterceptor
+com.xueyi.common.mq.rabbit.interceptor.RabbitMQTraceInterceptor

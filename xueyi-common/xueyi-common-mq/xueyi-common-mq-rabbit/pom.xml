@@ -28,5 +28,11 @@
             <artifactId>spring-rabbit</artifactId>
         </dependency>
 
+        <!-- 监控模块 - skywalking监控 -->
+        <dependency>
+            <groupId>com.xueyi</groupId>
+            <artifactId>xueyi-common-monitor-skywalking</artifactId>
+        </dependency>
+
     </dependencies>
 </project>

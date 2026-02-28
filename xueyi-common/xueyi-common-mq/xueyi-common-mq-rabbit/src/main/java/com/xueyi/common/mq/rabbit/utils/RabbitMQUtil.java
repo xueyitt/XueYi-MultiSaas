@@ -32,6 +32,7 @@ public class RabbitMQUtil {
             if (ObjectUtil.isNotNull(runnable)) {
                 runnable.run();
             }
+            log.info("【{}】MQ消息处理完成", logTitle);
             channel.basicAck(message.getDeliveryTag(), false);
         } catch (Exception e) {
             log.error("【{}】MQ消息处理失败：{}，报错内容：", logTitle, e.getMessage(), e);
