@@ -25,10 +25,11 @@ WORKDIR /home/xueyi
 COPY ./target/xueyi-modules-job-exec.jar /home/xueyi/xueyi-modules-job.jar
 
 # java附加启动参数
-ENV JAVA_OPTS="-Xms512m -Xmx3g -Duser.timezone=Asia/Shanghai \
+ENV DEFAULT_JAVA_OPTS="-Xms512m -Xmx3g -Duser.timezone=Asia/Shanghai \
 -XX:+HeapDumpOnOutOfMemoryError \
 -XX:HeapDumpPath=/tmp/heapdump.hprof \
 -XX:ErrorFile=/tmp/hs_err_pid%p.log"
+ENV JAVA_OPTS = ""
 
 # 设置skywaliking相关参数
 # skywalking启动开关 默认关闭
@@ -75,7 +76,7 @@ ENV SK_AGENT_LOG_LEVEL=INFO
 #   skywalking.collector.grpc_upstream_timeout              gRPC上游超时时间（秒）
 #   skywalking.collector.max_retry                          最大重试次数
 # ==============================================================================
-ENV JAVA_SKYWALKING_OPTS="\
+ENV DEFAULT_JAVA_SKYWALKING_OPTS="\
 -Dskywalking.agent.sample_n_per_3_secs=200 \
 -Dskywalking.agent.slow_dbt=500 \
 -Dskywalking.agent.span_limit_per_segment=300 \
@@ -101,23 +102,30 @@ ENV JAVA_SKYWALKING_OPTS="\
 -Dskywalking.collector.grpc_upstream_timeout=30 \
 -Dskywalking.collector.max_retry=3 \
 "
+ENV JAVA_SKYWALKING_OPTS=""
 
 # 启动时根据环境变量决定是否启用 SkyWalking agent
 ENTRYPOINT ["/bin/sh", "-c", \
     "if [ \"$SK_SKYWALKING_ENABLE\" = \"true\" ]; then \
         echo '=== SkyWalking Agent 已启用 ==='; \
+        echo \"JAVA_SKYWALKING_OPTS: $DEFAULT_JAVA_SKYWALKING_OPTS $JAVA_SKYWALKING_OPTS\"; \
+        echo \"JAVA_OPTS: $DEFAULT_JAVA_OPTS $JAVA_OPTS\"; \
         java \
         -Dskywalking.enable=$SK_SKYWALKING_ENABLE \
         -javaagent:/skywalking/agent/skywalking-agent.jar \
         -Dskywalking.agent.service_name=[${SK_ACTIVE_ENV}]${SK_AGENT_NAME} \
         -Dskywalking.collector.backend_service=$SK_AGENT_AOP_SERVICE \
         -Dskywalking.logging.level=$SK_AGENT_LOG_LEVEL \
+        ${DEFAULT_JAVA_SKYWALKING_OPTS:+$DEFAULT_JAVA_SKYWALKING_OPTS} \
         ${JAVA_SKYWALKING_OPTS:+$JAVA_SKYWALKING_OPTS} \
+        ${DEFAULT_JAVA_OPTS:+$DEFAULT_JAVA_OPTS} \
         ${JAVA_OPTS:+$JAVA_OPTS} \
         -jar xueyi-modules-job.jar; \
     else \
         echo '=== SkyWalking Agent 已禁用 ==='; \
+        echo \"JAVA_OPTS: $DEFAULT_JAVA_OPTS $JAVA_OPTS\"; \
         java \
+        ${DEFAULT_JAVA_OPTS:+$DEFAULT_JAVA_OPTS} \
         ${JAVA_OPTS:+$JAVA_OPTS} \
         -jar xueyi-modules-job.jar; \
     fi"]
