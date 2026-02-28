@@ -25,6 +25,7 @@
         <module>xueyi-common-mail</module>
         <module>xueyi-common-mq</module>
         <module>xueyi-common-monitor</module>
+        <module>xueyi-common-liquibase</module>
     </modules>
 
     <artifactId>xueyi-common</artifactId>

@@ -52,6 +52,7 @@
         <skywalking.version>9.5.0</skywalking.version>
         <docker-maven-plugin.version>0.46.0</docker-maven-plugin.version>
         <liquibase.version>5.0.1</liquibase.version>
+        <spotless-maven-plugin.version>3.2.1</spotless-maven-plugin.version>
     </properties>
 
     <profiles>
@@ -509,6 +510,7 @@
             <plugin>
                 <groupId>com.diffplug.spotless</groupId>
                 <artifactId>spotless-maven-plugin</artifactId>
+                <version>${spotless-maven-plugin.version}</version>
                 <executions>
                     <execution>
                         <phase>compile</phase>
