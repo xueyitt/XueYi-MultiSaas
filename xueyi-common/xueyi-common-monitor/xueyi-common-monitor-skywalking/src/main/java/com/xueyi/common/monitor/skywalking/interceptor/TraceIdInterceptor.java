@@ -2,9 +2,7 @@ package com.xueyi.common.monitor.skywalking.interceptor;
 
 
 import com.xueyi.common.core.constant.basic.SecurityConstants;
-import com.xueyi.common.core.utils.core.IdUtil;
 import com.xueyi.common.core.utils.core.ObjectUtil;
-import com.xueyi.common.core.utils.core.StrUtil;
 import com.xueyi.common.monitor.skywalking.constant.SkyWalkingConstants;
 import com.xueyi.common.monitor.skywalking.util.SkyWalkingLogUtil;
 import jakarta.servlet.http.HttpServletRequest;
@@ -42,24 +40,14 @@ public class TraceIdInterceptor implements HandlerInterceptor {
         try {
             // 1. 尝试从请求头获取traceId
             String traceId = request.getHeader(SecurityConstants.BaseSecurity.TRACE_ID_HEADER.getCode());
+            // 2. 使用工具类获取或生成traceId
+            traceId = SkyWalkingLogUtil.getOrGenerateTraceId(traceId);
 
-            // 2. 如果请求头没有，尝试从SkyWalking获取
-            if (StrUtil.isEmpty(traceId)) {
-                traceId = SkyWalkingLogUtil.getCurrentTraceId();
-            }
-
-            // 3. 如果SkyWalking也没有，生成一个UUID作为traceId
-            if (!SkyWalkingLogUtil.isValidTraceId(traceId)) {
-                traceId = IdUtil.fastSimpleUUID();
-            }
-
-            // 4. 将traceId放入MDC和响应头
+            // 3. 将traceId放入MDC和响应头
             MDC.put(SkyWalkingConstants.TRACE_ID_MDC_KEY, traceId);
             response.setHeader(SecurityConstants.BaseSecurity.TRACE_ID_HEADER.getCode(), traceId);
-
-            // 5. 记录请求开始
+            // 4. 记录请求开始
             log.info("请求开始: {} {}", request.getMethod(), request.getRequestURI());
-
             return true;
         } catch (Exception e) {
             log.error("TraceIdInterceptor处理失败", e);

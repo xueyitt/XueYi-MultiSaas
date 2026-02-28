@@ -19,6 +19,17 @@ public class StrUtil extends cn.hutool.core.util.StrUtil implements StrPool {
     }
 
     /**
+     * 判断字符串是否与给定的任意一个字符串不相等
+     *
+     * @param str  要比较的字符串
+     * @param strs 要比较的字符串数组
+     * @return 如果与任意一个字符串不相等返回 true，否则返回 false
+     */
+    public static boolean notEqualsAny(CharSequence str, CharSequence... strs) {
+        return !equalsAny(str, strs);
+    }
+
+    /**
      * 判断所有参数是否都等于指定的期望值
      *
      * @param expected 期望值

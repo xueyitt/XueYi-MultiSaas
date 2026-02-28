@@ -7,6 +7,7 @@ import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.Appender;
 import ch.qos.logback.core.encoder.Encoder;
 import ch.qos.logback.core.encoder.LayoutWrappingEncoder;
+import com.xueyi.common.core.utils.core.IdUtil;
 import com.xueyi.common.core.utils.core.ObjectUtil;
 import com.xueyi.common.core.utils.core.StrUtil;
 import com.xueyi.common.monitor.skywalking.constant.SkyWalkingConstants;
@@ -111,6 +112,29 @@ public class SkyWalkingLogUtil {
             log.error("【skywalking初始化】检查日志上传状态失败", e);
             return false;
         }
+    }
+
+    /**
+     * 获取或生成traceId
+     * 优先从参数获取，其次从SkyWalking获取，最后生成新的UUID
+     *
+     * @param providedTraceId 提供的traceId（可能为空）
+     * @return 有效的traceId
+     */
+    public static String getOrGenerateTraceId(String providedTraceId) {
+        // 1. 如果提供了traceId且有效，直接返回
+        if (isValidTraceId(providedTraceId)) {
+            return providedTraceId;
+        }
+
+        // 2. 尝试从SkyWalking获取
+        String traceId = getCurrentTraceId();
+        if (isValidTraceId(traceId)) {
+            return traceId;
+        }
+
+        // 3. 如果都没有，生成新的UUID
+        return IdUtil.fastSimpleUUID();
     }
 
     /**

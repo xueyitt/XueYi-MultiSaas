@@ -1,7 +1,6 @@
 package com.xueyi.common.core.utils.core;
 
 import com.xueyi.common.core.exception.UtilException;
-import com.xueyi.common.core.utils.DateUtil;
 import com.xueyi.common.core.web.entity.base.BaseEntity;
 import com.xueyi.common.core.web.entity.query.TimeRangeQuery;
 import lombok.extern.slf4j.Slf4j;
@@ -245,7 +244,7 @@ public class CollUtil extends cn.hutool.core.collection.CollUtil {
 
         // 后续批量处理，每次处理100条
         query.setLimitNum(NumberUtil.BATCH_SIZE);
-        LocalDateTime batchEndTime = DateUtil.getEarliestTime(firstBatchList, D::getCreateTime, LocalDateTime::now);
+        LocalDateTime batchEndTime = LocalDateTimeUtil.getEarliestTime(firstBatchList, D::getCreateTime, LocalDateTime::now);
 
         AtomicInteger batchCount = new AtomicInteger(1);
         while (true) {
@@ -266,7 +265,7 @@ public class CollUtil extends cn.hutool.core.collection.CollUtil {
             }
 
             // 取到的batchEndTime应为批次数据中创建时间最早的数据
-            batchEndTime = DateUtil.getEarliestTime(batchList, D::getCreateTime, LocalDateTime::now);
+            batchEndTime = LocalDateTimeUtil.getEarliestTime(batchList, D::getCreateTime, LocalDateTime::now);
         }
         log.info("【{}】完成数据处理，总处理数量：{}", processType, totalProcessed.get());
     }

@@ -82,6 +82,6 @@ public class R<T> implements Serializable {
     }
 
     public boolean isFail() {
-        return this.code == FAIL;
+        return !isOk();
     }
 }

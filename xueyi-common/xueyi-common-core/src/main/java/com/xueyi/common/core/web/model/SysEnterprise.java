@@ -28,6 +28,9 @@ public class SysEnterprise extends BaseEntity {
     /** 系统名称 */
     protected String systemName;
 
+    /** 加密密钥 */
+    protected String secretKey;
+
     /** 企业名称 */
     protected String nick;
 
@@ -45,6 +48,15 @@ public class SysEnterprise extends BaseEntity {
 
     /** 企业自定义域名 */
     protected String domainName;
+
+    /** 定位地址 */
+    protected String address;
+
+    /** 经纬度坐标 - 经度 */
+    protected Double longitude;
+
+    /** 经纬度坐标 - 纬度 */
+    protected Double latitude;
 
     public boolean isLessor() {
         return SecurityConstants.TenantType.isLessor(getIsLessor());

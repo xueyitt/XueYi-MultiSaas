@@ -14,8 +14,7 @@ public class SkyWalkingConstants {
      */
     public static final String SKYWALKING_ENABLE = "skywalking.enable";
 
-
-    // 定义MDC中存储traceId的键名
+    /** 定义MDC中存储traceId的键名 */
     public static final String TRACE_ID_MDC_KEY = "tid";
 
     /**
