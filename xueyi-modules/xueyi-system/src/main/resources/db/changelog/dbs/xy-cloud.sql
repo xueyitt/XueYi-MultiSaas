@@ -14,8 +14,7 @@
 -- ----------------------------
 -- 1、租户信息表
 -- ----------------------------
-drop table if exists te_tenant;
-create table te_tenant (
+CREATE TABLE IF NOT EXISTS te_tenant (
   id		                bigint	            not null                                comment '租户Id',
   strategy_id		        bigint	            not null                                comment '策略Id',
   name		                varchar(50)	        not null	                            comment '租户账号',
@@ -44,15 +43,14 @@ create table te_tenant (
 -- ----------------------------
 -- 初始化-租户信息表数据
 -- ----------------------------
-insert into te_tenant (id, is_lessor, is_default, strategy_id,  name, system_name, nick, logo)
+INSERT IGNORE INTO te_tenant (id, is_lessor, is_default, strategy_id,  name, system_name, nick, logo)
 values (1, 'Y', 'Y', 1, 'administrator', '租管租户', 'xueYi1', 'https://images.gitee.com/uploads/images/2021/1101/141601_d68e92a4_7382127.jpeg'),
        (2, 'N', 'N', 1, 'xueYi', '雪忆科技', 'xueYi1', 'https://images.gitee.com/uploads/images/2021/1101/141601_d68e92a4_7382127.jpeg');
 
 -- ----------------------------
 -- 2、策略信息表
 -- ----------------------------
-drop table if exists te_strategy;
-create table te_strategy (
+CREATE TABLE IF NOT EXISTS te_strategy (
   id		                bigint	            not null                                comment '策略Id',
   name                      varchar(100)	    not null default ''	                    comment '策略名称',
   source_id                 bigint	            not null	                            comment '数据源Id',
@@ -73,14 +71,13 @@ create table te_strategy (
 -- ----------------------------
 -- 初始化-策略信息表数据
 -- ----------------------------
-insert into te_strategy(id, name, is_default, source_id, source_slave, sort)
+INSERT IGNORE INTO te_strategy(id, name, is_default, source_id, source_slave, sort)
 values (1, '默认注册策略', 'Y', 1, 'slave', 1);
 
 -- ----------------------------
 -- 3、数据源信息表|管理系统数据源信息 | 主库有且只能有一个，用途：主要用于存储公共数据，具体看后续文档或视频
 -- ----------------------------
-drop table if exists te_source;
-create table te_source (
+CREATE TABLE IF NOT EXISTS te_source (
   id		                bigint	            not null                                comment '数据源Id',
   name		                varchar(50)	        not null                                comment '数据源名称',
   slave		                varchar(200)	    not null	                            comment '数据源编码',
@@ -104,14 +101,13 @@ create table te_source (
 -- ----------------------------
 -- 初始化-数据源信息表数据 | 这条数据为我的基础库，实际使用时调整成自己的库即可
 -- ----------------------------
-insert into te_source(id, name, is_default, slave, driver_class_name, url_prepend, url_append, user_name, password)
+INSERT IGNORE INTO te_source(id, name, is_default, slave, driver_class_name, url_prepend, url_append, user_name, password)
 values (1, '注册数据源', 'Y', 'slave', 'com.mysql.cj.jdbc.Driver', 'jdbc:mysql://localhost:3306/xy-cloud1', '?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&allowMultiQueries=true&serverTimezone=GMT%2B8', 'root', 'password');
 
 -- ----------------------------
 -- 4、模块信息表
 -- ----------------------------
-drop table if exists sys_module;
-create table sys_module (
+CREATE TABLE IF NOT EXISTS sys_module (
   id		                bigint	            not null                                comment '模块Id',
   name		                varchar(50)	        not null	                            comment '模块名称',
   logo                      varchar(200)	    default null 	        	            comment '模块logo',
@@ -136,15 +132,14 @@ create table sys_module (
 # ----------------------------
 # 初始化-模块信息表数据
 # ----------------------------
-insert into sys_module (id, name, type, path, param_path, is_default, hide_module, logo, remark, is_common, tenant_id)
+INSERT IGNORE INTO sys_module (id, name, type, path, param_path, is_default, hide_module, logo, remark, is_common, tenant_id)
 values (1, '基础平台' ,    '0', '', '', 'Y', '0', 'https://images.gitee.com/uploads/images/2021/1101/141155_f3dfce1d_7382127.jpeg', '基础平台', '0', 0),
        (2, '开发者平台' , '0', '', '', 'Y', '0', 'https://images.gitee.com/uploads/images/2021/1101/141601_d68e92a4_7382127.jpeg', '开发者平台', '0', 0);
 
 -- ----------------------------
 -- 5、菜单权限表
 -- ----------------------------
-drop table if exists sys_menu;
-create table sys_menu (
+CREATE TABLE IF NOT EXISTS sys_menu (
   id                        bigint              not null                                comment '菜单Id',
   parent_id                 bigint              not null default 0                      comment '父菜单Id',
   name                      varchar(100)        not null                                comment '菜单名称',
@@ -189,7 +184,7 @@ create table sys_menu (
   unique (name)
 ) engine = innodb comment = '菜单权限表';
 
-insert into sys_menu (id, parent_id, name, title, level, ancestors, path, frame_src, component, param_path, transition_name, ignore_route, is_cache, is_affix, is_disabled, frame_type, menu_type, hide_tab, hide_menu, hide_breadcrumb, hide_children, hide_path_for_children, dynamic_level, real_path, perms, icon, sort, remark, is_common, is_default, module_id, tenant_id)
+INSERT IGNORE INTO sys_menu (id, parent_id, name, title, level, ancestors, path, frame_src, component, param_path, transition_name, ignore_route, is_cache, is_affix, is_disabled, frame_type, menu_type, hide_tab, hide_menu, hide_breadcrumb, hide_children, hide_path_for_children, dynamic_level, real_path, perms, icon, sort, remark, is_common, is_default, module_id, tenant_id)
 values (13000000, 0, '4be0456e05a7422d9f1c82fb7bf19377', '组织管理', 1, '0', 'organize', null, '', null, null, 'N', 'N', 'N', 'N', '0', 'M', '0', '0', '0', '0', '0', 1, null, '', 'ant-design:apartment-outlined', 1, '目录:组织管理', '0', 'Y', 1, 0),
            (13010000, 13000000, '0a612ebdfaa64ea4b8fd8cfd787042ea', '部门管理', 2, '0,13000000', 'dept', null, 'system/organize/dept/index', null, null, 'N', 'N', 'N', 'N', '0', 'C', '0', '0', '0', '0', '0', 1, null, 'FE:system:organize:dept:list, RD:system:organize:dept:list', 'ant-design:partition-outlined', 1, '菜单:系统服务 | 组织模块 | 部门管理 | 部门管理', '0', 'Y', 1, 0),
                (13010100, 13010000, 'c67c9520af2c48d89e1bae0d2a0342d1', '部门详情', 3, '0,13000000,13010000', 'deptDetail/:id', null, 'system/organize/dept/DeptDetail', null, null, 'N', 'Y', 'N', 'N', '0', 'X', '0', '1', '0', '0', '0', 5, null, 'FE:system:organize:dept:single, RD:system:organize:dept:single', null, 1, '详情:系统服务 | 组织模块 | 部门管理 | 部门详情', '0', 'Y', 1, 0),
@@ -316,8 +311,7 @@ values (13000000, 0, '4be0456e05a7422d9f1c82fb7bf19377', '组织管理', 1, '0',
 -- ----------------------------
 -- 6、租户权限组信息表
 -- ----------------------------
-drop table if exists sys_auth_group;
-create table sys_auth_group (
+CREATE TABLE IF NOT EXISTS sys_auth_group (
   id                        bigint	            not null                                comment '权限组Id',
   code                      varchar(64)         default null                            comment '权限组编码',
   name                      varchar(30)         not null                                comment '权限组名称',
@@ -336,14 +330,13 @@ create table sys_auth_group (
 -- ----------------------------
 -- 初始化-租户权限组信息表数据
 -- ----------------------------
-insert into sys_auth_group (id, code, name, auth_key, remark)
+INSERT IGNORE INTO sys_auth_group (id, code, name, auth_key, remark)
 values (1, '001', '默认权限组', 'A', '默认权限组');
 
 -- ----------------------------
 -- 7、租户和租户权限组关联表
 -- ----------------------------
-drop table if exists sys_tenant_auth_group_merge;
-create table sys_tenant_auth_group_merge (
+CREATE TABLE IF NOT EXISTS sys_tenant_auth_group_merge (
   id                        bigint              not null                                comment 'id',
   auth_group_id             bigint              not null                                comment '租户权限组Id',
   tenant_id		            bigint	            not null                                comment '租户Id',
@@ -354,8 +347,7 @@ create table sys_tenant_auth_group_merge (
 -- ----------------------------
 -- 8、租户权限组和模块关联表
 -- ----------------------------
-drop table if exists sys_auth_group_module_merge;
-create table sys_auth_group_module_merge (
+CREATE TABLE IF NOT EXISTS sys_auth_group_module_merge (
   id                        bigint              not null                                comment 'id',
   module_id                 bigint              not null                                comment '模块Id',
   auth_group_id		        bigint	            not null                                comment '租户权限组Id',
@@ -366,8 +358,7 @@ create table sys_auth_group_module_merge (
 -- ----------------------------
 -- 9、租户权限组和菜单关联表
 -- ----------------------------
-drop table if exists sys_auth_group_menu_merge;
-create table sys_auth_group_menu_merge (
+CREATE TABLE IF NOT EXISTS sys_auth_group_menu_merge (
   id                        bigint              not null                                comment 'id',
   menu_id                   bigint              not null                                comment '菜单Id',
   auth_group_id		        bigint	            not null                                comment '租户权限组Id',
@@ -378,8 +369,7 @@ create table sys_auth_group_menu_merge (
 -- ----------------------------
 -- 10、字典类型表
 -- ----------------------------
-drop table if exists sys_dict_type;
-create table sys_dict_type (
+CREATE TABLE IF NOT EXISTS sys_dict_type (
   id                        bigint              not null                                comment '字典主键',
   name                      varchar(100)        default ''                              comment '字典名称',
   code                      varchar(100)        default ''                              comment '字典类型',
@@ -397,7 +387,7 @@ create table sys_dict_type (
   primary key (id)
 ) engine = innodb comment = '字典类型表';
 
-insert into sys_dict_type (id, name, code, remark, data_type, cache_type, tenant_id)
+INSERT IGNORE INTO sys_dict_type (id, name, code, remark, data_type, cache_type, tenant_id)
 values (101001001, '默认|通用字典|性别', 'sys_user_sex', '默认|通用字典|性别列表', '0', '1', 0),
        (101001002, '默认|通用字典|显隐', 'sys_show_hide', '默认|通用字典|显隐列表', '0', '1', 0),
        (101001003, '默认|通用字典|公共私有', 'sys_common_private', '默认|通用字典|公共私有列表', '0', '1', 0),
@@ -438,8 +428,7 @@ values (101001001, '默认|通用字典|性别', 'sys_user_sex', '默认|通用�
 -- ----------------------------
 -- 11、字典数据表
 -- ----------------------------
-drop table if exists sys_dict_data;
-create table sys_dict_data (
+CREATE TABLE IF NOT EXISTS sys_dict_data (
   id                        bigint              not null                                comment '数据Id',
   code                      varchar(100)        default ''                              comment '字典编码',
   value                     varchar(100)        default ''                              comment '数据键值',
@@ -462,7 +451,7 @@ create table sys_dict_data (
   primary key (id)
 ) engine = innodb comment = '字典数据表';
 
-insert into sys_dict_data (id, sort, label, value, code, css_class, list_class, is_default, remark, tenant_id)
+INSERT IGNORE INTO sys_dict_data (id, sort, label, value, code, css_class, list_class, is_default, remark, tenant_id)
 values (101001001001, 1, '男', '0', 'sys_user_sex', '', '', 'Y', '默认|通用字典|性别：男', 0),
        (101001001002, 2, '女', '1', 'sys_user_sex', '', '', 'N', '默认|通用字典|性别：女', 0),
        (101001001003, 3, '未知', '2', 'sys_user_sex', '', '', 'N', '默认|通用字典|性别：未知', 0),
@@ -606,14 +595,13 @@ values (101001001001, 1, '男', '0', 'sys_user_sex', '', '', 'Y', '默认|通用
        (105001009002, 2, '主数据源', 'Master', 'gen_source_mode', '', '', 'N', '代码生成|源策略模式：主数据源', 0);
 
 
-insert into sys_dict_data (id, sort, label, value, code, additional_a, additional_b, additional_c, css_class, list_class, is_default, remark, tenant_id)
+INSERT IGNORE INTO sys_dict_data (id, sort, label, value, code, additional_a, additional_b, additional_c, css_class, list_class, is_default, remark, tenant_id)
      values (103001001001, 1, '业务源A', 'sourceType1', 'te_strategy_source_type', 'N', null, null, '', 'blue', 'N', '租户服务|策略模块|源策略|策略类型：业务源A（非必填）', 0);
 
 -- ----------------------------
 -- 12、参数配置表
 -- ----------------------------
-drop table if exists sys_config;
-create table sys_config (
+CREATE TABLE IF NOT EXISTS sys_config (
   id                        bigint              not null                                comment '参数Id',
   name                      varchar(100)        default ''                              comment '参数名称',
   code                      varchar(100)        default ''                              comment '参数编码',
@@ -632,7 +620,7 @@ create table sys_config (
   primary key (id)
 ) engine = innodb comment = '参数配置表';
 
-insert into sys_config (id, name, code, value, type, data_type, cache_type, remark, tenant_id)
+INSERT IGNORE INTO sys_config (id, name, code, value, type, data_type, cache_type, remark, tenant_id)
 values (1, '主框架页-默认皮肤样式名称',           'sys.index.skinName',          'skin-blue',      'Y',  '0',  '0',    '蓝色 skin-blue、绿色 skin-green、紫色 skin-purple、红色 skin-red、黄色 skin-yellow', 0),
        (2, '用户管理-账号初始密码',              'sys.user.initPassword',         '123456',       'Y',  '0',  '0',    '初始化密码 123456', 0),
        (3, '主框架页-侧边栏主题',                'sys.index.sideTheme',           'theme-dark',   'Y',  '0',  '0',    '深色主题theme-dark，浅色主题theme-light', 0),
@@ -643,8 +631,7 @@ values (1, '主框架页-默认皮肤样式名称',           'sys.index.skinNam
 -- ----------------------------
 -- 13、定时任务调度表
 -- ----------------------------
-drop table if exists sys_job;
-create table sys_job (
+CREATE TABLE IF NOT EXISTS sys_job (
   id                        bigint              not null                                comment '任务Id',
   name                      varchar(64)         default ''                              comment '任务名称',
   job_group                 varchar(64)         not null                                comment '任务组名',
@@ -667,7 +654,7 @@ create table sys_job (
   primary key (id)
 ) engine = innodb auto_increment = 100 comment = '定时任务调度表';
 
-insert into sys_job (id, name, job_group, server_type, http_type, api_url, invoke_target, invoke_tenant, cron_expression, misfire_policy, concurrent, status, tenant_id)
+INSERT IGNORE INTO sys_job (id, name, job_group, server_type, http_type, api_url, invoke_target, invoke_tenant, cron_expression, misfire_policy, concurrent, status, tenant_id)
 values (1, '系统默认（无参）', 'DEFAULT', null, null, null, 'ryTask.ryNoParams',   '1',     '0/10 * * * * ?', '3', '1', '1', 1),
        (2, '系统默认（有参）', 'DEFAULT', null, null, null, 'ryTask.ryParams(\'ry\')',   '1',  '0/15 * * * * ?', '3', '1', '1', 1),
        (3, '系统默认（多参）', 'DEFAULT', null, null, null, 'ryTask.ryMultipleParams(\'ry\', true, 2000L, 316.50D, 100)',   '1',  '0/20 * * * * ?', '3', '1', '1', 1),
@@ -676,8 +663,7 @@ values (1, '系统默认（无参）', 'DEFAULT', null, null, null, 'ryTask.ryNo
 -- ----------------------------
 -- 14、定时任务调度日志表
 -- ----------------------------
-drop table if exists sys_job_log;
-create table sys_job_log (
+CREATE TABLE IF NOT EXISTS sys_job_log (
   id                        bigint              not null auto_increment                 comment '任务日志Id',
   job_id                    bigint              not null                                comment '任务Id',
   name                      varchar(64)         not null                                comment '任务名称',
@@ -700,8 +686,7 @@ create table sys_job_log (
 -- ----------------------------
 -- 15、代码生成业务表
 -- ----------------------------
-drop table if exists gen_table;
-create table gen_table (
+CREATE TABLE IF NOT EXISTS gen_table (
   id                        bigint              not null auto_increment                 comment '表Id',
   name                      varchar(200)        default ''                              comment '表名称',
   comment                   varchar(200)        default ''                              comment '表描述',
@@ -730,8 +715,7 @@ create table gen_table (
 -- ----------------------------
 -- 16、代码生成业务表字段
 -- ----------------------------
-drop table if exists gen_table_column;
-create table gen_table_column (
+CREATE TABLE IF NOT EXISTS gen_table_column (
   id                        bigint              not null auto_increment                 comment '字段Id',
   table_id                  bigint              not null                                comment '表Id',
   name                      varchar(100)                                                comment '列名称',
@@ -766,8 +750,7 @@ create table gen_table_column (
 -- ----------------------------
 -- 17、终端信息表
 -- ----------------------------
-drop table if exists sys_oauth_client;
-create table sys_oauth_client (
+CREATE TABLE IF NOT EXISTS sys_oauth_client (
   id		                bigint	            not null                                comment '租户Id',
   client_id                 varchar(32)         not null                                comment '客户端Id',
   resource_ids              varchar(256)        default null                            comment '资源列表',
@@ -792,7 +775,7 @@ create table sys_oauth_client (
   unique (client_id)
 ) engine=innodb comment = '终端信息表';
 
-insert into sys_oauth_client (id, client_id, resource_ids, client_secret, scope, authorized_grant_types, web_server_redirect_uri, authorities, access_token_validity, refresh_token_validity, additional_information, auto_approve, sort, status)
+INSERT IGNORE INTO sys_oauth_client (id, client_id, resource_ids, client_secret, scope, authorized_grant_types, web_server_redirect_uri, authorities, access_token_validity, refresh_token_validity, additional_information, auto_approve, sort, status)
 values (1, 'app',       null, 'app', 'server', 'app,refresh_token', null, null, null, null, null, 'true', 1, '0'),
        (2, 'client',    null, 'client', 'server', 'client_credentials', null, null, null, null, null, 'true', 1, '0'),
        (3, 'daemon',    null, 'daemon', 'server', 'password,refresh_token', null, null, null, null, null, 'true', 1, '0'),
@@ -802,8 +785,7 @@ values (1, 'app',       null, 'app', 'server', 'app,refresh_token', null, null, 
 -- ----------------------------
 -- 18、导入导出配置信息表
 -- ----------------------------
-drop table if exists sys_im_ex;
-create table sys_im_ex (
+CREATE TABLE IF NOT EXISTS sys_im_ex (
   id                        bigint              not null                                comment '配置Id',
   code                      varchar(100)        not null                                comment '配置编码',
   name                      varchar(100)        not null                                comment '配置名称',
@@ -822,7 +804,7 @@ create table sys_im_ex (
   primary key (id)
 ) engine = innodb comment = '导入导出配置信息表';
 
-INSERT INTO sys_im_ex (id, code, name, import_config, export_config, data_type, cache_type, sort, remark, create_by, create_time, update_by, update_time, del_flag, tenant_id)
+INSERT IGNORE INTO sys_im_ex (id, code, name, import_config, export_config, data_type, cache_type, sort, remark, create_by, create_time, update_by, update_time, del_flag, tenant_id)
 VALUES (1, 'IE0001', '导入导出配置demo',
         '{	"sheetName": "数据表",	"fieldList": [		{			"name": "资产编号",			"sort": 1,			"field": "assetCode"		},		{			"name": "财务编码",			"sort": 2,			"field": "financeCode"		},		{			"name": "设备名称",			"sort": 3,			"field": "assetName"		},		{			"name": "使用部门",			"sort": 4,			"field": "deptName"		},		{			"name": "使用年限",			"sort": 5,			"field": "assetLife"		},		{			"name": "建筑面积或工程量",			"sort": 6,			"field": "cusKey9"		},		{			"name": "施工单位",			"sort": 7,			"field": "cusKey3"		},		{			"name": "出厂年月",			"sort": 8,			"field": "manufactureTime"		},		{			"name": "结构形式",			"sort": 9,			"field": "cusKey11"		},		{			"name": "建设地点",			"sort": 10,			"field": "cusKey8"		},		{			"name": "立卡年月",			"sort": 11,			"field": "tentCardTime"		},		{			"name": "开工日期",			"sort": 12,			"field": "cusKey10"		},		{			"name": "竣工日期",			"sort": 13,			"field": "cusKey5"		},		{			"name": "原值(元)",			"sort": 14,			"field": "currentPrice"		},		{			"name": "当前管理状态",			"sort": 15,			"field": "status"		},		{			"name": "外形尺寸",			"sort": 16,			"field": "cusKey7"		},		{			"name": "随机附件",			"sort": 17,			"field": "cusKey12"		},		{			"name": "备注",			"sort": 18,			"field": "remark"		},		{			"name": "财务账上编号",			"sort": 19,			"field": "cusKey13"		},		{			"name": "报废日期",			"sort": 20,			"field": "realityScrapTime"		}	]}',
         '{	"sheetName": "数据表",	"fieldList": [		{			"name": "变更前价值",			"sort": 1,			"field": "beforePrice"		},		{			"name": "变更价值",			"sort": 1,			"field": "modifyPrice"		},		{			"name": "变更后价值",			"sort": 1,			"field": "afterPrice"		},		{			"field": "assetInfo",			"children": [				{					"name": "资产编号",					"sort": 1,					"field": "assetCode"				}			]		}	]}',

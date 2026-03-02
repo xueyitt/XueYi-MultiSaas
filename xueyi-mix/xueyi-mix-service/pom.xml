@@ -21,24 +21,12 @@
             <groupId>com.xueyi</groupId>
             <artifactId>xueyi-modules-system</artifactId>
             <version>${xueyi.version}</version>
-            <exclusions>
-                <exclusion>
-                    <artifactId>liquibase-core</artifactId>
-                    <groupId>org.liquibase</groupId>
-                </exclusion>
-            </exclusions>
         </dependency>
 
         <dependency>
             <groupId>com.xueyi</groupId>
             <artifactId>xueyi-modules-tenant</artifactId>
             <version>${xueyi.version}</version>
-            <exclusions>
-                <exclusion>
-                    <artifactId>liquibase-core</artifactId>
-                    <groupId>org.liquibase</groupId>
-                </exclusion>
-            </exclusions>
         </dependency>
 
         <dependency>

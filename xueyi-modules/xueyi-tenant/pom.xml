@@ -29,12 +29,12 @@
             <artifactId>xueyi-api-file</artifactId>
         </dependency>
 
-        <!-- Liquibase（用于管理数据库版本，跟踪、管理和应用数据库变化） -->
+        <!-- XueYi Common Liquibase -->
         <dependency>
             <groupId>com.xueyi</groupId>
             <artifactId>xueyi-common-liquibase</artifactId>
-            <version>${xueyi.version}</version>
         </dependency>
+
     </dependencies>
 
     <build>

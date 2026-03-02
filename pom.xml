@@ -51,7 +51,6 @@
         <opencv.version>4.11.0</opencv.version>
         <skywalking.version>9.5.0</skywalking.version>
         <docker-maven-plugin.version>0.46.0</docker-maven-plugin.version>
-        <liquibase.version>5.0.1</liquibase.version>
         <spotless-maven-plugin.version>3.2.1</spotless-maven-plugin.version>
     </properties>
 
@@ -335,16 +334,6 @@
                 <artifactId>apm-toolkit-logback-1.x</artifactId>
                 <version>${skywalking.version}</version>
             </dependency>
-
-            <!-- Liquibase（用于管理数据库版本，跟踪、管理和应用数据库变化） -->
-            <dependency>
-                <groupId>org.liquibase</groupId>
-                <artifactId>liquibase-core</artifactId>
-                <version>${liquibase.version}</version>
-                <type>pom</type>
-                <scope>import</scope>
-            </dependency>
-
 
         </dependencies>
     </dependencyManagement>

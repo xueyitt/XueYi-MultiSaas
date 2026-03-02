@@ -8,15 +8,25 @@
         <version>${revision}</version>
     </parent>
     <modelVersion>4.0.0</modelVersion>
+
     <artifactId>xueyi-common-liquibase</artifactId>
+
     <description>
-        xueyi-common-liquibase 通用Liquibase依赖
+        xueyi-common-liquibase 通用数据库版本控制依赖
     </description>
+
     <dependencies>
+
+        <!-- XueYi Common Core-->
+        <dependency>
+            <groupId>com.xueyi</groupId>
+            <artifactId>xueyi-common-core</artifactId>
+        </dependency>
+
+        <!-- Liquibase（用于管理数据库版本，跟踪、管理和应用数据库变化） -->
         <dependency>
             <groupId>org.liquibase</groupId>
             <artifactId>liquibase-core</artifactId>
-            <version>${liquibase.version}</version>
         </dependency>
 
     </dependencies>

@@ -158,6 +158,13 @@
                 <artifactId>xueyi-common-monitor-skywalking</artifactId>
                 <version>${xueyi.version}</version>
             </dependency>
+
+            <!-- 版本控制模块 - 数据库版本控制 -->
+            <dependency>
+                <groupId>com.xueyi</groupId>
+                <artifactId>xueyi-common-liquibase</artifactId>
+                <version>${xueyi.version}</version>
+            </dependency>
         </dependencies>
     </dependencyManagement>
 

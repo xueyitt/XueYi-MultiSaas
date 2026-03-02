@@ -10,9 +10,9 @@ import java.lang.annotation.*;
  *
  * @author xueyi
  */
-@Target({ElementType.TYPE})
-@Retention(RetentionPolicy.RUNTIME)
 @Documented
+@Target({ElementType.TYPE})
 @Import(LiquibaseConfig.class)
+@Retention(RetentionPolicy.RUNTIME)
 public @interface EnableLiquibase {
 }

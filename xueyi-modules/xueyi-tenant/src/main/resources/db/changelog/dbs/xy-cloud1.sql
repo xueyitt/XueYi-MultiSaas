@@ -10,8 +10,7 @@ SET NAMES utf8mb4;
 -- ----------------------------
 -- 1、部门信息表
 -- ----------------------------
-drop table if exists sys_dept;
-create table sys_dept (
+CREATE TABLE IF NOT EXISTS sys_dept (
   id                        bigint              not null                                comment '部门id',
   parent_id                 bigint              default 0                               comment '父部门id',
   code                      varchar(64)         default null                            comment '部门编码',
@@ -36,7 +35,7 @@ create table sys_dept (
 -- ----------------------------
 -- 初始化-部门表数据
 -- ----------------------------
-insert into sys_dept (id, code, parent_id, level, ancestors, name, tenant_id)
+INSERT IGNORE INTO sys_dept (id, code, parent_id, level, ancestors, name, tenant_id)
 values (99, '99', 0, 1, '0', '雪忆科技', 1),
        (100, '100', 0, 1, '0', '雪忆科技', 2),
        (101, '101', 100, 2, '0,100', '深圳总公司', 2),
@@ -52,8 +51,7 @@ values (99, '99', 0, 1, '0', '雪忆科技', 1),
 -- ----------------------------
 -- 2、岗位信息表
 -- ----------------------------
-drop table if exists sys_post;
-create table sys_post (
+CREATE TABLE IF NOT EXISTS sys_post (
   id                        bigint              not null                                comment '岗位Id',
   dept_id		            bigint	            not null                                comment '部门Id',
   code                      varchar(64)         default null                            comment '岗位编码',
@@ -73,7 +71,7 @@ create table sys_post (
 -- ----------------------------
 -- 初始化-岗位信息表数据
 -- ----------------------------
-insert into sys_post (id, dept_id, code, name, tenant_id)
+INSERT IGNORE INTO sys_post (id, dept_id, code, name, tenant_id)
 values (1, 99, 'ceo', '超级管理员', 1),
        (2, 100, 'ceo', '董事长', 2),
        (3, 100, 'se', '项目经理', 2),
@@ -83,8 +81,7 @@ values (1, 99, 'ceo', '超级管理员', 1),
 -- ----------------------------
 -- 3、用户信息表
 -- ----------------------------
-drop table if exists sys_user;
-create table sys_user (
+CREATE TABLE IF NOT EXISTS sys_user (
   id                        bigint	            not null                                comment '用户Id',
   code                      varchar(64)         default null                            comment '用户编码',
   user_name                 varchar(30)         not null                                comment '用户账号',
@@ -113,7 +110,7 @@ create table sys_user (
 -- ----------------------------
 -- 初始化-用户信息表数据
 -- ----------------------------
-insert into sys_user (id, code, user_name, nick_name,user_type, avatar, password, remark, tenant_id)
+INSERT IGNORE INTO sys_user (id, code, user_name, nick_name,user_type, avatar, password, remark, tenant_id)
 values (1, '001', 'admin', 'admin', '00', 'https://images.gitee.com/uploads/images/2021/1101/141155_f3dfce1d_7382127.jpeg', '$2a$10$7JB720yubVSZvUI0rEqK/.VqGOZTH.ulu33dHOiBE8ByOhJIrdAu2', '超级管理员', 1),
        (2, '001', 'admin', 'admin', '00', 'https://images.gitee.com/uploads/images/2021/1101/141155_f3dfce1d_7382127.jpeg', '$2a$10$7JB720yubVSZvUI0rEqK/.VqGOZTH.ulu33dHOiBE8ByOhJIrdAu2', '系统管理员', 2),
        (3, '002', 'xy', 'xy', '01', 'https://images.gitee.com/uploads/images/2021/1101/141155_f3dfce1d_7382127.jpeg', '$2a$10$7JB720yubVSZvUI0rEqK/.VqGOZTH.ulu33dHOiBE8ByOhJIrdAu2', '管理员', 2);
@@ -121,8 +118,7 @@ values (1, '001', 'admin', 'admin', '00', 'https://images.gitee.com/uploads/imag
 -- ----------------------------
 -- 4、用户-岗位关联表
 -- ----------------------------
-drop table if exists sys_user_post_merge;
-create table sys_user_post_merge (
+CREATE TABLE IF NOT EXISTS sys_user_post_merge (
   id                        bigint	            not null                                comment 'id',
   user_id                   bigint	            not null                                comment '用户Id',
   post_id		            bigint	            not null                                comment '职位Id',
@@ -134,7 +130,7 @@ create table sys_user_post_merge (
 -- ----------------------------
 -- 初始化-用户-岗位关联表数据
 -- ----------------------------
-insert into sys_user_post_merge (id, user_id, post_id, tenant_id)
+INSERT IGNORE INTO sys_user_post_merge (id, user_id, post_id, tenant_id)
 values (1, 1, 1, 1),
        (2, 2, 2, 2),
        (3, 3, 3, 2);
@@ -142,8 +138,7 @@ values (1, 1, 1, 1),
 -- ----------------------------
 -- 5、角色信息表
 -- ----------------------------
-drop table if exists sys_role;
-create table sys_role (
+CREATE TABLE IF NOT EXISTS sys_role (
   id                        bigint	            not null                                comment '角色Id',
   code                      varchar(64)         default null                            comment '角色编码',
   name                      varchar(30)         not null                                comment '角色名称',
@@ -164,15 +159,14 @@ create table sys_role (
 -- ----------------------------
 -- 初始化-角色信息表数据
 -- ----------------------------
-insert into sys_role (id, tenant_id, code, name, role_key, remark)
+INSERT IGNORE INTO sys_role (id, tenant_id, code, name, role_key, remark)
 values (1, 1, '001', '超级管理员', 'admin', '超级管理员'),
        (2, 1, '002', '管理员', 'common', '普通角色');
 
 -- ----------------------------
 -- 6、角色和模块关联表
 -- ----------------------------
-drop table if exists sys_role_module_merge;
-create table sys_role_module_merge (
+CREATE TABLE IF NOT EXISTS sys_role_module_merge (
   id                        bigint              not null                                comment 'id',
   role_id                   bigint              not null                                comment '角色Id',
   module_id                 bigint              not null                                comment '模块Id',
@@ -184,8 +178,7 @@ create table sys_role_module_merge (
 -- ----------------------------
 -- 7、角色和菜单关联表
 -- ----------------------------
-drop table if exists sys_role_menu_merge;
-create table sys_role_menu_merge (
+CREATE TABLE IF NOT EXISTS sys_role_menu_merge (
   id                        bigint              not null                                comment 'id',
   role_id                   bigint              not null                                comment '角色Id',
   menu_id                   bigint              not null                                comment '菜单Id',
@@ -197,8 +190,7 @@ create table sys_role_menu_merge (
 -- ----------------------------
 -- 8、角色和部门关联表（权限范围）
 -- ----------------------------
-drop table if exists sys_role_dept_merge;
-create table sys_role_dept_merge (
+CREATE TABLE IF NOT EXISTS sys_role_dept_merge (
   id                        bigint              not null                                comment 'id',
   role_id                   bigint              not null                                comment '角色Id',
   dept_id                   bigint              not null                                comment '部门Id',
@@ -210,8 +202,7 @@ create table sys_role_dept_merge (
 -- ----------------------------
 -- 9、角色和岗位关联表（权限范围）
 -- ----------------------------
-drop table if exists sys_role_post_merge;
-create table sys_role_post_merge (
+CREATE TABLE IF NOT EXISTS sys_role_post_merge (
   id                        bigint              not null                                comment 'id',
   role_id                   bigint              not null                                comment '角色Id',
   post_id                   bigint              not null                                comment '岗位Id',
@@ -223,8 +214,7 @@ create table sys_role_post_merge (
 -- ----------------------------
 -- 10、组织和角色关联表（角色绑定）
 -- ----------------------------
-drop table if exists sys_organize_role_merge;
-create table sys_organize_role_merge (
+CREATE TABLE IF NOT EXISTS sys_organize_role_merge (
   id		                bigint	            not null auto_increment                 comment 'id',
   dept_id                   bigint              default null                            comment '部门id',
   post_id                   bigint              default null                            comment '岗位id',
@@ -238,8 +228,7 @@ create table sys_organize_role_merge (
 -- ----------------------------
 -- 11、操作日志记录
 -- ----------------------------
-drop table if exists sys_operate_log;
-create table sys_operate_log (
+CREATE TABLE IF NOT EXISTS sys_operate_log (
   id                        bigint              not null auto_increment                 comment '日志主键',
   title                     varchar(50)         default ''                              comment '模块标题',
   business_type             char(2)             default '00'                            comment '业务类型（0其它 1新增 2修改 3删除）',
@@ -270,8 +259,7 @@ create table sys_operate_log (
 -- ----------------------------
 -- 12、系统访问记录
 -- ----------------------------
-drop table if exists sys_login_log;
-create table sys_login_log (
+CREATE TABLE IF NOT EXISTS sys_login_log (
   id                        bigint              not null auto_increment                 comment '访问Id',
   enterprise_name           varchar(50)         default ''                              comment '企业账号',
   user_id                   bigint              not null default -2                     comment '用户Id',
@@ -292,8 +280,7 @@ create table sys_login_log (
 -- ----------------------------
 -- 13、通知公告表
 -- ----------------------------
-drop table if exists sys_notice;
-create table sys_notice (
+CREATE TABLE IF NOT EXISTS sys_notice (
   id                        bigint              not null                                comment '公告Id',
   name                      varchar(50)         not null                                comment '公告标题',
   type                      char(1)             not null default '0'                    comment '公告类型（0通知 1公告）',
@@ -312,8 +299,7 @@ create table sys_notice (
 -- ----------------------------
 -- 14、通知公告记录表
 -- ----------------------------
-drop table if exists sys_notice_log;
-create table sys_notice_log (
+CREATE TABLE IF NOT EXISTS sys_notice_log (
   id                        bigint              not null                                comment 'id',
   notice_id                 bigint              not null                                comment '公告Id',
   user_id                   bigint              not null                                comment '用户Id',
@@ -329,8 +315,7 @@ create table sys_notice_log (
 -- ----------------------------
 -- 15、定时任务调度日志表
 -- ----------------------------
-drop table if exists sys_job_log;
-create table sys_job_log (
+CREATE TABLE IF NOT EXISTS sys_job_log (
   id                        bigint              not null auto_increment                 comment '任务日志Id',
   job_id                    bigint              not null                                comment '任务Id',
   name                      varchar(64)         not null                                comment '任务名称',
@@ -353,8 +338,7 @@ create table sys_job_log (
 -- ----------------------------
 -- 16、文件信息表
 -- ----------------------------
-drop table if exists sys_file;
-create table sys_file (
+CREATE TABLE IF NOT EXISTS sys_file (
   id		                bigint	            not null                                comment '文件Id',
   folder_id		            bigint	            not null default 0	                    comment '分类Id',
   name		                varchar(100)	    not null	                            comment '文件名称',
@@ -377,8 +361,7 @@ create table sys_file (
 -- ----------------------------
 -- 17、文件分类信息表
 -- ----------------------------
-drop table if exists sys_file_folder;
-create table sys_file_folder (
+CREATE TABLE IF NOT EXISTS sys_file_folder (
   id		                bigint	            not null                                comment '分类Id',
   parent_id		            bigint	            not null default 0                      comment '父分类Id',
   name		                varchar(100)	    not null	                            comment '分类名称',
