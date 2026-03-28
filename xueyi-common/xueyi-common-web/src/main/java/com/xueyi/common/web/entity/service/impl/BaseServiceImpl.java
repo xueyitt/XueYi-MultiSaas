@@ -1,14 +1,17 @@
 package com.xueyi.common.web.entity.service.impl;
 
 import com.baomidou.dynamic.datasource.annotation.DSTransactional;
+import com.xueyi.common.cache.utils.EnterpriseUtil;
 import com.xueyi.common.core.constant.basic.BaseConstants;
 import com.xueyi.common.core.constant.basic.OperateConstants;
+import com.xueyi.common.core.constant.basic.SecurityConstants;
 import com.xueyi.common.core.exception.UtilException;
 import com.xueyi.common.core.utils.core.CollUtil;
 import com.xueyi.common.core.utils.core.NumberUtil;
 import com.xueyi.common.core.utils.core.ObjectUtil;
 import com.xueyi.common.core.utils.core.StrUtil;
 import com.xueyi.common.core.web.entity.base.BaseEntity;
+import com.xueyi.common.core.web.tenant.model.IEnterpriseModel;
 import com.xueyi.common.redis.constant.RedisConstants;
 import com.xueyi.common.web.correlate.contant.CorrelateConstants;
 import com.xueyi.common.web.correlate.domain.SqlField;
@@ -53,6 +56,12 @@ public class BaseServiceImpl<Q extends BaseEntity, D extends BaseEntity, C exten
     @Override
     public List<D> selectList(Q query) {
         List<D> dtoList = baseManager.selectList(query);
+        // 如果数据实现了企业模型接口，填充企业信息（仅租管级租户）
+        if (CollUtil.isNotEmpty(dtoList) && dtoList.get(0) instanceof IEnterpriseModel) {
+            @SuppressWarnings("unchecked")
+            List<IEnterpriseModel> modelList = (List<IEnterpriseModel>) (List<?>) dtoList;
+            EnterpriseUtil.buildWithEnterpriseByLessorAccount(modelList, SecurityConstants.AccountType.ADMIN);
+        }
         return subCorrelates(dtoList, getBasicCorrelate(CorrelateConstants.ServiceType.SELECT_LIST));
     }
 
@@ -89,6 +98,9 @@ public class BaseServiceImpl<Q extends BaseEntity, D extends BaseEntity, C exten
     @Override
     public D selectById(Serializable id) {
         D dto = baseManager.selectById(id);
+        if (ObjectUtil.isNotNull(dto) && dto instanceof IEnterpriseModel modelInfo) {
+            EnterpriseUtil.buildWithEnterpriseByLessorAccount(modelInfo, SecurityConstants.AccountType.ADMIN);
+        }
         return subCorrelates(dto, getBasicCorrelate(CorrelateConstants.ServiceType.SELECT_ID_SINGLE));
     }
 

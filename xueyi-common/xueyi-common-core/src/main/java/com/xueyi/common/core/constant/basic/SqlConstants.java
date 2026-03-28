@@ -1,5 +1,6 @@
 package com.xueyi.common.core.constant.basic;
 
+import com.xueyi.common.core.utils.core.StrUtil;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
@@ -61,6 +62,9 @@ public class SqlConstants {
         private final String sql;
         private final String info;
 
+        public String buildSql(Object... params) {
+            return StrUtil.format(getSql(), params);
+        }
     }
 
     /** 数据库字段映射 */
