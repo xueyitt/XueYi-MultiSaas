@@ -63,19 +63,20 @@ public class AutoInjectAspect {
         if (obj instanceof BaseEntity base) {
             if (autoInject.user()) {
                 if (autoInject.isInsert()) {
-                    base.setCreateBy(SecurityUtils.getUserId());
-                    base.setCreateName(SecurityUtils.getUserName());
+                    ObjectUtil.setObjIfNull(base.getCreateBy(), () -> base.setCreateBy(SecurityUtils.getUserId()));
+                    ObjectUtil.setObjIfNull(base.getCreateName(), () -> base.setCreateName(SecurityUtils.getUserName()));
                 } else {
                     base.setUpdateBy(SecurityUtils.getUserId());
                     base.setUpdateName(SecurityUtils.getUserName());
                 }
             }
-            if (autoInject.isInsert() && autoInject.key() && ObjectUtil.isNull(base.getId()))
+            if (autoInject.isInsert() && autoInject.key() && ObjectUtil.isNull(base.getId())) {
                 base.setId(IdUtil.getSnowflakeNextId());
+            }
         } else if (obj instanceof BasisEntity basic) {
-            if (autoInject.isInsert() && autoInject.key() && ObjectUtil.isNull(basic.getId()))
+            if (autoInject.isInsert() && autoInject.key() && ObjectUtil.isNull(basic.getId())) {
                 basic.setId(IdUtil.getSnowflakeNextId());
+            }
         }
     }
-
 }

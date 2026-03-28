@@ -22,11 +22,17 @@ public class EntityConstants {
     /** 创建者Id */
     public static final String CREATE_BY = "createBy";
 
+    /** 创建者名称 */
+    public static final String CREATE_NAME = "createName";
+
     /** 创建时间 */
     public static final String CREATE_TIME = "createTime";
 
     /** 更新者Id */
     public static final String UPDATE_BY = "updateBy";
+
+    /** 更新者名称 */
+    public static final String UPDATE_NAME = "updateName";
 
     /** 更新时间 */
     public static final String UPDATE_TIME = "updateTime";
