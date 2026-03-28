@@ -1,6 +1,7 @@
 package com.xueyi.common.cache.service;
 
 import com.xueyi.common.core.utils.cache.CacheUtil;
+import com.xueyi.common.core.utils.core.CollUtil;
 import com.xueyi.common.core.utils.core.MapUtil;
 import com.xueyi.common.core.utils.core.ObjectUtil;
 import com.xueyi.common.core.web.entity.cache.ICusCacheService;
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Component;
 
 import java.io.Serializable;
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
@@ -49,7 +51,7 @@ public class CacheService {
         String key = CacheUtil.getCusCacheKey(cacheCode, isTenant);
         Map<String, T> result = redisService.getCacheMap(key);
         if (MapUtil.isEmpty(result)) {
-            refreshCache(cacheCode, null, consumer);
+            refreshCache(cacheCode, consumer);
             return redisService.getCacheMap(key);
         }
         return result;
@@ -69,6 +71,17 @@ public class CacheService {
     /**
      * 获取Hash中的数据
      *
+     * @param cusCache 自定义缓存类型
+     * @param hKeys    Hash键集合
+     * @return Hash中的对象
+     */
+    public <T, C extends ICusCacheService> List<T> getCacheMapValue(C cusCache, Collection<? extends Serializable> hKeys) {
+        return getCacheMapValue(cusCache.getCode(), hKeys, cusCache.getIsTenant(), cusCache.getConsumer());
+    }
+
+    /**
+     * 获取Hash中的数据
+     *
      * @param cacheCode 缓存编码
      * @param hKey      Hash键
      * @param isTenant  租户级缓存
@@ -83,8 +96,31 @@ public class CacheService {
         String key = CacheUtil.getCusCacheKey(cacheCode, isTenant);
         T result = redisService.getCacheMapValue(key, hKeyStr);
         if (ObjectUtil.isNull(result)) {
-            refreshCache(cacheCode, hKeyStr, consumer);
+            refreshCache(cacheCode, consumer);
             return redisService.getCacheMapValue(key, hKeyStr);
+        }
+        return result;
+    }
+
+    /**
+     * 获取Hash中的数据
+     *
+     * @param cacheCode 缓存编码
+     * @param hKeys     Hash键集合
+     * @param isTenant  租户级缓存
+     * @param consumer  缓存更新方法
+     * @return Hash中的对象
+     */
+    public <T> List<T> getCacheMapValue(String cacheCode, Collection<? extends Serializable> hKeys, Boolean isTenant, Supplier<Object> consumer) {
+        if (CollUtil.isEmpty(hKeys)) {
+            return null;
+        }
+        List<Object> hKeyStrList = hKeys.stream().map(item -> (Object) item.toString()).toList();
+        String key = CacheUtil.getCusCacheKey(cacheCode, isTenant);
+        List<T> result = redisService.getMultiCacheMapValue(key, hKeyStrList);
+        if (CollUtil.isEmpty(result)) {
+            refreshCache(cacheCode, consumer);
+            return redisService.getMultiCacheMapValue(key, hKeyStrList);
         }
         return result;
     }
@@ -114,10 +150,9 @@ public class CacheService {
      * 更新指定类型的全量缓存
      *
      * @param cacheCode 缓存编码
-     * @param hKey      Hash键
      * @param consumer  缓存更新方法
      */
-    private void refreshCache(String cacheCode, String hKey, Supplier<Object> consumer) {
+    private void refreshCache(String cacheCode, Supplier<Object> consumer) {
         Optional.ofNullable(consumer)
 //                .filter(c -> {
 //                    if (StrUtil.isBlank(hKey)) {
