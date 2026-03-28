@@ -17,6 +17,7 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.data.redis.core.types.Expiration;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
@@ -210,7 +211,11 @@ public abstract class RedisBaseService implements IStorageService, INumStorageSe
 
     @Override
     public <T> List<T> getMultiCacheMapValue(final String key, final Collection<Object> hKeys) {
-        return getRedisTemplate().opsForHash().multiGet(key, hKeys);
+        List<T> cacheList = getRedisTemplate().opsForHash().multiGet(key, hKeys);
+        return Optional.of(cacheList)
+                .filter(CollUtil::isNotEmpty)
+                .map(list -> list.stream().filter(ObjectUtil::isNotNull).toList())
+                .orElseGet(ArrayList::new);
     }
 
     @Override
