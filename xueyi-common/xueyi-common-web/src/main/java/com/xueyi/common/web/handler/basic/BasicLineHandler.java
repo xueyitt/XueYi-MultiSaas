@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.extension.plugins.handler.TenantLineHandler;
 import com.xueyi.common.core.constant.basic.BaseConstants;
 import com.xueyi.common.core.constant.basic.DictConstants;
 import com.xueyi.common.core.constant.basic.TenantConstants;
-import com.xueyi.common.core.utils.core.ArrayUtil;
+import com.xueyi.common.core.utils.core.MapUtil;
 import com.xueyi.common.core.utils.core.ObjectUtil;
 import com.xueyi.common.core.utils.core.StrUtil;
 import com.xueyi.common.security.utils.SecurityUtils;
@@ -111,7 +111,7 @@ public interface BasicLineHandler extends TenantLineHandler {
      * @return 结果
      */
     default boolean isCommonTable(String tableName) {
-        return ArrayUtil.contains(TenantProperties.getCommonTable(), tableName);
+        return MapUtil.containsKey(TenantProperties.getFinalCommonTable(), tableName);
     }
 
     /**
@@ -120,7 +120,7 @@ public interface BasicLineHandler extends TenantLineHandler {
      * @return 结果
      */
     default boolean isExcludeTable(String tableName) {
-        return ArrayUtil.contains(TenantProperties.getExcludeTable(), tableName);
+        return MapUtil.containsKey(TenantProperties.getFinalExcludeTable(), tableName);
     }
 
     /**
@@ -149,7 +149,7 @@ public interface BasicLineHandler extends TenantLineHandler {
      * @return Expression
      */
     default Expression updateExpression(Table table, Expression where) {
-        return isCommonTable(table.getName()) && Optional.of(table).map(ASTNodeAccessImpl::getASTNode).map(SimpleNode::jjtGetParent).map(item -> ((SimpleNode)item).jjtGetFirstToken()).map(Token::toString)
+        return isCommonTable(table.getName()) && Optional.of(table).map(ASTNodeAccessImpl::getASTNode).map(SimpleNode::jjtGetParent).map(item -> ((SimpleNode) item).jjtGetFirstToken()).map(Token::toString)
                 .filter(item -> StrUtil.equalsAny(item, "UPDATE", "DELETE")).map(item -> isLessor()).orElse(Boolean.TRUE) ? inExpression(table, where) : andExpression(table, where);
     }
 
