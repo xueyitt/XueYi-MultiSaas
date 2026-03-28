@@ -29,7 +29,7 @@ ENV DEFAULT_JAVA_OPTS="-Xms512m -Xmx3g -Duser.timezone=Asia/Shanghai \
 -XX:+HeapDumpOnOutOfMemoryError \
 -XX:HeapDumpPath=/tmp/heapdump.hprof \
 -XX:ErrorFile=/tmp/hs_err_pid%p.log"
-ENV JAVA_OPTS = ""
+ENV JAVA_OPTS=""
 
 # 设置skywaliking相关参数
 # skywalking启动开关 默认关闭
