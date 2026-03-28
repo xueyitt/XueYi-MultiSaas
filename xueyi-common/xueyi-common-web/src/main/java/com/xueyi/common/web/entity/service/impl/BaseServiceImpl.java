@@ -34,7 +34,10 @@ import java.util.Optional;
  * @param <IDG> DtoIManager
  * @author xueyi
  */
-public class BaseServiceImpl<Q extends BaseEntity, D extends BaseEntity, C extends Enum<? extends Enum<?>> & CorrelateService, IDG extends IBaseManager<Q, D>> extends BaseServiceHandle<Q, D, C, IDG> implements IBaseService<Q, D> {
+public class BaseServiceImpl<Q extends BaseEntity, D extends BaseEntity,
+        C extends Enum<? extends Enum<?>> & CorrelateService,
+        IDG extends IBaseManager<Q, D>
+        > extends BaseServiceHandle<Q, D, C, IDG> implements IBaseService<Q, D> {
 
     /**
      * 查询数据对象列表 | 数据权限 | 附加数据

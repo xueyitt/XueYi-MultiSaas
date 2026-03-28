@@ -24,7 +24,10 @@ import java.util.stream.Collectors;
  * @param <IDG> DtoIManager
  * @author xueyi
  */
-public class TreeServiceImpl<Q extends TreeEntity<D>, D extends TreeEntity<D>, C extends Enum<? extends Enum<?>> & CorrelateService, IDG extends ITreeManager<Q, D>> extends TreeServiceHandle<Q, D, C, IDG> implements ITreeService<Q, D> {
+public class TreeServiceImpl<Q extends TreeEntity<D>, D extends TreeEntity<D>,
+        C extends Enum<? extends Enum<?>> & CorrelateService,
+        IDG extends ITreeManager<Q, D>
+        > extends TreeServiceHandle<Q, D, C, IDG> implements ITreeService<Q, D> {
 
     /**
      * 根据Id查询本节点及其所有祖籍节点

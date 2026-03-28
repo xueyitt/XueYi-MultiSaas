@@ -41,41 +41,31 @@ public class XueYiMyBatisPlusConfig {
         );
     }
 
-    /**
-     * PageHelper分页配置
-     */
+    /** PageHelper分页配置 */
     @Bean
     public PageInterceptor pageInterceptor() {
         return new PageInterceptor();
     }
 
-    /**
-     * 方法注入
-     */
+    /** 方法注入 */
     @Bean
     public CustomizedSqlInjector customizedSqlInjector() {
         return new CustomizedSqlInjector();
     }
 
-    /**
-     * 自定义Id生成器
-     */
+    /** 自定义Id生成器 */
     @Bean
     public XueYiCustomIdGenerator customIdGenerator() {
         return new XueYiCustomIdGenerator();
     }
 
-    /**
-     * 自动填充
-     */
+    /** 自动填充 */
     @Bean
     public MetaObjectHandler defaultMetaObjectHandler() {
         return new XueYiMetaObjectHandler();
     }
 
-    /**
-     * 插件配置
-     */
+    /** 插件配置 */
     @Bean
     public MybatisPlusInterceptor mybatisPlusInterceptor() {
         MybatisPlusInterceptor interceptor = new MybatisPlusInterceptor();

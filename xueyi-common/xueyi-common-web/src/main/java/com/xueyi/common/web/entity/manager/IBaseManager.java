@@ -57,6 +57,14 @@ public interface IBaseManager<Q extends BaseEntity, D extends BaseEntity> {
     int insertBatch(Collection<D> dtoList);
 
     /**
+     * 新增数据对象（批量）（忽略异常）
+     *
+     * @param dtoList 数据对象集合
+     * @return 结果
+     */
+    int insertBatchIgnore(Collection<D> dtoList);
+
+    /**
      * 修改数据对象
      *
      * @param dto 数据对象

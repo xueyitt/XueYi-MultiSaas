@@ -26,10 +26,26 @@ public class InsertBatchMethod extends AbstractMethod {
         super(SqlMethod.INSERT_BATCH.getMethod());
     }
 
+    protected InsertBatchMethod(String methodName) {
+        super(methodName);
+    }
+
     @Override
     public MappedStatement injectMappedStatement(Class<?> mapperClass, Class<?> modelClass, TableInfo tableInfo) {
+        return insertBatchWithSqlMethod(mapperClass, modelClass, tableInfo, SqlMethod.INSERT_BATCH);
+    }
+
+    /**
+     * 批量插入方法注入（支持自定义 SqlMethod）
+     *
+     * @param mapperClass Mapper 接口类
+     * @param modelClass  模型类
+     * @param tableInfo   表信息
+     * @param sqlMethod   SQL 方法枚举
+     * @return MappedStatement 对象
+     */
+    protected MappedStatement insertBatchWithSqlMethod(Class<?> mapperClass, Class<?> modelClass, TableInfo tableInfo, SqlMethod sqlMethod) {
         KeyGenerator keyGenerator = NoKeyGenerator.INSTANCE;
-        SqlMethod sqlMethod = SqlMethod.INSERT_BATCH;
         String keyProperty = null;
         String keyColumn = null;
         if (StrUtil.isNotBlank(tableInfo.getKeyProperty())) {
@@ -56,7 +72,7 @@ public class InsertBatchMethod extends AbstractMethod {
      * @param tableInfo 表信息
      * @return 注入字段
      */
-    private String prepareFieldSql(TableInfo tableInfo) {
+    protected String prepareFieldSql(TableInfo tableInfo) {
         StringBuilder fieldSql = new StringBuilder();
         if (StrUtil.isNotEmpty(tableInfo.getKeyColumn()))
             fieldSql.append(tableInfo.getKeyColumn()).append(StrUtil.COMMA);
@@ -75,7 +91,7 @@ public class InsertBatchMethod extends AbstractMethod {
      * @param tableInfo 表信息
      * @return 注入值
      */
-    private String prepareValuesSql(TableInfo tableInfo) {
+    protected String prepareValuesSql(TableInfo tableInfo) {
         final StringBuilder valueSql = new StringBuilder();
         valueSql.append("<foreach collection=\"collection\" item=\"item\" index=\"index\" open=\"(\" separator=\"),(\" close=\")\">");
         if (StrUtil.isNotEmpty(tableInfo.getKeyColumn()))

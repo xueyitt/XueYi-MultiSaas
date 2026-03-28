@@ -4,7 +4,6 @@ import com.baomidou.dynamic.datasource.annotation.DSTransactional;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.xueyi.common.core.constant.basic.SqlConstants;
 import com.xueyi.common.core.utils.core.CollUtil;
-import com.xueyi.common.core.utils.core.NumberUtil;
 import com.xueyi.common.core.utils.core.ObjectUtil;
 import com.xueyi.common.core.web.entity.base.BaseEntity;
 import com.xueyi.common.core.web.entity.model.BaseConverter;
@@ -48,7 +47,7 @@ public class BaseManagerImpl<Q extends P, D extends P, P extends BaseEntity, PM 
      */
     @Override
     public List<D> selectListByIds(Collection<? extends Serializable> idList) {
-        List<P> poList = baseMapper.selectByIds(idList);
+        List<P> poList = CollUtil.selectListToBatch(idList, (batchIds) -> baseMapper.selectByIds(batchIds));
         return mapperDto(poList);
     }
 
@@ -85,9 +84,24 @@ public class BaseManagerImpl<Q extends P, D extends P, P extends BaseEntity, PM 
     @DSTransactional
     @SuppressWarnings("unchecked")
     public int insertBatch(Collection<D> dtoList) {
-        return CollUtil.isNotEmpty(dtoList)
-                ? baseMapper.insertBatch((Collection<P>) dtoList)
-                : NumberUtil.Zero;
+        return CollUtil.handleCollectionToBatch(dtoList, (batchList) -> {
+            return baseMapper.insertBatch((Collection<P>) batchList);
+        });
+    }
+
+    /**
+     * 新增数据对象（批量）（忽略异常）
+     *
+     * @param dtoList 数据对象集合
+     * @return 结果
+     */
+    @Override
+    @DSTransactional
+    @SuppressWarnings("unchecked")
+    public int insertBatchIgnore(Collection<D> dtoList) {
+        return CollUtil.handleCollectionToBatch(dtoList, (batchList) -> {
+            return baseMapper.insertBatchIgnore((Collection<P>) batchList);
+        });
     }
 
     /**
@@ -111,9 +125,9 @@ public class BaseManagerImpl<Q extends P, D extends P, P extends BaseEntity, PM 
     @DSTransactional
     @SuppressWarnings("unchecked")
     public int updateBatch(Collection<D> dtoList) {
-        return CollUtil.isNotEmpty(dtoList)
-                ? baseMapper.updateBatch((Collection<P>) dtoList)
-                : NumberUtil.Zero;
+        return CollUtil.handleCollectionToBatch(dtoList, (batchList) -> {
+            return baseMapper.updateBatch((Collection<P>) batchList);
+        });
     }
 
     /**
@@ -148,10 +162,11 @@ public class BaseManagerImpl<Q extends P, D extends P, P extends BaseEntity, PM 
      * @return 结果
      */
     @Override
+    @DSTransactional
     public int deleteByIds(Collection<? extends Serializable> idList) {
-        return CollUtil.isNotEmpty(idList)
-                ? baseMapper.deleteByIds(idList)
-                : NumberUtil.Zero;
+        return CollUtil.handleCollectionToBatch(idList, (batchIds) -> {
+            return baseMapper.deleteByIds(batchIds);
+        });
     }
 
     /**

@@ -1,5 +1,6 @@
 package com.xueyi.common.web.entity.manager.impl;
 
+import com.baomidou.dynamic.datasource.annotation.DSTransactional;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.xueyi.common.core.constant.basic.BaseConstants;
@@ -17,13 +18,13 @@ import com.xueyi.common.web.entity.mapper.TreeMapper;
 
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 
 import static com.xueyi.common.core.constant.basic.SqlConstants.ANCESTORS_FIND;
 import static com.xueyi.common.core.constant.basic.SqlConstants.ANCESTORS_PART_UPDATE;
 import static com.xueyi.common.core.constant.basic.SqlConstants.Entity;
-import static com.xueyi.common.core.constant.basic.SqlConstants.NONE_FIND;
 import static com.xueyi.common.core.constant.basic.SqlConstants.TREE_LEVEL_UPDATE;
 
 /**
@@ -86,8 +87,11 @@ public class TreeManagerImpl<Q extends P, D extends P, P extends TreeEntity<D>, 
         if (CollUtil.isEmpty(idList)) {
             return new ArrayList<>();
         }
-        List<P> poList = baseMapper.selectList(Wrappers.<P>query().lambda()
-                .in(P::getId, idList));
+
+        List<P> poList = CollUtil.selectListToBatch(idList, (batchIds) ->
+                baseMapper.selectList(Wrappers.<P>query().lambda()
+                        .in(P::getId, batchIds))
+        );
         if (CollUtil.isEmpty(poList)) {
             return new ArrayList<>();
         }
@@ -161,18 +165,20 @@ public class TreeManagerImpl<Q extends P, D extends P, P extends TreeEntity<D>, 
      * @return 结果
      */
     @Override
+    @DSTransactional
     public int deleteChildByAncestors(String... ancestors) {
         if (ArrayUtil.isEmpty(ancestors)) {
             return NumberUtil.Zero;
         }
-        return baseMapper.delete(
-                Wrappers.<P>lambdaUpdate()
-                        .apply(NONE_FIND)
-                        .func(i -> {
-                            for (String ancestor : ancestors) {
-                                i.or().likeRight(P::getAncestors, ancestor);
-                            }
-                        }));
+        return CollUtil.handleListToBatch(Arrays.asList(ancestors), (batchAncestors) -> {
+            if (CollUtil.isEmpty(batchAncestors)) {
+                return NumberUtil.Zero;
+            }
+            String ancestor = batchAncestors.get(0);
+            return baseMapper.delete(
+                    Wrappers.<P>lambdaUpdate()
+                            .likeRight(P::getAncestors, ancestor));
+        }, NumberUtil.One);
     }
 
     /**

@@ -33,7 +33,10 @@ import java.util.stream.Collectors;
  * @param <IDG> DtoIManager
  * @author xueyi
  */
-public class BaseServiceHandle<Q extends BaseEntity, D extends BaseEntity, C extends Enum<? extends Enum<?>> & CorrelateService, IDG extends IBaseManager<Q, D>> extends BaseCorrelateHandle<D, C> implements BaseCacheHandle<D> {
+public class BaseServiceHandle<Q extends BaseEntity, D extends BaseEntity,
+        C extends Enum<? extends Enum<?>> & CorrelateService,
+        IDG extends IBaseManager<Q, D>
+        > extends BaseCorrelateHandle<D, C> implements BaseCacheHandle<D> {
 
     @Autowired
     protected IDG baseManager;

@@ -30,6 +30,12 @@ public interface BasicMapper<P extends BasisEntity> extends MPJBaseMapper<P> {
     int insertBatch(@Param("collection") Collection<P> list);
 
     /**
+     * 自定义批量插入, 忽略异常
+     */
+    @AutoInject
+    int insertBatchIgnore(@Param("collection") Collection<P> list);
+
+    /**
      * 自定义批量更新，条件为主键
      */
     @AutoInject(key = false, isInsert = false)
@@ -65,5 +71,4 @@ public interface BasicMapper<P extends BasisEntity> extends MPJBaseMapper<P> {
         }
         return new ArrayList<>();
     }
-
 }
