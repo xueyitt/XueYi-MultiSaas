@@ -15,6 +15,25 @@ public class ObjectUtil extends cn.hutool.core.util.ObjectUtil {
     }
 
     /**
+     * 判断对象是否相等
+     *
+     * @param obj  对象值
+     * @param objs 对象数组
+     * @return 是否相等
+     */
+    public static boolean equalsAny(Object obj, Object... objs) {
+        if (ArrayUtil.isEmpty(objs)) {
+            return false;
+        }
+        for (Object o : objs) {
+            if (obj.equals(o)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * 当值为空时，进行指定操作
      *
      * @param obj      对象值

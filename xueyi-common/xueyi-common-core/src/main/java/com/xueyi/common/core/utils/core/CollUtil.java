@@ -9,6 +9,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -143,7 +144,6 @@ public class CollUtil extends cn.hutool.core.collection.CollUtil {
                 .orElseGet(ArrayList::new);
     }
 
-
     /**
      * 多次批量处理
      *
@@ -191,6 +191,60 @@ public class CollUtil extends cn.hutool.core.collection.CollUtil {
         Optional.ofNullable(handleList)
                 .filter(CollUtil::isNotEmpty)
                 .map(list -> ListUtil.partition(list, ObjectUtil.getObjOrNullElse(batchSize, NumberUtil.TwoHundred)))
+                .ifPresent(batchList -> batchList.forEach(consumer));
+    }
+
+    /**
+     * 多次批量处理
+     *
+     * @param handleColl 处理信息集合
+     * @param consumer   处理方法
+     */
+    public static <C> Integer handleCollectionToBatch(Collection<C> handleColl, Function<Collection<C>, Integer> consumer) {
+        return handleCollectionToBatch(handleColl, consumer, NumberUtil.TwoHundred);
+    }
+
+    /**
+     * 多次批量处理
+     *
+     * @param handleColl 处理信息集合
+     * @param consumer   处理方法
+     * @param batchSize  批处理数量
+     */
+    public static <C> Integer handleCollectionToBatch(Collection<C> handleColl, Function<Collection<C>, Integer> consumer, Integer batchSize) {
+        AtomicInteger result = new AtomicInteger(NumberUtil.Zero);
+        Optional.ofNullable(handleColl)
+                .filter(CollUtil::isNotEmpty)
+                .map(list -> list instanceof ArrayList<?> || list instanceof LinkedList<?>
+                        ? ListUtil.partition((List<C>) list, ObjectUtil.getObjOrNullElse(batchSize, NumberUtil.TwoHundred))
+                        : ListUtil.partition(new ArrayList<>(list), ObjectUtil.getObjOrNullElse(batchSize, NumberUtil.TwoHundred)))
+                .ifPresent(batchList -> batchList.forEach(list -> result.addAndGet(consumer.apply(list))));
+        return result.get();
+    }
+
+    /**
+     * 多次批量处理
+     *
+     * @param handleCollection 处理信息集合
+     * @param consumer   处理方法
+     */
+    public static <C> void handleCollectionToBatch(Collection<C> handleCollection, java.util.function.Consumer<Collection<C>> consumer) {
+        handleCollectionToBatch(handleCollection, consumer, NumberUtil.TwoHundred);
+    }
+
+    /**
+     * 多次批量处理
+     *
+     * @param handleCollection 处理信息集合
+     * @param consumer   处理方法
+     * @param batchSize  批处理数量
+     */
+    public static <C> void handleCollectionToBatch(Collection<C> handleCollection, java.util.function.Consumer<Collection<C>> consumer, Integer batchSize) {
+        Optional.ofNullable(handleCollection)
+                .filter(CollUtil::isNotEmpty)
+                .map(list -> list instanceof ArrayList<?> || list instanceof LinkedList<?>
+                        ? ListUtil.partition((List<C>) list, ObjectUtil.getObjOrNullElse(batchSize, NumberUtil.TwoHundred))
+                        : ListUtil.partition(new ArrayList<>(list), ObjectUtil.getObjOrNullElse(batchSize, NumberUtil.TwoHundred)))
                 .ifPresent(batchList -> batchList.forEach(consumer));
     }
 
