@@ -1,6 +1,7 @@
 package com.xueyi.common.core.context;
 
 import com.alibaba.ttl.TransmittableThreadLocal;
+import com.xueyi.common.core.constant.basic.BaseConstants;
 import com.xueyi.common.core.constant.basic.DictConstants;
 import com.xueyi.common.core.constant.basic.SecurityConstants;
 import com.xueyi.common.core.utils.core.ConvertUtil;
@@ -629,5 +630,25 @@ public class SecurityContextHolder {
         Map<String, Object> map = getLocalMap();
         return Optional.ofNullable(ConvertUtil.toStr(map.getOrDefault(security.getCode(), StrUtil.EMPTY))).filter(StrUtil::isNotBlank)
                 .orElseGet(() -> ConvertUtil.toStr(map.getOrDefault(security.getBaseCode(), StrUtil.EMPTY)));
+    }
+
+    /**
+     * 判断是否为有效Id
+     *
+     * @param checkId 检查Id
+     * @return true-为有效Id，false-为空或无标识
+     */
+    public static boolean isNotNone(Long checkId) {
+        return !isNone(checkId);
+    }
+
+    /**
+     * 判断是否为空或无标识
+     *
+     * @param checkId 检查Id
+     * @return true-为空或无标识，false-有有效Id
+     */
+    public static boolean isNone(Long checkId) {
+        return ObjectUtil.isNull(checkId) || ObjectUtil.equals(BaseConstants.NONE_ID, checkId);
     }
 }

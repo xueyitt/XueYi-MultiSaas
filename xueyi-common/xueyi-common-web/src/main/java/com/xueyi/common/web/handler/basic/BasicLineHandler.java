@@ -4,8 +4,8 @@ import com.baomidou.mybatisplus.extension.plugins.handler.TenantLineHandler;
 import com.xueyi.common.core.constant.basic.BaseConstants;
 import com.xueyi.common.core.constant.basic.DictConstants;
 import com.xueyi.common.core.constant.basic.TenantConstants;
+import com.xueyi.common.core.utils.core.BooleanUtil;
 import com.xueyi.common.core.utils.core.MapUtil;
-import com.xueyi.common.core.utils.core.ObjectUtil;
 import com.xueyi.common.core.utils.core.StrUtil;
 import com.xueyi.common.security.utils.SecurityUtils;
 import com.xueyi.common.web.config.properties.TenantProperties;
@@ -91,7 +91,7 @@ public interface BasicLineHandler extends TenantLineHandler {
      * @return 是否忽略, true:表示忽略，false:需要解析并拼接多租户条件
      */
     default boolean ignoreTable(String tableName) {
-        return ObjectUtil.equals(Boolean.TRUE, TenantProperties.getIgnoreTenant()) || !isTenantTable(tableName);
+        return BooleanUtil.isTrue(TenantProperties.getIgnoreTenant()) || !isTenantTable(tableName);
     }
 
     /**
