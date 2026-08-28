@@ -1,3 +1,5 @@
+
+
 <h1 align="center" style="margin: 30px 0 30px; font-weight: bold;">XueYi-MultiSaas</h1>
 <h4 align="center">基于 Vue3/TypeScript/Ant-Design UI 和 Spring Cloud & Alibaba/Mybatis-Plus 的多租户SaaS开发框架。</h4>
 <p align="center">
@@ -35,7 +37,7 @@
 
 ## 注意
 - 使用步骤创建数据库xy-config xy-cloud  xy-cloud1  将sql目录下的xy_config.sql导入到xy-config库将nacos设置数据库为xy-config
-- 在naocs中设置好application-secret-dev.yml中的数据库连接，启动system模块，修改xy-cloud数据中的te_source的数据信息。
+- 在Nacos中设置好application-secret-dev.yml中的数据库连接，启动system模块，修改xy-cloud数据中的te_source的数据信息。
 
 
 ## 预览
